@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#562b38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bhagavad Gita">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+<title>Bhagavad Gita · Listening &amp; Chanting Library</title>
+<style>
+:root{--paper:#f2eee4;--card:#fbf9f3;--ink:#242621;--muted:#6d7068;--line:#d8d1c4;--saffron:#bf6b28;--gold:#d49a49;--forest:#36473c;--burgundy:#733c4e;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--telugu:'Noto Sans Telugu','Gautami','Kohinoor Telugu',system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{margin:0;background:radial-gradient(ellipse 960px 560px at 78% 120px,#faf6ea 0%,transparent 72%),var(--paper);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip}a,button,input{font:inherit;color:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--saffron);outline-offset:3px}
+.page{width:min(1160px,calc(100% - 48px));margin:auto;min-width:0}
+
+/* Top Bar */
+.top{min-height:76px;padding:12px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(36,38,33,.08);gap:12px;position:relative;z-index:30}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;text-decoration:none}
+.brand-logo{width:38px;height:38px;border-radius:50%;flex:none;display:block;box-shadow:0 3px 10px rgba(72,32,44,.16)}
+.brand-text{min-width:0}
+.brand b{display:block;font-size:11.5px;letter-spacing:.18em;color:var(--ink)}
+.brand small{display:block;font-size:11px;color:var(--muted);letter-spacing:.02em;margin-top:1px}
+.top-right{display:flex;align-items:center;gap:8px;flex:none}
+.lang-wrap,.jump-wrap{position:relative}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--ink);border:1px solid rgba(36,38,33,.13);background:rgba(255,255,255,.72);backdrop-filter:blur(8px);padding:7px 13px;min-height:36px;border-radius:999px;white-space:nowrap;transition:border-color .18s,background .18s,box-shadow .18s}
+.lang-btn:hover,.lang-btn[aria-expanded=true]{border-color:rgba(191,107,40,.45);background:#fff;box-shadow:0 4px 14px rgba(58,42,24,.08)}
+.lang-globe{color:var(--saffron);flex:none;display:block}
+.lang-caret,.jump-caret{color:var(--muted);flex:none;display:block;transition:transform .18s}
+.lang-btn[aria-expanded=true] .lang-caret,.jump-btn[aria-expanded=true] .jump-caret{transform:rotate(180deg)}
+.lang-menu,.jump-menu{position:absolute;top:calc(100% + 8px);background:rgba(253,251,247,.98);backdrop-filter:blur(12px);border:1px solid rgba(36,38,33,.11);border-radius:14px;box-shadow:0 20px 44px rgba(42,33,23,.16);padding:8px;display:none;z-index:45}
+.lang-menu{right:0;width:min(272px,calc(100vw - 24px))}
+.jump-menu{left:0;width:min(310px,calc(100vw - 24px));max-height:330px;overflow-y:auto}
+.lang-menu.open,.jump-menu.open{display:block}
+.lang-menu-head{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 10px}
+.lang-opt,.jump-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1px solid transparent;background:transparent;padding:8px 10px;border-radius:10px;text-decoration:none;transition:background .14s,border-color .14s}
+.lang-opt:hover,.jump-opt:hover{background:#f3ede1}
+.lang-opt[aria-checked=true]{background:#efe5d4;border-color:rgba(191,107,40,.28)}
+.lang-opt-main{min-width:0}
+.lang-opt-title{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.lang-opt-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.lang-check{color:var(--forest);font-size:13px;font-weight:700;flex:none;opacity:0}
+.lang-opt[aria-checked=true] .lang-check{opacity:1}
+.jump-opt{font-size:12.5px;color:var(--ink);justify-content:flex-start;gap:10px}
+.jump-opt b{color:var(--burgundy);font-variant-numeric:tabular-nums;min-width:22px}
+.app-install-btn{background:linear-gradient(135deg,#874359,#6a3245);color:#fff7df;border:0;border-radius:999px;padding:7px 14px;min-height:36px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 4px 12px rgba(115,60,78,.2);transition:transform .14s,box-shadow .16s}
+.app-install-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(115,60,78,.28)}
+.app-install-btn[hidden]{display:none}
+.app-install-btn[data-installed="1"]{background:#e4efe6;color:#274732;box-shadow:none}
+
+/* Clean Light-Parchment Editorial Hero (Matched 1:1 with Chapter Pages) */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) auto;gap:36px;align-items:center;padding:38px 0 32px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 12px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--burgundy)}
+.hero-bar{width:24px;height:2.5px;border-radius:99px;background:var(--saffron);flex:none}
+html[lang="te"] .hero-eyebrow{font-family:var(--telugu),var(--sans);font-size:13px;letter-spacing:.04em;text-transform:none}
+.hero-copy h1{font:400 clamp(50px,6.5vw,84px)/1.02 var(--serif);letter-spacing:-.05em;margin:14px 0 16px;color:var(--ink)}
+html[lang="te"] .hero-copy h1{font-family:var(--telugu),var(--serif);line-height:1.22;letter-spacing:-.015em}
+.hero-copy h1 em{font-weight:400;color:var(--saffron)}
+.hero-copy p{color:#5d6059;margin:0;max-width:46ch;line-height:1.8;font-size:15.5px}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px}
+.hero-cta{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;min-height:44px;border-radius:999px;background:linear-gradient(135deg,#874359,#6a3245);color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;box-shadow:0 6px 18px rgba(115,60,78,.24);transition:transform .14s,box-shadow .16s}
+.hero-cta:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(115,60,78,.3)}
+.jump-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;min-height:44px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(36,38,33,.13);color:var(--ink);font-weight:500;font-size:13px;transition:border-color .16s,background .16s}
+.jump-btn:hover,.jump-btn[aria-expanded=true]{background:#fff;border-color:rgba(191,107,40,.45)}
+
+/* Subtle Sacred Sanctuary Medallion on Desktop Hero Right */
+.hero-art{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 12px}
+.sanctuary-ring{position:relative;width:206px;height:206px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(212,154,73,.14) 0%,rgba(212,154,73,.02) 64%,transparent 75%)}
+.sanctuary-ring img{width:190px;height:190px;border-radius:50%;display:block;box-shadow:0 16px 38px rgba(72,46,24,.16)}
+.art-stats{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted);padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.65);border:1px solid rgba(36,38,33,.08);white-space:nowrap}
+.art-stats b{color:var(--burgundy)}
+
+/* Companions + Offline Row */
+.companion-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 16px}
+.comp-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;background:var(--card);border:1px solid rgba(36,38,33,.09);border-radius:15px;text-decoration:none;box-shadow:0 8px 24px rgba(68,52,32,.05);transition:transform .16s,border-color .18s,box-shadow .18s;min-width:0}
+.comp-card:hover{transform:translateY(-2px);border-color:rgba(191,107,40,.38);box-shadow:0 14px 32px rgba(68,52,32,.09)}
+.comp-left{min-width:0;flex:1}
+.comp-kicker{font:700 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--saffron);margin-bottom:5px;display:block}
+html[lang="te"] .comp-kicker{font-family:var(--telugu),var(--sans);font-size:11px;letter-spacing:.03em;text-transform:none}
+.comp-title{font:600 18.5px/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink);display:block}
+html[lang="te"] .comp-title{font-family:var(--telugu),var(--sans);font-weight:600}
+.comp-sub{font:italic 400 14.5px/1.45 var(--serif);color:var(--muted);margin-top:3px;display:block}
+html[lang="te"] .comp-sub{font-family:var(--telugu),var(--sans);font-style:normal}
+.comp-meta{display:flex;align-items:center;gap:12px;margin-top:9px;font-size:12.5px;color:#727067;flex-wrap:wrap}
+.comp-meta>span{display:inline-flex;align-items:center;gap:4px}
+.comp-meta svg{color:var(--saffron);opacity:.85}
+.comp-go{width:38px;height:38px;flex:none;border-radius:50%;background:#f2ece0;color:var(--burgundy);display:grid;place-items:center;transition:background .16s,color .16s}
+.comp-card:hover .comp-go{background:var(--burgundy);color:#fff}
+
+.offline-panel{margin:28px 0 0;padding:14px 18px;background:var(--card);border:1px solid rgba(36,38,33,.09);border-radius:15px;box-shadow:0 8px 24px rgba(68,52,32,.04);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.offline-left{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:240px}
+.offline-ico{width:36px;height:36px;flex:none;border-radius:10px;background:#efe6d7;color:var(--burgundy);display:grid;place-items:center}
+.offline-copy{flex:1;min-width:0}
+.offline-copy b{display:block;font-size:14.5px;font-weight:600;color:var(--ink)}
+.offline-copy small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.offline-prog{margin-top:8px;height:6px;background:#e5dccb;border-radius:999px;overflow:hidden;display:none}
+.offline-prog.active{display:block}
+.offline-prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--saffron),var(--burgundy));transition:width .2s ease}
+.offline-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.offline-btn{background:rgba(115,60,78,.09);color:var(--burgundy);border:1px solid rgba(115,60,78,.28);border-radius:999px;padding:8px 16px;min-height:38px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:background .16s,color .16s,border-color .16s}
+.offline-btn:hover:not(:disabled){background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
+.offline-btn:disabled{opacity:.6;cursor:not-allowed}
+.offline-clear{background:#f4efe4;color:var(--muted);border:1px solid rgba(36,38,33,.11);border-radius:999px;padding:8px 13px;min-height:38px;font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.offline-clear:hover{color:var(--ink);border-color:rgba(191,107,40,.4)}
+.offline-clear[hidden]{display:none}
+
+/* Section Head & Search Bar */
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(36,38,33,.1);margin-bottom:18px}
+.section-titles h2{margin:0;font:400 31px/1.15 var(--serif)}
+html[lang="te"] .section-titles h2{font-family:var(--telugu),var(--serif)}
+.section-meta{font-size:12.5px;color:var(--saffron);font-weight:600;margin-top:5px;display:block}
+.search-box{position:relative;display:flex;align-items:center;width:min(290px,100%)}
+.search-box svg{position:absolute;left:12px;color:var(--muted);pointer-events:none}
+.search-input{width:100%;height:40px;padding:0 14px 0 36px;border-radius:999px;border:1px solid rgba(36,38,33,.13);background:rgba(255,255,255,.78);font-size:13.5px;color:var(--ink);transition:border-color .16s,background .16s}
+.search-input::placeholder{color:#8a877d}
+.search-input:focus{background:#fff;border-color:rgba(191,107,40,.5);outline:none;box-shadow:0 0 0 3px rgba(191,107,40,.12)}
+
+/* Modern Chapter Cards Grid */
+.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.entry{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:18px 18px 16px;background:var(--card);border:1px solid rgba(36,38,33,.085);border-radius:15px;text-decoration:none;text-align:left;box-shadow:0 6px 20px rgba(68,52,32,.04);transition:transform .16s,border-color .18s,box-shadow .18s;min-width:0}
+.entry:hover{transform:translateY(-2px);border-color:rgba(191,107,40,.4);box-shadow:0 14px 30px rgba(68,52,32,.09)}
+.entry[hidden]{display:none}
+.entry-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.entry-num{display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#efe5d4;color:var(--burgundy);font:italic 600 15px/1.25 var(--serif);font-variant-numeric:tabular-nums}
+.entry-badges{display:flex;align-items:center;gap:6px}
+.offline-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#e4efe6;color:#274732;font:600 10.5px/1.4 var(--sans)}
+.entry-go{width:32px;height:32px;border-radius:50%;background:#f2ece0;color:var(--forest);display:grid;place-items:center;flex:none;transition:background .16s,color .16s}
+.entry:hover .entry-go{background:var(--burgundy);color:#fff}
+.entry-body{min-width:0}
+.name{font:600 17px/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink);display:block}
+html[lang="te"] .name{font-family:var(--telugu),var(--sans);font-size:17.5px;font-weight:600;line-height:1.35}
+.translation{font:italic 400 14.5px/1.48 var(--serif);color:#5d6059;margin-top:5px;display:block}
+html[lang="te"] .translation{font-family:var(--telugu),var(--sans);font-style:normal;font-size:14.5px}
+.entry-foot{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#727067;padding-top:10px;border-top:1px dashed rgba(36,38,33,.1);flex-wrap:wrap}
+.entry-foot>span{display:inline-flex;align-items:center;gap:5px}
+.entry-foot svg{color:var(--saffron);opacity:.85}
+.empty-msg{grid-column:1/-1;text-align:center;padding:34px 16px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+
+.footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:26px 0 38px;margin-top:34px;border-top:1px solid rgba(36,38,33,.1);font-size:11px;color:var(--muted);letter-spacing:.05em}
+dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px solid rgba(36,38,33,.12);padding:26px;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28)}dialog::backdrop{background:rgba(42,25,32,.68);backdrop-filter:blur(4px)}dialog h2{font:500 24px var(--serif);margin:0 0 10px}dialog p,dialog li{color:#52554c;font-size:14px;line-height:1.6}dialog button{background:linear-gradient(135deg,#874359,#6a3245);color:#fff;border:0;padding:10px 20px;border-radius:999px;font-weight:600;margin-top:10px}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .22s;background:rgba(46,38,34,.92);backdrop-filter:blur(10px);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:500;box-shadow:0 10px 28px rgba(36,38,33,.2);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}
+.nav-prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;opacity:0;transition:opacity .15s;overflow:hidden;background:rgba(115,60,78,.14)}.nav-prog::after{content:'';display:block;height:100%;width:42%;background:linear-gradient(90deg,var(--saffron),var(--burgundy),var(--gold));border-radius:999px;animation:navSweep 1.05s cubic-bezier(.4,0,.2,1) infinite}.nav-prog.active{opacity:1}
+.nav-spin{animation:navSpin .85s linear infinite;flex:none;display:block}
+.is-loading{opacity:.72;pointer-events:none}
+@keyframes navSweep{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes navSpin{to{transform:rotate(360deg)}}
+
+@media(max-width:880px){.page{width:min(100% - 24px,640px)}.hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:26px 0 24px;text-align:center}.hero-art{order:-1;padding:0;gap:10px}.sanctuary-ring{width:158px;height:158px}.sanctuary-ring img{width:144px;height:144px}.hero-eyebrow,.hero-actions{justify-content:center}.hero-copy h1{font-size:58px}.hero-copy p{margin:0 auto}.jump-menu{left:auto;right:0}.section-titles h2{font-size:27px}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{font-size:16px}.page{width:calc(100% - 20px)}.top{min-height:60px;padding:8px 0;gap:6px}.brand{gap:8px}.brand-logo{width:34px;height:34px}.brand b{font-size:10px;letter-spacing:.07em;white-space:nowrap}.brand small{display:none}.top-right{gap:5px}.lang-btn{padding:6px 9px;font-size:11.5px;min-height:34px;gap:4px}.app-install-btn{padding:6px 10px;font-size:11.5px;min-height:34px;gap:5px}.hero{gap:14px;padding:18px 0 24px}.sanctuary-ring{width:146px;height:146px}.sanctuary-ring img{width:134px;height:134px}.art-stats{font-size:11.5px;padding:4px 12px}.hero-eyebrow{font-size:12px}.hero-copy h1{font-size:48px;margin:10px 0 12px}html[lang="te"] .hero-copy h1{font-size:42px;line-height:1.25}.hero-copy p{font-size:16px;line-height:1.72}.hero-actions{margin-top:18px}.hero-cta{padding:11px 19px;min-height:44px;font-size:13.5px}.jump-btn{padding:10px 15px;min-height:44px;font-size:13px}.companion-row{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:24px}.comp-card{padding:15px 16px}.comp-kicker{font-size:10.5px}.comp-title{font-size:18.5px}.comp-sub{font-size:15.5px;line-height:1.5}.comp-meta{font-size:13px}.offline-panel{padding:15px;margin-top:24px}.offline-copy b{font-size:15px}.offline-copy small{font-size:13.5px;line-height:1.5}.offline-btns{width:100%}.offline-btn{flex:1;justify-content:center}.section-titles h2{font-size:27px}.section-meta{font-size:13.5px}.search-box{width:100%}.search-input{height:42px;font-size:14.5px}.catalog{grid-template-columns:minmax(0,1fr);gap:11px}.entry{padding:16px 16px 15px;gap:12px}.entry-num{font-size:15.5px;padding:3px 11px}.entry-go{width:36px;height:36px}.name{font-size:17.5px}html[lang="te"] .name{font-size:18px}.translation{font-size:15.5px;line-height:1.5}html[lang="te"] .translation{font-size:15.5px}.entry-foot{font-size:13px}.toast{top:66px;max-width:calc(100vw - 28px);font-size:12px}}
+</style></head>
+<body>
+<div class="page">
+<header class="top">
+  <a class="brand" href="#chapters">
+    <img src="./icons/icon-192.png" alt="" class="brand-logo" width="38" height="38">
+    <span class="brand-text"><b id="brandTitle">BHAGAVAD GITA</b><small id="brandSub">Listening &amp; Chanting Library · 20 Recordings</small></span>
+  </a>
+  <div class="top-right">
+    <div class="lang-wrap">
+      <button type="button" class="lang-btn" id="langBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Language and script settings">
+        <svg class="lang-globe" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19"/></svg>
+        <span id="langBtnLabel">EN + తెలుగు</span>
+        <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="lang-menu" id="langMenu" role="menu" aria-label="Choose language mode">
+        <div class="lang-menu-head" id="langMenuHead">Language &amp; Shloka Default</div>
+        <button type="button" class="lang-opt" role="menuitemradio" data-mode="en-te" aria-checked="true">
+          <span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnTeTitle">English + తెలుగు (Default)</span><span class="lang-opt-sub" data-i18n="modeEnTeSub">English menus · Telugu shlokas</span></span>
+          <span class="lang-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="lang-opt" role="menuitemradio" data-mode="te-te" aria-checked="false">
+          <span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeTeTeTitle">తెలుగు (Pure Telugu)</span><span class="lang-opt-sub" data-i18n="modeTeTeSub">తెలుగు మెనూ · తెలుగు శ్లోకాలు</span></span>
+          <span class="lang-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="lang-opt" role="menuitemradio" data-mode="en-en" aria-checked="false">
+          <span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnEnTitle">English (IAST)</span><span class="lang-opt-sub" data-i18n="modeEnEnSub">English menus · English IAST shlokas</span></span>
+          <span class="lang-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </div>
+    <button type="button" id="installBtn" class="app-install-btn" hidden></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="hero-eyebrow"><span class="hero-bar" aria-hidden="true"></span><span id="heroEyebrow">THE LISTENING EDITION</span></div>
+      <h1 id="heroTitle">Bhagavad <em>Gita.</em></h1>
+      <p id="heroDesc">Immerse yourself in the timeless dialogue between Sri Krishna and Arjuna—eighteen chapters of sacred wisdom, devotion, and inner clarity, chanted verse by verse.</p>
+      <div class="hero-actions">
+        <a class="hero-cta" id="heroStartCta" href="Bhagavad Gita Chapter 1.html"></a>
+        <div class="jump-wrap">
+          <button type="button" class="jump-btn" id="jumpBtn" aria-haspopup="menu" aria-expanded="false"></button>
+          <div class="jump-menu" id="jumpMenu" role="menu" aria-label="Jump to chapter"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="sanctuary-ring">
+        <img src="./icons/gita-medallion.png" alt="Sri Krishna imparting the Bhagavad Gita to Arjuna" width="190" height="190">
+      </div>
+      <div class="art-stats" id="heroStatsBadge"><b>18</b> Chapters &nbsp;·&nbsp; <b>700</b> Verses</div>
+    </div>
+  </section>
+
+  <section class="companion-row" id="companionRow" aria-label="Opening and closing recitations"></section>
+
+  <section id="chapters" aria-labelledby="index-title">
+    <div class="section-head">
+      <div class="section-titles">
+        <h2 id="index-title">Chapter index</h2>
+        <span class="section-meta" id="sectionMeta">18 chapters · 20 recordings available</span>
+      </div>
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
+        <input type="search" id="searchInput" class="search-input" placeholder="Search chapter or yoga…" aria-label="Search chapters">
+      </div>
+    </div>
+    <div class="catalog" id="catalog"></div>
+  </section>
+
+  <section class="offline-panel" aria-label="Offline app storage">
+    <div class="offline-left">
+      <div class="offline-ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </div>
+      <div class="offline-copy">
+        <b id="offlineTitle">Offline library · Checking saved chapters…</b>
+        <small id="offlineSub">Chapters you visit or download stay available even with no internet (~126 MB total for all 20 recordings).</small>
+        <div class="offline-prog" id="offlineProg"><i id="offlineFill"></i></div>
+      </div>
+    </div>
+    <div class="offline-btns">
+      <button type="button" id="offlineBtn" class="offline-btn"></button>
+      <button type="button" id="offlineClearBtn" class="offline-clear" hidden></button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer"><span id="footerLeft">BHAGAVAD GITA · THE LISTENING EDITION</span><span id="footerRight">LISTEN · CHANT · VERIFY</span></footer>
+</div>
+
+<div class="nav-prog" id="navProg" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="installHelpDialog">
+  <h2 id="dlgTitle">Install Bhagavad Gita</h2>
+  <p id="dlgIntro">You can add this Gita library as a standalone app with offline listening:</p>
+  <ul>
+    <li id="dlgChrome"><b>Chrome (Android / Desktop):</b> Open the browser menu (<b>⋮</b> or address-bar icon) and tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+    <li id="dlgSafari"><b>iPhone / iPad (Safari):</b> Tap the <b>Share</b> button and choose <b>Add to Home Screen</b>.</li>
+  </ul>
+  <button type="button" id="closeInstallDialog">Got it</button>
+</dialog>
+
+<script>
+(() => {
+  const ICONS = {
+    play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8v14.4a1 1 0 0 0 1.5.86l11.5-7.2a1 1 0 0 0 0-1.72L8 3.94a1 1 0 0 0-1.5.86Z"/></svg>',
+    chevR: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+    chevD: '<svg class="jump-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    book: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+    clock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.2l3.4 2"/></svg>',
+    dl: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+    spin: '<svg class="nav-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+    trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>'
+  };
+
+  const MODES = {
+    'en-te': { ui: 'en', pill: 'EN + తెలుగు' },
+    'te-te': { ui: 'te', pill: 'తెలుగు' },
+    'en-en': { ui: 'en', pill: 'English' }
+  };
+
+  const CHAPTERS = [
+    { n: 1, file: 'Bhagavad Gita Chapter 1.html', verses: 47, durEn: '~11 min', durTe: '~11 నిమి', enTitle: 'Arjuna Vishada Yoga', enSub: 'Arjuna’s sorrow at Kurukshetra', teTitle: 'అర్జున విషాద యోగము', teSub: 'కురుక్షేత్రంలో అర్జునుని విషాదము' },
+    { n: 2, file: 'Bhagavad Gita Chapter 2.html', verses: 72, durEn: '16m 31s', durTe: '16 నిమి 31 సె', enTitle: 'Sankhya Yoga', enSub: 'The yoga of transcendental knowledge', teTitle: 'సాంఖ్య యోగము', teSub: 'ఆత్మజ్ఞాన మరియు కర్మ సిద్ధాంతం' },
+    { n: 3, file: 'Bhagavad Gita Chapter 3.html', verses: 43, durEn: '9m 59s', durTe: '9 నిమి 59 సె', enTitle: 'Karma Yoga', enSub: 'The yoga of selfless action', teTitle: 'కర్మ యోగము', teSub: 'నిష్కామ కర్మాచరణ యోగం' },
+    { n: 4, file: 'Bhagavad Gita Chapter 4.html', verses: 42, durEn: '9m 38s', durTe: '9 నిమి 38 సె', enTitle: 'Jnana Karma Sannyasa Yoga', enSub: 'Wisdom in action and renunciation', teTitle: 'జ్ఞానకర్మసన్యాస యోగము', teSub: 'దివ్య జ్ఞానం మరియు కర్మ త్యాగం' },
+    { n: 5, file: 'Bhagavad Gita Chapter 5.html', verses: 29, durEn: '6m 51s', durTe: '6 నిమి 51 సె', enTitle: 'Karma Sannyasa Yoga', enSub: 'True renunciation through action', teTitle: 'కర్మసన్యాస యోగము', teSub: 'నిస్వార్థ కర్మ మరియు సన్యాస సామరస్యం' },
+    { n: 6, file: 'Bhagavad Gita Chapter 6.html', verses: 47, durEn: '10m 39s', durTe: '10 నిమి 39 సె', enTitle: 'Dhyana Yoga', enSub: 'The yoga of meditation & balance', teTitle: 'ఆత్మసంయమ (ధ్యాన) యోగము', teSub: 'మనోనిగ్రహం మరియు ధ్యాన అభ్యాసం' },
+    { n: 7, file: 'Bhagavad Gita Chapter 7.html', verses: 30, durEn: '7m 38s', durTe: '7 నిమి 38 సె', enTitle: 'Jnana Vijnana Yoga', enSub: 'Knowledge and direct realization', teTitle: 'జ్ఞానవిజ్ఞాన యోగము', teSub: 'పరమాత్మ తత్త్వ జ్ఞానం మరియు విజ్ఞానం' },
+    { n: 8, file: 'Bhagavad Gita Chapter 8.html', verses: 28, durEn: '7m 24s', durTe: '7 నిమి 24 సె', enTitle: 'Akshara Brahma Yoga', enSub: 'The imperishable Supreme Brahman', teTitle: 'అక్షరపరబ్రహ్మ యోగము', teSub: 'నాశరహిత పరబ్రహ్మ స్వరూపం' },
+    { n: 9, file: 'Bhagavad Gita Chapter 9.html', verses: 34, durEn: '9m 03s', durTe: '9 నిమి 03 సె', enTitle: 'Raja Vidya Raja Guhya Yoga', enSub: 'Royal wisdom and the sovereign secret', teTitle: 'రాజవిద్యారాజగుహ్య యోగము', teSub: 'పరమ పవిత్రమైన రాజవిద్య రహస్యం' },
+    { n: 10, file: 'Bhagavad Gita Chapter 10.html', verses: 42, durEn: '11m 13s', durTe: '11 నిమి 13 సె', enTitle: 'Vibhuti Yoga', enSub: 'Divine glories and manifestations', teTitle: 'విభూతి యోగము', teSub: 'భగవంతుని దివ్య విభూతుల వర్ణన' },
+    { n: 11, file: 'Bhagavad Gita Chapter 11.html', verses: 55, durEn: '16m 10s', durTe: '16 నిమి 10 సె', enTitle: 'Vishvarupa Darshana Yoga', enSub: 'The cosmic vision of the universal form', teTitle: 'విశ్వరూపసందర్శన యోగము', teSub: 'శ్రీకృష్ణుని విశ్వరూప దర్శనం' },
+    { n: 12, file: 'Bhagavad Gita Chapter 12.html', verses: 20, durEn: '5m 18s', durTe: '5 నిమి 18 సె', enTitle: 'Bhakti Yoga', enSub: 'The yoga of unwavering devotion', teTitle: 'భక్తి యోగము', teSub: 'ప్రియమైన భక్తుని లక్షణాలు మరియు భక్తి మార్గం' },
+    { n: 13, file: 'Bhagavad Gita Chapter 13.html', verses: 34, durEn: '8m 22s', durTe: '8 నిమి 22 సె', enTitle: 'Kshetra Kshetrajna Vibhaga Yoga', enSub: 'The field and its knower', teTitle: 'క్షేత్రక్షేత్రజ్ఞవిభాగ యోగము', teSub: 'క్షేత్రము మరియు క్షేత్రజ్ఞుని వివేచన' },
+    { n: 14, file: 'Bhagavad Gita Chapter 14.html', verses: 27, durEn: '6m 53s', durTe: '6 నిమి 53 సె', enTitle: 'Gunatraya Vibhaga Yoga', enSub: 'The three gunas of nature', teTitle: 'గుణత్రయవిభాగ యోగము', teSub: 'సత్వ, రజో, తమో గుణాల విశ్లేషణ' },
+    { n: 15, file: 'Bhagavad Gita Chapter 15.html', verses: 20, durEn: '5m 21s', durTe: '5 నిమి 21 సె', enTitle: 'Purushottama Yoga', enSub: 'The supreme spirit beyond mutable & immutable', teTitle: 'పురుషోత్తమ యోగము', teSub: 'పురుషోత్తమ తత్త్వం మరియు అశ్వత్థ వృక్ష వర్ణన' },
+    { n: 16, file: 'Bhagavad Gita Chapter 16.html', verses: 24, durEn: '~7 min', durTe: '~7 నిమి', enTitle: 'Daivasura Sampad Vibhaga Yoga', enSub: 'Divine and demonic tendencies', teTitle: 'దైవాసురసంపద్విభాగ యోగము', teSub: 'దైవ సంపద మరియు ఆసుర లక్షణాలు' },
+    { n: 17, file: 'Bhagavad Gita Chapter 17.html', verses: 28, durEn: '7m 30s', durTe: '7 నిమి 30 సె', enTitle: 'Shraddhatraya Vibhaga Yoga', enSub: 'The three divisions of faith', teTitle: 'శ్రద్ధాత్రయవిభాగ యోగము', teSub: 'త్రివిధ శ్రద్ధలు, ఆహారం, యజ్ఞ దాన తపాలు' },
+    { n: 18, file: 'Bhagavad Gita Chapter 18.html', verses: 78, durEn: '20m 29s', durTe: '20 నిమి 29 సె', enTitle: 'Moksha Sannyasa Yoga', enSub: 'Liberation through surrender & wisdom', teTitle: 'మోక్షసన్యాస యోగము', teSub: 'సన్యాస త్యాగ సారం మరియు మోక్షోపదేశం' }
+  ];
+
+  const COMPANIONS = [
+    { file: 'Dhyana Shlokas.html', kindEn: 'Opening Invocation', kindTe: 'ప్రారంభ ధ్యానం', enTitle: 'Dhyana Shlokas', enSub: 'Meditation on the Bhagavad Gita', teTitle: 'గీతా ధ్యాన శ్లోకాలు', teSub: 'శ్రీ భగవద్గీతా ధ్యాన పఠనం', countEn: '14 prayers', countTe: '14 శ్లోకాలు', durEn: '6m 26s', durTe: '6 నిమి 26 సె' },
+    { file: 'Gita Mahatmyam.html', kindEn: 'Closing Recitation', kindTe: 'ముగింపు పఠనం', enTitle: 'Gita Mahatmyam', enSub: 'Arati, Gitasaram & The glory of the Gita', teTitle: 'గీతా మాహాత్మ్యము', teSub: 'గీత హారతి, గీతాసారం & గీతా మాహాత్మ్యం', countEn: '28 verses', countTe: '28 శ్లోకాలు', durEn: '7m 33s', durTe: '7 నిమి 33 సె' }
+  ];
+
+  const I18N = {
+    en: {
+      docTitle: 'Bhagavad Gita · Listening & Chanting Library',
+      brandTitle: 'BHAGAVAD GITA',
+      brandSub: 'Listening & Chanting Library · 20 Recordings',
+      langMenuHead: 'Language & Shloka Default',
+      modeEnTeTitle: 'English + తెలుగు (Default)',
+      modeEnTeSub: 'English menus · Telugu shlokas',
+      modeTeTeTitle: 'తెలుగు (Pure Telugu)',
+      modeTeTeSub: 'తెలుగు మెనూ · తెలుగు శ్లోకాలు',
+      modeEnEnTitle: 'English (IAST)',
+      modeEnEnSub: 'English menus · English IAST shlokas',
+      installCta: 'Install App',
+      installedCta: 'App Installed',
+      heroEyebrow: 'THE LISTENING EDITION',
+      heroHtml: 'Bhagavad <em>Gita.</em>',
+      heroDesc: 'Immerse yourself in the timeless dialogue between Sri Krishna and Arjuna—eighteen chapters of sacred wisdom, devotion, and inner clarity, chanted verse by verse.',
+      heroStart: 'Start · Chapter 1',
+      jumpBtn: 'Jump to Chapter',
+      statsHtml: '<b>18</b> Chapters &nbsp;·&nbsp; <b>700</b> Verses',
+      versesWord: 'verses',
+      offlinePill: 'Offline',
+      offlineAvail: 'Offline library ready when hosted on HTTPS / GitHub Pages',
+      offlineAll: 'Offline ready · All 20 recordings saved on this device',
+      offlineCount: (n, tot) => `Offline library · ${n} of ${tot} recordings saved`,
+      offlineSub: 'Chapters you visit or download stay available even with no internet (~126 MB total for all 20 recordings).',
+      offlineBtnSave: (tot) => `Save all ${tot} offline`,
+      offlineBtnAll: 'All 20 Saved Offline',
+      offlineClear: 'Remove',
+      indexHeading: 'Chapter index',
+      sectionMeta: (n) => `${n} chapters · 20 recordings available`,
+      searchPlaceholder: 'Search chapter or yoga…',
+      noResults: 'No matching chapters found.',
+      footerLeft: 'BHAGAVAD GITA · THE LISTENING EDITION',
+      footerRight: 'LISTEN · CHANT · VERIFY',
+      toastSaved: (lbl) => `Saved default: ${lbl}`,
+      openingLabel: (lbl) => `Opening ${lbl}…`
+    },
+    te: {
+      docTitle: 'భగవద్గీత · గీతా శ్రవణ & పఠన గ్రంథాలయం',
+      brandTitle: 'భగవద్గీత',
+      brandSub: 'శ్రవణ & పఠన గ్రంథాలయం · 20 పఠనాలు',
+      langMenuHead: 'భాష & డిఫాల్ట్ శ్లోక లిపి',
+      modeEnTeTitle: 'English + తెలుగు',
+      modeEnTeSub: 'ఇంగ్లీష్ మెనూ · తెలుగు శ్లోకాలు',
+      modeTeTeTitle: 'తెలుగు (పూర్తి తెలుగు)',
+      modeTeTeSub: 'తెలుగు మెనూ · తెలుగు శ్లోకాలు',
+      modeEnEnTitle: 'English (IAST)',
+      modeEnEnSub: 'ఇంగ్లీష్ మెనూ · రోమన్ IAST శ్లోకాలు',
+      installCta: 'యాప్ ఇన్‌స్టాల్',
+      installedCta: 'ఇన్‌స్టాల్ అయింది',
+      heroEyebrow: 'గీతా శ్రవణ సంకలనం',
+      heroHtml: 'శ్రీమద్భగవద్గీత.',
+      heroDesc: 'కురుక్షేత్రంలో శ్రీకృష్ణుడు అర్జునుడికి ఉపదేశించిన పరమ పవిత్ర గీతామృతం—భక్తి, జ్ఞాన, కర్మ యోగాలను అష్టాదశాధ్యాయాలలో శ్రవణం మరియు పఠనం చేయండి.',
+      heroStart: 'ప్రారంభం · అధ్యాయం 1',
+      jumpBtn: 'అధ్యాయానికి వెళ్ళండి',
+      statsHtml: '<b>18</b> అధ్యాయాలు &nbsp;·&nbsp; <b>700</b> శ్లోకాలు',
+      versesWord: 'శ్లోకాలు',
+      offlinePill: 'ఆఫ్‌లైన్',
+      offlineAvail: 'HTTPS / GitHub Pages పై ఆఫ్‌లైన్ సదుపాయం అందుబాటులో ఉంటుంది',
+      offlineAll: 'ఆఫ్‌లైన్ సిద్ధం · మొత్తం 20 పఠనాలు సేవ్ అయ్యాయి',
+      offlineCount: (n, tot) => `ఆఫ్‌లైన్ గ్రంథాలయం · ${tot} లో ${n} సేవ్ అయ్యాయి`,
+      offlineSub: 'మీరు వినే లేదా డౌన్‌లోడ్ చేసే అధ్యాయాలు ఇంటర్నెట్ లేకపోయినా వినవచ్చు (~126 MB).',
+      offlineBtnSave: (tot) => `అన్నీ (${tot}) ఆఫ్‌లైన్ సేవ్ చేయండి`,
+      offlineBtnAll: '20 సేవ్ అయ్యాయి',
+      offlineClear: 'తొలగించు',
+      indexHeading: 'అధ్యాయాల జాబితా',
+      sectionMeta: (n) => `${n} అధ్యాయాలు · 20 పఠనాలు అందుబాటులో`,
+      searchPlaceholder: 'అధ్యాయం లేదా పేరు వెతకండి…',
+      noResults: 'సరిపోయే అధ్యాయం కనిపించలేదు.',
+      footerLeft: 'భగవద్గీత · గీతా శ్రవణ సంకలనం',
+      footerRight: 'వినండి · పఠించండి · సాధన చేయండి',
+      toastSaved: (lbl) => `డిఫాల్ట్ సేవ్ అయింది: ${lbl}`,
+      openingLabel: (lbl) => `${lbl} తెరవబడుతోంది…`
+    }
+  };
+
+  function readSavedMode() {
+    try {
+      const m = localStorage.getItem('gita_ui_mode');
+      if (m && MODES[m]) return m;
+    } catch {}
+    return 'en-te';
+  }
+
+  let uiMode = readSavedMode();
+  let uiLang = MODES[uiMode].ui;
+  const savedFiles = new Set();
+  let toastTimer = 0;
+
+  const toastEl = document.getElementById('toast');
+  const navProgEl = document.getElementById('navProg');
+  const langBtn = document.getElementById('langBtn');
+  const langMenu = document.getElementById('langMenu');
+  const langBtnLabel = document.getElementById('langBtnLabel');
+  const langOpts = [...document.querySelectorAll('.lang-opt')];
+  const jumpBtn = document.getElementById('jumpBtn');
+  const jumpMenu = document.getElementById('jumpMenu');
+  const heroStartCta = document.getElementById('heroStartCta');
+  const installBtn = document.getElementById('installBtn');
+  const installHelpDialog = document.getElementById('installHelpDialog');
+  const closeInstallDialog = document.getElementById('closeInstallDialog');
+  const companionRow = document.getElementById('companionRow');
+  const catalogEl = document.getElementById('catalog');
+  const searchInput = document.getElementById('searchInput');
+  const offlineTitle = document.getElementById('offlineTitle');
+  const offlineSub = document.getElementById('offlineSub');
+  const offlineProg = document.getElementById('offlineProg');
+  const offlineFill = document.getElementById('offlineFill');
+  const offlineBtn = document.getElementById('offlineBtn');
+  const offlineClearBtn = document.getElementById('offlineClearBtn');
+
+  function t(key) {
+    return (I18N[uiLang] && I18N[uiLang][key]) || I18N.en[key] || '';
+  }
+
+  function showToast(msg) {
+    toastEl.innerHTML = ICONS.check + ' <span></span>';
+    toastEl.querySelector('span').textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function beginNavFeedback(label, triggerEl) {
+    closeMenus();
+    clearTimeout(toastTimer);
+    if (navProgEl) navProgEl.classList.add('active');
+    if (triggerEl) triggerEl.classList.add('is-loading');
+    const txt = I18N[uiLang].openingLabel(label);
+    toastEl.innerHTML = ICONS.spin + ' <span></span>';
+    toastEl.querySelector('span').textContent = txt;
+    toastEl.classList.add('show');
+    if (triggerEl === jumpBtn) {
+      jumpBtn.innerHTML = ICONS.spin + ' <span></span>';
+      jumpBtn.querySelector('span').textContent = txt;
+    }
+  }
+
+  function clearNavFeedback() {
+    if (navProgEl) navProgEl.classList.remove('active');
+    toastEl.classList.remove('show');
+    for (const el of document.querySelectorAll('.is-loading')) el.classList.remove('is-loading');
+    jumpBtn.innerHTML = '<span>' + t('jumpBtn') + '</span> ' + ICONS.chevD;
+  }
+
+  window.addEventListener('pageshow', clearNavFeedback);
+
+  function renderJumpMenu() {
+    jumpMenu.replaceChildren();
+    for (const ch of CHAPTERS) {
+      const a = document.createElement('a');
+      a.className = 'jump-opt';
+      a.href = ch.file;
+      a.setAttribute('role', 'menuitem');
+      a.innerHTML = `<b>${String(ch.n).padStart(2, '0')}</b><span>${uiLang === 'te' ? ch.teTitle : ch.enTitle}</span>`;
+      jumpMenu.appendChild(a);
+    }
+  }
+
+  function renderCompanions() {
+    companionRow.replaceChildren();
+    for (const c of COMPANIONS) {
+      const a = document.createElement('a');
+      a.className = 'comp-card';
+      a.href = c.file;
+      const offlineBadge = savedFiles.has(c.file)
+        ? `<span class="offline-pill">${ICONS.check} ${t('offlinePill')}</span>`
+        : '';
+      a.innerHTML =
+        '<span class="comp-left">' +
+          `<span class="comp-kicker">${uiLang === 'te' ? c.kindTe : c.kindEn}</span>` +
+          `<span class="comp-title">${uiLang === 'te' ? c.teTitle : c.enTitle}</span>` +
+          `<span class="comp-sub">${uiLang === 'te' ? c.teSub : c.enSub}</span>` +
+          `<span class="comp-meta"><span>${ICONS.book} ${uiLang === 'te' ? c.countTe : c.countEn}</span><span>${ICONS.clock} ${uiLang === 'te' ? c.durTe : c.durEn}</span>${offlineBadge}</span>` +
+        '</span>' +
+        `<span class="comp-go" aria-hidden="true">${ICONS.play}</span>`;
+      companionRow.appendChild(a);
+    }
+  }
+
+  function renderCatalog() {
+    const q = (searchInput.value || '').trim().toLowerCase();
+    catalogEl.replaceChildren();
+    let visible = 0;
+    for (const ch of CHAPTERS) {
+      const hay = `${ch.n} ${String(ch.n).padStart(2,'0')} ${ch.enTitle} ${ch.enSub} ${ch.teTitle} ${ch.teSub}`.toLowerCase();
+      const match = !q || hay.includes(q);
+      const a = document.createElement('a');
+      a.className = 'entry';
+      a.href = ch.file;
+      if (!match) a.hidden = true;
+      else visible++;
+      const offPill = savedFiles.has(ch.file)
+        ? `<span class="offline-pill">${ICONS.check} ${t('offlinePill')}</span>`
+        : '';
+      const dur = uiLang === 'te' ? ch.durTe : ch.durEn;
+      const vcount = `${ch.verses} ${t('versesWord')}`;
+      a.innerHTML =
+        '<div class="entry-top">' +
+          `<span class="entry-num">${String(ch.n).padStart(2, '0')}</span>` +
+          `<span class="entry-badges">${offPill}<span class="entry-go" aria-hidden="true">${ICONS.chevR}</span></span>` +
+        '</div>' +
+        '<div class="entry-body">' +
+          `<span class="name">${uiLang === 'te' ? ch.teTitle : ch.enTitle}</span>` +
+          `<span class="translation">${uiLang === 'te' ? ch.teSub : ch.enSub}</span>` +
+        '</div>' +
+        '<div class="entry-foot">' +
+          `<span>${ICONS.book} ${vcount}</span>` +
+          `<span>${ICONS.clock} ${dur}</span>` +
+        '</div>';
+      catalogEl.appendChild(a);
+    }
+    if (visible === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-msg';
+      empty.textContent = t('noResults');
+      catalogEl.appendChild(empty);
+    }
+    document.getElementById('sectionMeta').textContent = I18N[uiLang].sectionMeta(visible);
+  }
+
+  function renderOfflineSummary() {
+    const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
+    if (!isWeb || !('caches' in window)) {
+      offlineTitle.textContent = t('offlineAvail');
+      offlineSub.textContent = t('offlineSub');
+      offlineBtn.innerHTML = ICONS.dl + ' <span>' + I18N[uiLang].offlineBtnSave(CHAPTER_FILES.length) + '</span>';
+      offlineBtn.disabled = true;
+      offlineClearBtn.hidden = true;
+      return;
+    }
+    const n = savedFiles.size;
+    offlineTitle.textContent = n === CHAPTER_FILES.length
+      ? t('offlineAll')
+      : I18N[uiLang].offlineCount(n, CHAPTER_FILES.length);
+    offlineSub.textContent = t('offlineSub');
+    offlineBtn.innerHTML = (n === CHAPTER_FILES.length ? ICONS.check : ICONS.dl) + ' <span>' + (n === CHAPTER_FILES.length ? t('offlineBtnAll') : I18N[uiLang].offlineBtnSave(CHAPTER_FILES.length)) + '</span>';
+    offlineClearBtn.innerHTML = ICONS.trash + ' <span>' + t('offlineClear') + '</span>';
+    offlineClearBtn.hidden = n === 0;
+  }
+
+  function updateInstallBtnUI() {
+    if (installBtn.dataset.installed === '1') {
+      installBtn.innerHTML = ICONS.check + ' <span>' + t('installedCta') + '</span>';
+    } else {
+      installBtn.innerHTML = ICONS.dl + ' <span>' + t('installCta') + '</span>';
+    }
+  }
+
+  function applyUIMode(mode, persist = true) {
+    if (!MODES[mode]) mode = 'en-te';
+    uiMode = mode;
+    uiLang = MODES[mode].ui;
+    if (persist) {
+      try { localStorage.setItem('gita_ui_mode', mode); } catch {}
+    }
+
+    document.documentElement.lang = uiLang === 'te' ? 'te' : 'en';
+    document.title = t('docTitle');
+    document.getElementById('brandTitle').textContent = t('brandTitle');
+    document.getElementById('brandSub').textContent = t('brandSub');
+    langBtnLabel.textContent = MODES[mode].pill;
+    document.getElementById('langMenuHead').textContent = t('langMenuHead');
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[uiLang][k]) el.textContent = I18N[uiLang][k];
+    }
+    for (const opt of langOpts) {
+      opt.setAttribute('aria-checked', String(opt.dataset.mode === mode));
+    }
+
+    document.getElementById('heroEyebrow').textContent = t('heroEyebrow');
+    document.getElementById('heroTitle').innerHTML = t('heroHtml');
+    document.getElementById('heroDesc').textContent = t('heroDesc');
+    document.getElementById('heroStartCta').innerHTML = ICONS.play + ' <span>' + t('heroStart') + '</span>';
+    jumpBtn.innerHTML = '<span>' + t('jumpBtn') + '</span> ' + ICONS.chevD;
+    document.getElementById('heroStatsBadge').innerHTML = t('statsHtml');
+    document.getElementById('index-title').textContent = t('indexHeading');
+    searchInput.placeholder = t('searchPlaceholder');
+    document.getElementById('footerLeft').textContent = t('footerLeft');
+    document.getElementById('footerRight').textContent = t('footerRight');
+
+    updateInstallBtnUI();
+    renderJumpMenu();
+    renderCompanions();
+    renderCatalog();
+    renderOfflineSummary();
+  }
+
+  function closeMenus() {
+    langMenu.classList.remove('open');
+    langBtn.setAttribute('aria-expanded', 'false');
+    jumpMenu.classList.remove('open');
+    jumpBtn.setAttribute('aria-expanded', 'false');
+  }
+  langBtn.onclick = (e) => {
+    e.stopPropagation();
+    const was = langMenu.classList.contains('open');
+    closeMenus();
+    if (!was) { langMenu.classList.add('open'); langBtn.setAttribute('aria-expanded', 'true'); }
+  };
+  jumpBtn.onclick = (e) => {
+    e.stopPropagation();
+    const was = jumpMenu.classList.contains('open');
+    closeMenus();
+    if (!was) { jumpMenu.classList.add('open'); jumpBtn.setAttribute('aria-expanded', 'true'); }
+  };
+  for (const opt of langOpts) {
+    opt.onclick = (e) => {
+      e.stopPropagation();
+      const chosen = opt.dataset.mode;
+      applyUIMode(chosen, true);
+      closeMenus();
+      showToast(I18N[uiLang].toastSaved(MODES[chosen].pill));
+    };
+  }
+  document.addEventListener('click', (e) => {
+    const navLink = e.target.closest('a.jump-opt, #heroStartCta, a.comp-card, a.entry');
+    if (navLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0 && !navLink.target) {
+      e.preventDefault();
+      let label = '';
+      if (navLink.id === 'heroStartCta') {
+        label = uiLang === 'te' ? '1వ అధ్యాయం' : 'Chapter 1';
+        beginNavFeedback(label, navLink);
+      } else if (navLink.classList.contains('jump-opt')) {
+        const numEl = navLink.querySelector('b');
+        label = uiLang === 'te'
+          ? (parseInt(numEl?.textContent || '0', 10) + 'వ అధ్యాయం')
+          : ('Chapter ' + parseInt(numEl?.textContent || '0', 10));
+        beginNavFeedback(label, jumpBtn);
+      } else {
+        label = navLink.querySelector('.name, .comp-title, span')?.textContent?.trim() || (uiLang === 'te' ? 'అధ్యాయం' : 'chapter');
+        beginNavFeedback(label, navLink);
+      }
+      const dest = navLink.href;
+      requestAnimationFrame(() => { window.location.assign(dest); });
+      return;
+    }
+    if (!langMenu.contains(e.target) && e.target !== langBtn && !jumpMenu.contains(e.target) && e.target !== jumpBtn) closeMenus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenus();
+  });
+
+  searchInput.addEventListener('input', renderCatalog);
+
+  // PWA & Offline Manager
+  const CACHE_NAME = 'gita-pwa-v3';
+  const CHAPTER_FILES = [
+    'Dhyana Shlokas.html',
+    ...Array.from({ length: 18 }, (_, i) => `Bhagavad Gita Chapter ${i + 1}.html`),
+    'Gita Mahatmyam.html'
+  ];
+
+  const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  let deferredPrompt = null;
+
+  if (isStandalone) {
+    installBtn.hidden = false;
+    installBtn.dataset.installed = '1';
+  } else if (isWeb) {
+    installBtn.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.hidden = false;
+    installBtn.dataset.installed = '0';
+    updateInstallBtnUI();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    installBtn.dataset.installed = '1';
+    updateInstallBtnUI();
+  });
+  installBtn.onclick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const res = await deferredPrompt.userChoice;
+      if (res && res.outcome === 'accepted') {
+        installBtn.dataset.installed = '1';
+        updateInstallBtnUI();
+      }
+      deferredPrompt = null;
+    } else if (installBtn.dataset.installed !== '1') {
+      installHelpDialog.showModal();
+    }
+  };
+  closeInstallDialog.onclick = () => installHelpDialog.close();
+
+  if (isWeb && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  }
+
+  function chapterHref(file) {
+    return new URL('./' + file, location.href).href;
+  }
+
+  async function refreshOfflineStatus() {
+    savedFiles.clear();
+    if (isWeb && 'caches' in window) {
+      const cache = await caches.open(CACHE_NAME);
+      for (const file of CHAPTER_FILES) {
+        const m = await cache.match(chapterHref(file), { ignoreSearch: true });
+        if (m) savedFiles.add(file);
+      }
+    }
+    renderCompanions();
+    renderCatalog();
+    renderOfflineSummary();
+  }
+
+  offlineBtn.onclick = async () => {
+    if (!isWeb || !('caches' in window)) return;
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+    offlineBtn.disabled = true;
+    offlineClearBtn.hidden = true;
+    offlineProg.classList.add('active');
+    const cache = await caches.open(CACHE_NAME);
+    let done = 0;
+    let failed = 0;
+    for (const file of CHAPTER_FILES) {
+      const url = chapterHref(file);
+      const exists = await cache.match(url, { ignoreSearch: true });
+      if (!exists) {
+        offlineTitle.textContent = `Downloading ${file.replace('.html', '')} (${done + 1}/${CHAPTER_FILES.length})…`;
+        try {
+          const res = await fetch(url, { headers: { 'X-Gita-Prefetch': '1' } });
+          if (res.ok && res.status === 200) await cache.put(url, res);
+          else failed++;
+        } catch {
+          failed++;
+        }
+      }
+      done++;
+      offlineFill.style.width = Math.round((done / CHAPTER_FILES.length) * 100) + '%';
+    }
+    offlineProg.classList.remove('active');
+    offlineBtn.disabled = false;
+    if (failed > 0) {
+      offlineSub.textContent = `${CHAPTER_FILES.length - failed} saved, ${failed} could not download (check connection and tap again).`;
+    }
+    await refreshOfflineStatus();
+  };
+
+  offlineClearBtn.onclick = async () => {
+    if (!('caches' in window)) return;
+    const cache = await caches.open(CACHE_NAME);
+    for (const file of CHAPTER_FILES) {
+      await cache.delete(chapterHref(file), { ignoreSearch: true });
+    }
+    await refreshOfflineStatus();
+  };
+
+  applyUIMode(uiMode, false);
+  refreshOfflineStatus();
+})();
+</script>
+</body></html>
