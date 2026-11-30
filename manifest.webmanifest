@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Bhagavad Gita · Listening & Chanting",
+  "short_name": "Bhagavad Gita",
+  "description": "Listen to all 18 chapters, Dhyana Shlokas, and Gita Mahatmyam with Telugu & Devanagari word-aligned scrolling and offline chanting practice.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8f4eb",
+  "theme_color": "#562b38",
+  "lang": "en",
+  "categories": ["books", "education", "music"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
