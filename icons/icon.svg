@@ -1,28 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
-      <stop offset="0%" stop-color="#6a3545"/>
-      <stop offset="100%" stop-color="#48212d"/>
+    <radialGradient id="bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#763c4f"/>
+      <stop offset="100%" stop-color="#48202c"/>
     </radialGradient>
     <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f2d699"/>
-      <stop offset="50%" stop-color="#d49a49"/>
-      <stop offset="100%" stop-color="#b57526"/>
+      <stop offset="0%" stop-color="#f7dfa9"/>
+      <stop offset="50%" stop-color="#d89d47"/>
+      <stop offset="100%" stop-color="#b47122"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="204" fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.9"/>
-  <circle cx="256" cy="256" r="186" fill="none" stroke="url(#gold)" stroke-width="2" stroke-dasharray="6 8" opacity="0.65"/>
-  <g stroke="url(#gold)" fill="none" stroke-width="3" opacity="0.55">
-    <ellipse cx="256" cy="94" rx="18" ry="34"/>
-    <ellipse cx="256" cy="94" rx="18" ry="34" transform="rotate(45 256 256)"/>
-    <ellipse cx="256" cy="94" rx="18" ry="34" transform="rotate(90 256 256)"/>
-    <ellipse cx="256" cy="94" rx="18" ry="34" transform="rotate(135 256 256)"/>
-    <ellipse cx="256" cy="94" rx="18" ry="34" transform="rotate(180 256 256)"/>
-    <ellipse cx="256" cy="94" rx="18" ry="34" transform="rotate(225 256 256)"/>
-    <ellipse cx="256" cy="94" rx="18" ry="34" transform="rotate(270 256 256)"/>
-    <ellipse cx="256" cy="94" rx="18" ry="34" transform="rotate(315 256 256)"/>
+  <circle cx="256" cy="256" r="246" fill="url(#bg)" stroke="url(#gold)" stroke-width="8"/>
+  <circle cx="256" cy="256" r="212" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-dasharray="7 9" opacity="0.72"/>
+  <g stroke="url(#gold)" fill="none" stroke-width="3.2" opacity="0.6">
+    <ellipse cx="256" cy="86" rx="18" ry="34"/>
+    <ellipse cx="256" cy="86" rx="18" ry="34" transform="rotate(45 256 256)"/>
+    <ellipse cx="256" cy="86" rx="18" ry="34" transform="rotate(90 256 256)"/>
+    <ellipse cx="256" cy="86" rx="18" ry="34" transform="rotate(135 256 256)"/>
+    <ellipse cx="256" cy="86" rx="18" ry="34" transform="rotate(180 256 256)"/>
+    <ellipse cx="256" cy="86" rx="18" ry="34" transform="rotate(225 256 256)"/>
+    <ellipse cx="256" cy="86" rx="18" ry="34" transform="rotate(270 256 256)"/>
+    <ellipse cx="256" cy="86" rx="18" ry="34" transform="rotate(315 256 256)"/>
   </g>
-  <circle cx="256" cy="256" r="128" fill="#4f2532" stroke="url(#gold)" stroke-width="3.5"/>
-  <text x="256" y="308" text-anchor="middle" font-family="'Nirmala UI','Noto Sans Devanagari',Georgia,serif" font-size="168" fill="url(#gold)">ॐ</text>
+  <circle cx="256" cy="256" r="144" fill="#4f2431" stroke="url(#gold)" stroke-width="4"/>
+  <text x="256" y="316" text-anchor="middle" font-family="'Nirmala UI','Noto Sans Devanagari',Georgia,serif" font-size="192" font-weight="600" fill="url(#gold)">ॐ</text>
 </svg>

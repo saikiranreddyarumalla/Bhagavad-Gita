@@ -1,14 +1,14 @@
-const CACHE_NAME = 'gita-pwa-v2';
+const CACHE_NAME = 'gita-pwa-v3';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './icons/gita-medallion.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/icon-180.png',
-  './icons/icon.svg'
+  './icons/icon-180.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -62,7 +62,9 @@ self.addEventListener('fetch', (event) => {
     try {
       const res = await fetch(req);
       if (res && res.ok && res.type === 'basic') {
-        await cache.put(req, res.clone());
+        try {
+          await cache.put(req, res.clone());
+        } catch (_) {}
       }
       return res;
     } catch (err) {

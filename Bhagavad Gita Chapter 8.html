@@ -1,62 +1,122 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#562b38"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bhagavad Gita"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icons/icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png"><title>Chapter 8 — Akshara Brahma Yoga</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#562b38"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bhagavad Gita"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png"><title>Chapter 8 — Akshara Brahma Yoga</title>
 <style>
 :root{--paper:#f2eee4;--card:#fbf9f3;--ink:#242621;--muted:#6d7068;--line:#d8d1c4;--saffron:#bf6b28;--gold:#d49a49;--forest:#36473c;--burgundy:#733c4e;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--telugu:'Noto Sans Telugu','Gautami','Kohinoor Telugu',system-ui,sans-serif;--deva:'Noto Sans Devanagari','Nirmala UI','Mangal',system-ui,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);padding-bottom:82px;overflow-x:clip}button,a{font:inherit;color:inherit}button:focus-visible,audio:focus-visible,a:focus-visible{outline:2px solid var(--saffron);outline-offset:3px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{margin:0;background:radial-gradient(ellipse 900px 540px at 72% 240px,#faf6ea 0%,transparent 72%),var(--paper);color:var(--ink);font:15px/1.55 var(--sans);padding-bottom:82px;overflow-x:clip}button,a{font:inherit;color:inherit}button:focus-visible,audio:focus-visible,a:focus-visible,[role=slider]:focus-visible{outline:2px solid var(--saffron);outline-offset:3px}
 .page{width:min(1160px,calc(100% - 48px));margin:auto;min-width:0}
-.top{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:14px}
-.identity{display:flex;align-items:center;gap:12px}
-.seal{width:37px;height:37px;display:grid;place-items:center;color:var(--saffron);border:1px solid var(--gold);border-radius:50%;font:20px var(--serif)}
-.identity b{font-size:11px;letter-spacing:.17em}.identity small{display:block;font-size:10px;color:var(--muted);letter-spacing:.07em}
-.top-right{display:flex;align-items:center;gap:18px}
-.top-note{font:italic 14px var(--serif);color:var(--muted)}
-.back-link{font-size:12px;text-decoration:none;color:var(--forest);border:1px solid var(--line);padding:6px 12px;border-radius:3px;background:#ffffff55;transition:.18s}
-.back-link:hover{border-color:var(--saffron);background:#fff}
-.hero{min-height:470px;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:44px;align-items:start;padding:44px 0 52px}
+.top{min-height:76px;padding:12px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(36,38,33,.08);gap:12px;position:relative;z-index:30}
+.identity{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:38px;height:38px;border-radius:50%;flex:none;display:block;box-shadow:0 3px 10px rgba(72,32,44,.16)}
+.identity-text{min-width:0}
+.identity-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.identity b{font-size:11.5px;letter-spacing:.18em;color:var(--ink)}
+.identity small{display:block;font-size:11px;color:var(--muted);letter-spacing:.02em;margin-top:1px}
+.top-right{display:flex;align-items:center;gap:8px;flex:none}
+.top-note{font:italic 13.5px var(--serif);color:var(--muted);margin-right:6px}
+.lang-wrap{position:relative}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--ink);border:1px solid rgba(36,38,33,.13);background:rgba(255,255,255,.72);backdrop-filter:blur(8px);padding:7px 13px;min-height:36px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:border-color .18s,background .18s,box-shadow .18s}
+.lang-btn:hover,.lang-btn[aria-expanded=true]{border-color:rgba(191,107,40,.45);background:#fff;box-shadow:0 4px 14px rgba(58,42,24,.08)}
+.lang-globe{color:var(--saffron);flex:none;display:block}
+.lang-caret{color:var(--muted);flex:none;display:block;transition:transform .18s}
+.lang-btn[aria-expanded=true] .lang-caret{transform:rotate(180deg)}
+.lang-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(272px,calc(100vw - 24px));background:rgba(253,251,247,.98);backdrop-filter:blur(12px);border:1px solid rgba(36,38,33,.11);border-radius:14px;box-shadow:0 20px 44px rgba(42,33,23,.15);padding:8px;display:none;z-index:45}
+.lang-menu.open{display:block}
+.lang-menu-head{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 10px 6px}
+.lang-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1px solid transparent;background:transparent;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .14s,border-color .14s}
+.lang-opt:hover{background:#f3ede1}
+.lang-opt[aria-checked=true]{background:#efe5d4;border-color:rgba(191,107,40,.28)}
+.lang-opt-main{min-width:0}
+.lang-opt-title{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.lang-opt-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.lang-check{color:var(--forest);font-size:13px;font-weight:700;flex:none;opacity:0}
+.lang-opt[aria-checked=true] .lang-check{opacity:1}
+.back-link{font-size:12.5px;font-weight:500;text-decoration:none;color:var(--forest);border:1px solid rgba(36,38,33,.13);padding:7px 14px;min-height:36px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(255,255,255,.55);white-space:nowrap;transition:border-color .18s,background .18s}
+.back-link:hover{border-color:rgba(191,107,40,.45);background:#fff}
+.hero{min-height:470px;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:44px;align-items:start;padding:42px 0 52px}
 .hero>*{min-width:0}
-.intro{position:relative;padding-top:14px}
-.overline{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--saffron);font-weight:700}
-.hero h1{font:400 clamp(50px,6.5vw,84px)/.98 var(--serif);letter-spacing:-.055em;margin:18px 0 19px}
+.intro{position:relative;padding-top:12px}
+.chapter-eyebrow{display:inline-flex;align-items:center;flex-wrap:wrap;gap:10px;color:var(--burgundy)}
+.ce-bar{width:24px;height:2.5px;border-radius:99px;background:var(--saffron);flex:none}
+.ce-num{font:700 12px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--burgundy)}
+.ce-dot{color:var(--gold);font-size:13px;line-height:1}
+.ce-name{font:italic 500 15.5px/1.2 var(--serif);color:var(--saffron)}
+html[lang="te"] .ce-num{font-family:var(--telugu),var(--sans);font-size:13px;letter-spacing:.04em;text-transform:none}
+html[lang="te"] .ce-name{font-family:var(--telugu),var(--serif);font-style:normal;font-size:15px}
+.hero h1{font:400 clamp(50px,6.5vw,84px)/1.02 var(--serif);letter-spacing:-.05em;margin:14px 0 18px}
+html[lang="te"] .hero h1{font-family:var(--telugu),var(--serif);line-height:1.22;letter-spacing:-.015em}
 .hero h1 em{font-weight:400;color:var(--saffron)}
 .intro p{max-width:430px;color:#5d6059;line-height:1.8;margin:0}
-.chapter-line{display:flex;gap:22px;color:var(--muted);font-size:11px;letter-spacing:.05em;margin-top:25px}
+.chapter-line{display:flex;gap:20px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;letter-spacing:.03em;margin-top:24px}
+.chapter-line>span{display:inline-flex;align-items:center;gap:6px}
+.chapter-line svg{color:var(--saffron);flex:none}
 .chapter-line b{color:var(--forest)}
-.sound-card{background:var(--card);border:1px solid #d8d1c4;border-radius:4px;padding:28px;box-shadow:0 18px 45px #53432913;position:relative;min-width:0;max-width:100%}
-.sound-card:before{content:"";position:absolute;inset:8px;border:1px solid #e8e0d2;pointer-events:none}
+.sound-card{background:var(--card);border:1px solid rgba(36,38,33,.09);border-radius:16px;padding:28px;box-shadow:0 22px 50px rgba(68,52,32,.08);position:relative;min-width:0;max-width:100%;transition:box-shadow .3s ease,border-color .3s ease}
+.sound-card.playing{border-color:rgba(191,107,40,.25);box-shadow:0 24px 58px rgba(191,107,40,.13),0 0 0 1px rgba(191,107,40,.14)}
 .sound-inner{position:relative}
-.kicker{color:var(--saffron);font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
-.track-title{font:500 26px/1.2 var(--serif);margin:8px 0 4px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:4px}
+.card-titles{min-width:0;flex:1}
+.kicker{color:var(--saffron);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.track-title{font:500 26px/1.2 var(--serif);margin:6px 0 0;color:var(--ink)}
+.step-group{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:#e8dfd0;flex:none}
+.track-step{width:30px;height:30px;border:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(36,38,33,.12);transition:background .15s,color .15s,transform .12s,box-shadow .15s}
+.track-step:hover:not(:disabled){color:var(--burgundy);transform:scale(1.05);box-shadow:0 2px 6px rgba(36,38,33,.16)}
+.track-step:disabled{background:transparent;box-shadow:none;color:#8e877a;opacity:.55;cursor:not-allowed}
+.step-count{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:#5f5a51;padding:0 5px;min-width:38px;text-align:center;user-select:none}
 .track-sub{font:italic 14px var(--serif);color:var(--muted);min-height:18px}
 .track-sub:empty{display:none}
-.shloka-box{margin:14px 0 6px;padding:13px 16px;background:#f4efe4;border-left:3px solid var(--saffron);border-radius:2px}
-.shloka-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.shloka-box{margin:14px 0 6px;padding:15px 17px 12px;background:#f4efe4;border-left:3px solid var(--saffron);border-radius:10px;touch-action:pan-y;user-select:text}
+.shloka-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .shloka-speaker{font:600 12.5px/1.4 var(--telugu);color:var(--burgundy);min-height:16px}
 .shloka-speaker:empty{display:none}
 .shloka-speaker.deva{font-family:var(--deva)}
-.script-toggle{display:inline-flex;border:1px solid #d8cebd;border-radius:3px;overflow:hidden;background:#fbf9f3}
-.script-toggle button{border:0;background:transparent;padding:2px 8px;font-size:10px;cursor:pointer;color:var(--muted)}
-.script-toggle button[aria-pressed=true]{background:var(--forest);color:#fff}
+.shloka-speaker.roman{font-family:var(--serif);font-style:italic}
+.script-toggle{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#e8dfd0;max-width:100%;flex-wrap:wrap}
+.script-toggle button{border:0;background:transparent;padding:4px 10px;font-size:11px;font-weight:500;border-radius:999px;cursor:pointer;color:#5f5a51;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.script-toggle button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(36,38,33,.12)}
 .shloka-lines{font:500 17px/1.85 var(--telugu);color:#3a3c36}
 .shloka-lines.deva{font-family:var(--deva)}
+.shloka-lines.roman{font:500 16px/1.78 var(--serif);letter-spacing:.005em}
+@keyframes slideNext{from{opacity:.35;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes slidePrev{from{opacity:.35;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.shloka-lines.anim-next{animation:slideNext .18s ease-out}
+.shloka-lines.anim-prev{animation:slidePrev .18s ease-out}
 .shloka-line{display:flex;flex-wrap:wrap;gap:0 .34em}
 .shloka-line+.shloka-line{margin-top:3px}
+.shloka-hint{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#7d776c;letter-spacing:.01em}
+.shloka-hint svg{flex:none;opacity:.8}
+@keyframes bumpShake{0%,100%{transform:translateX(0)}35%{transform:translateX(-4px)}70%{transform:translateX(3px)}}
+.shloka-lines.anim-bump{animation:bumpShake .22s ease-out}
 .sword,.mword{cursor:pointer;border-radius:3px;padding:0 2px;transition:color .14s ease,background-color .14s ease}
 .sword:hover,.mword:hover{background:#e7dcc9}
 .sword.past{color:var(--ink)}
 .sword.active{color:var(--burgundy);background:#ead8c3;font-weight:600}
 .sword.upcoming{color:#78746b}
 .shloka-sa-sub{margin-top:7px;padding-top:7px;border-top:1px dashed #dcd2c0;font:400 13.5px/1.6 var(--deva);color:#5d6059}
-.recitation-wave{display:block;width:100%;height:50px;border-block:1px solid #e5dccf;margin:12px 0 0}
-.sound-card audio{display:block;width:100%;margin:16px 0 14px;accent-color:var(--saffron)}
-.speed-strip{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin:10px 0 14px;color:#675e54;font-size:12px}
-.speed-strip span{margin-right:6px}.speed-choice{background:transparent;color:#574c43;border:1px solid transparent;border-radius:20px;padding:5px 10px;min-height:34px;cursor:pointer;font-variant-numeric:tabular-nums}
-.speed-choice:hover{border-color:#cbb6ad}.speed-choice[aria-pressed=true]{color:#fff;background:#643546}
+.recitation-wave{display:block;width:100%;height:50px;border-block:1px solid #e5dccf;margin:12px 0 0;cursor:pointer;touch-action:none}
+.custom-player{display:flex;align-items:center;gap:12px;margin:12px 0;padding:9px 12px;background:#f4efe4;border:1px solid rgba(36,38,33,.08);border-radius:14px}
+.play-hero{width:42px;height:42px;flex:none;border-radius:50%;border:0;background:var(--burgundy);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(115,60,78,.28);transition:transform .14s,background .16s,box-shadow .18s}
+.play-hero:hover{background:#5e2e3e;transform:scale(1.04)}
+.sound-card.playing .play-hero{box-shadow:0 0 0 4px rgba(191,107,40,.18),0 6px 18px rgba(115,60,78,.3)}
+.seek-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.seek-bar{position:relative;flex:1;height:6px;border-radius:999px;background:#ddd3c1;cursor:pointer;touch-action:none}
+.seek-bar::before{content:"";position:absolute;inset:-12px 0}
+.seek-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--saffron),var(--burgundy));pointer-events:none}
+.seek-thumb{position:absolute;top:50%;left:0%;width:13px;height:13px;border-radius:50%;background:#fff;border:2.5px solid var(--burgundy);transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.18);pointer-events:none;transition:transform .12s}
+.seek-bar:hover .seek-thumb{transform:translate(-50%,-50%) scale(1.18)}
+.seek-times{font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;flex:none}
+.mute-btn{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(36,38,33,.1);background:rgba(255,255,255,.72);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.mute-btn:hover{background:#fff;border-color:rgba(191,107,40,.4)}
+.speed-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 14px;color:#675e54;font-size:12px}
+.speed-pills{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#e8dfd0}
+.speed-choice{background:transparent;color:#5f5a51;border:0;border-radius:999px;padding:5px 12px;min-height:30px;font-size:12px;font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .15s,color .15s,box-shadow .15s}
+.speed-choice:hover{color:var(--ink)}.speed-choice[aria-pressed=true]{color:var(--ink);background:#fff;font-weight:600;box-shadow:0 1px 4px rgba(36,38,33,.12)}
 .controls{display:grid;grid-template-columns:1fr auto;gap:10px}
-.btn{border:1px solid var(--line);background:transparent;padding:11px 14px;min-height:45px;cursor:pointer;transition:.18s;border-radius:2px}
-.btn:hover:not(:disabled){border-color:var(--saffron);background:#bf6b2809}
+.btn{border:1px solid var(--line);background:transparent;padding:11px 16px;min-height:44px;cursor:pointer;transition:background .18s,border-color .18s,color .18s,box-shadow .18s,transform .12s;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:hover:not(:disabled){border-color:rgba(191,107,40,.45);background:#bf6b2809}
 .btn:disabled{opacity:.48;cursor:not-allowed}
-.btn.next{background:var(--forest);color:#fff;border-color:var(--forest);padding-inline:18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn.next:hover:not(:disabled){background:#28382e}
-.btn.loop[aria-pressed=true]{color:var(--saffron);border-color:#bf6b2877}
+.btn.next{background:linear-gradient(135deg,#874359,#6a3245);color:#fff;border-color:transparent;padding-inline:20px;font-weight:600;box-shadow:0 6px 18px rgba(115,60,78,.24)}
+.btn.next:hover:not(:disabled){background:linear-gradient(135deg,#78394e,#5c2a3b);box-shadow:0 8px 22px rgba(115,60,78,.3);transform:translateY(-1px)}
+.btn.loop{background:#f4efe4;border-color:rgba(36,38,33,.1);color:#5f5a51;font-size:13.5px}
+.btn.loop[aria-pressed=true]{color:var(--saffron);border-color:rgba(191,107,40,.35);background:#fcf4e7;font-weight:500}
 .status{margin-top:12px;font-size:11px;color:var(--muted);min-height:17px}
 
 /* Practice & Verification Studio (Offline) */
@@ -65,8 +125,8 @@
 .practice-head .pkicker{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--burgundy)}
 .practice-head .phint{font-size:11px;color:var(--muted)}
 .practice-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn.rec{background:var(--burgundy);color:#fff;border-color:var(--burgundy);font-weight:600;display:inline-flex;align-items:center;gap:8px;padding-inline:16px}
-.btn.rec:hover:not(:disabled){background:#5b2d3c;border-color:#5b2d3c}
+.btn.rec{background:rgba(115,60,78,.09);color:var(--burgundy);border-color:rgba(115,60,78,.28);font-weight:600;display:inline-flex;align-items:center;gap:8px;padding-inline:18px}
+.btn.rec:hover:not(:disabled){background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
 .btn.rec.recording{background:#b8332a;border-color:#b8332a;animation:recpulse 1.3s ease-in-out infinite}
 @keyframes recpulse{0%,100%{box-shadow:0 0 0 0 #b8332a55}50%{box-shadow:0 0 0 6px #b8332a00}}
 .btn.sm{min-height:36px;padding:6px 11px;font-size:12px}
@@ -109,15 +169,22 @@
 /* Verse-by-verse grid with inline Play / Pause / Continue buttons */
 .section-head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px;padding:0 0 14px;border-bottom:1px solid var(--line)}
 .section-head h2{font:400 31px var(--serif);margin:0}.section-head p{color:var(--muted);font-size:12px;margin:4px 0 0}.section-head span{font-size:10px;letter-spacing:.14em;color:var(--saffron);text-transform:uppercase}
-.verse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:6px}
-.verse{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);transition:background .18s;min-width:0;max-width:100%}
-.verse:hover{background:#ffffff70}
-.verse.selected{position:relative;background:#f0e8da}
-.verse.selected::before{content:"";position:absolute;left:1px;top:0;width:7px;height:20px;background:#733c4e;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%)}
-.verse-main{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:10px 6px 10px 12px;border:0;background:transparent;text-align:left;cursor:pointer}
-.num{font:italic 16px var(--serif);color:var(--saffron);width:35px;flex:none}
+.verse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px;margin-top:8px}
+.verse{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 4px;border-bottom:1px solid var(--line);border-radius:10px;transition:background .18s;min-width:0;max-width:100%}
+.verse:hover{background:#ffffff85}
+.verse.selected{background:#efe6d7;border-bottom-color:transparent;box-shadow:inset 3px 0 0 var(--burgundy)}
+.verse-main{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:10px 6px 10px 10px;border:0;background:transparent;text-align:left;cursor:pointer}
+.num{font:italic 16px var(--serif);color:var(--saffron);width:35px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.eq-bars{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px}
+.eq-bars i{display:block;width:2.5px;background:var(--burgundy);border-radius:99px;animation:eqb .85s ease-in-out infinite alternate}
+.eq-bars i:nth-child(1){height:7px;animation-delay:0s}
+.eq-bars i:nth-child(2){height:14px;animation-delay:.22s}
+.eq-bars i:nth-child(3){height:9px;animation-delay:.42s}
+@keyframes eqb{0%{transform:scaleY(.4)}100%{transform:scaleY(1)}}
 .vtext{flex:1;min-width:0}.vtitle{font-weight:600;font-size:13px;display:block}
 .vsub{font:400 12px/1.45 var(--telugu);color:var(--muted);margin-top:3px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsub.roman{font-family:var(--serif)}
+.vsub.deva{font-family:var(--deva)}
 .vtime{font-size:11px;color:#77796f;font-variant-numeric:tabular-nums;min-width:34px;text-align:right;flex:none}
 .verse-play{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid #d1c6b4;background:var(--card);color:var(--forest);cursor:pointer;transition:.16s}
 .verse-play:hover{border-color:var(--saffron);color:var(--saffron);background:#fff}
@@ -126,7 +193,9 @@
 .verse.selected.paused-mid .verse-play{background:var(--saffron);color:#fff;border-color:var(--saffron)}
 
 /* Sticky Floating Mini-Player with Audio-Aligned Word Scrolling */
-.mini-bar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,130%);opacity:0;visibility:hidden;pointer-events:none;width:min(820px,calc(100% - 24px));background:var(--card);border:1px solid #cbbda7;border-radius:6px;box-shadow:0 14px 36px #2a211726;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:20;transition:transform .22s ease,opacity .2s ease,visibility 0s linear .22s}
+.mini-bar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,130%);opacity:0;visibility:hidden;pointer-events:none;width:min(820px,calc(100% - 24px));background:rgba(251,249,243,.94);backdrop-filter:blur(16px);border:1px solid rgba(36,38,33,.13);border-radius:14px;box-shadow:0 16px 40px rgba(42,33,23,.18);padding:11px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:20;overflow:hidden;transition:transform .22s ease,opacity .2s ease,visibility 0s linear .22s}
+.mini-prog{position:absolute;left:0;right:0;top:0;height:2.5px;background:rgba(36,38,33,.06);pointer-events:none}
+.mini-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--saffron),var(--burgundy));transition:width 80ms linear}
 .mini-bar.visible{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto;transition:transform .22s ease,opacity .2s ease,visibility 0s}
 .mini-info{min-width:0;flex:1}
 .mini-title{font:600 13px/1.25 var(--serif);color:var(--ink);display:flex;align-items:center;gap:8px}
@@ -134,56 +203,80 @@
 .mini-line{position:relative;overflow:hidden;margin-top:3px;height:25px;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 20px),transparent 100%)}
 .mini-track{display:inline-flex;align-items:center;gap:0 .38em;white-space:nowrap;font:400 13.5px/1.4 var(--telugu);color:#7b776e;will-change:transform;padding-right:16px}
 .mini-track.deva{font-family:var(--deva)}
+.mini-track.roman{font-family:var(--serif)}
 .mword{padding:1px 4px;border-radius:3px}
 .mword.past{color:#3c3f39}
 .mword.active{color:var(--burgundy);background:#eddcc7;font-weight:600}
 .mword.sep{cursor:default;color:#a09788;padding:0 1px}
 .mword.sep:hover{background:transparent}
 .mini-actions{display:flex;align-items:center;gap:6px;flex:none}
-.mini-btn{height:36px;padding:0 11px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:5px;transition:.16s}
+.mini-btn{height:36px;padding:0 11px;border:1px solid rgba(36,38,33,.13);background:#fff;border-radius:9px;cursor:pointer;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:5px;transition:border-color .16s,color .16s,background .16s}
 .mini-btn:hover:not(:disabled){border-color:var(--saffron);color:var(--saffron)}
-.mini-btn:disabled{opacity:.42;cursor:not-allowed}
-.mini-btn.primary{background:var(--burgundy);border-color:var(--burgundy);color:#fff;font-weight:600}
+.mini-btn:disabled{opacity:.38;cursor:not-allowed}
+.mini-btn.primary{background:var(--burgundy);border-color:var(--burgundy);color:#fff;font-weight:600;padding:0 13px}
 .mini-btn.primary:hover{background:#5b2d3c;color:#fff}
 
 .footer{display:flex;justify-content:space-between;padding:25px 0 35px;margin-top:30px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);letter-spacing:.06em}
-.toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,12px);opacity:0;transition:.2s;background:var(--forest);color:#fff;padding:10px 15px;font-size:12px;z-index:25}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:860px){body{padding-bottom:132px}.page{width:min(100% - 24px,640px)}.hero{grid-template-columns:minmax(0,1fr);gap:25px;padding:30px 0}.hero h1{font-size:58px}.sound-card{padding:22px}.verse-grid{grid-template-columns:minmax(0,1fr)}.section-head h2{font-size:27px}.top-note{display:none}.shloka-lines{font-size:19px;line-height:1.9}.shloka-sa-sub{font-size:15.5px;line-height:1.7}.shloka-speaker{font-size:14px}.vsub{font-size:14.5px;line-height:1.55}.mini-line{height:30px}.mini-track{font-size:16px}}
-@media(max-width:600px){body{font-size:16px;padding-bottom:136px}.page{width:calc(100% - 20px)}.hero{padding:22px 0 32px}.hero h1{font-size:48px}.controls{grid-template-columns:minmax(0,1fr)}.sound-card{padding:18px 14px}.sound-card:before{inset:5px}.shloka-box{margin:12px 0 8px;padding:14px 12px}.shloka-lines{font-size:20px;line-height:1.92}.shloka-sa-sub{font-size:16.5px;line-height:1.72}.shloka-speaker{font-size:15px}.script-toggle button{padding:5px 10px;font-size:12px}.track-title{font-size:24px}.section-head p,.practice-msg,.tips-list,.speed-choice,.status,.practice-head .phint{font-size:13.5px}.verse{gap:6px;padding:6px 4px 6px 0}.verse-main{padding:10px 4px 10px 8px;gap:10px}.vtitle{font-size:14.5px}.vsub{font-size:15.5px;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.num{font-size:15.5px;width:28px}.vtime{font-size:12px;min-width:30px}.verse-play{width:38px;height:38px}.sub-metrics{grid-template-columns:minmax(0,1fr)}.pada-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-bar{left:8px;right:8px;bottom:10px;width:auto;max-width:none;transform:translate3d(0,130%,0);padding:10px 12px;flex-direction:column;align-items:stretch;gap:8px}.mini-bar.visible{transform:translate3d(0,0,0)}.mini-title{font-size:14.5px}.mini-state{font-size:11px}.mini-line{height:34px;margin-top:4px}.mini-track{font-size:17.5px}.mini-actions{justify-content:flex-end;flex-wrap:wrap}.mini-btn{height:40px;padding:0 12px;font-size:13px}}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .22s;background:rgba(46,38,34,.92);backdrop-filter:blur(10px);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:500;box-shadow:0 10px 28px rgba(36,38,33,.2);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:860px){body{padding-bottom:132px}.page{width:min(100% - 24px,640px)}.hero{grid-template-columns:minmax(0,1fr);gap:25px;padding:30px 0}.hero h1{font-size:58px}.sound-card{padding:22px}.verse-grid{grid-template-columns:minmax(0,1fr)}.section-head h2{font-size:27px}.top-note{display:none}.shloka-lines{font-size:19px;line-height:1.9}.shloka-lines.roman{font-size:17.5px;line-height:1.8}.shloka-sa-sub{font-size:15.5px;line-height:1.7}.shloka-speaker{font-size:14px}.vsub{font-size:14.5px;line-height:1.55}.mini-line{height:30px}.mini-track{font-size:16px}}
+@media(max-width:600px){body{font-size:16px;padding-bottom:136px}.page{width:calc(100% - 20px)}.top{min-height:60px;padding:8px 0;gap:6px;flex-wrap:nowrap}.brand-logo{width:34px;height:34px}.identity{gap:8px}.identity b{font-size:10.5px;letter-spacing:.12em}.identity small{display:none}.top-right{gap:6px;margin-left:auto}.lang-btn{padding:6px 10px;font-size:11.5px;min-height:34px;gap:5px}.back-link{padding:6px 10px;font-size:11.5px;min-height:34px}.hero{padding:18px 0 32px}.ce-num{font-size:12px}.ce-name{font-size:14.5px}.hero h1{font-size:48px}html[lang="te"] .hero h1{font-size:42px;line-height:1.25}.controls{grid-template-columns:minmax(0,1fr)}.sound-card{padding:18px 15px;border-radius:14px}.card-head{gap:8px}.track-step{width:32px;height:32px}.step-count{font-size:10.5px;min-width:32px;padding:0 3px}.track-title{font-size:21px}.shloka-box{margin:12px 0 8px;padding:14px 12px 10px}.shloka-lines{font-size:20px;line-height:1.92}.shloka-lines.roman{font-size:18.5px;line-height:1.82}.shloka-sa-sub{font-size:16.5px;line-height:1.72}.shloka-speaker{font-size:15px}.script-toggle button{padding:5px 10px;font-size:12px}.shloka-hint{font-size:11.5px}.custom-player{padding:8px 10px;gap:10px}.play-hero{width:44px;height:44px}.speed-choice{padding:5px 10px;font-size:12.5px}.section-head p,.practice-msg,.tips-list,.status,.practice-head .phint{font-size:13.5px}.verse{gap:6px;padding:6px 4px 6px 2px}.verse-main{padding:10px 4px 10px 8px;gap:10px}.vtitle{font-size:14.5px}.vsub{font-size:15.5px;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.num{font-size:15.5px;width:28px}.vtime{font-size:12px;min-width:30px}.verse-play{width:38px;height:38px}.sub-metrics{grid-template-columns:minmax(0,1fr)}.pada-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-bar{left:8px;right:8px;bottom:10px;width:auto;max-width:none;transform:translate3d(0,130%,0);padding:12px 12px 10px;flex-direction:column;align-items:stretch;gap:8px;border-radius:14px;box-shadow:0 12px 32px rgba(42,33,23,.24)}.mini-bar.visible{transform:translate3d(0,0,0)}.mini-title{font-size:14.5px}.mini-state{font-size:11px}.mini-line{height:34px;margin-top:4px}.mini-track{font-size:17.5px}.mini-actions{justify-content:flex-end;flex-wrap:wrap}.mini-btn{height:40px;padding:0 11px;font-size:13px;border-radius:9px}.toast{top:66px;max-width:calc(100vw - 28px);font-size:12px}}
 </style></head>
 <body><main class="page">
-<header class="top"><div class="identity"><span class="seal">ॐ</span><div><b>BHAGAVAD GITA</b><small>A chapter for reflection</small></div></div><div class="top-right"><span class="top-note">The song of the eternal</span><a class="back-link" href="index.html">← Chapter Library</a></div></header>
-<section class="hero"><div class="intro"><div class="overline">Chapter VIII &nbsp;·&nbsp; 08</div><h1>The imperishable<br><em>Brahman.</em></h1><p>Arjuna asks about Brahman and the final moment of life. Krishna describes how daily remembrance prepares the mind for that moment.</p><div class="chapter-line"><span>✦ &nbsp;<b>28 verses</b></span><span>◷ &nbsp;7 min 24 sec</span></div></div>
+<header class="top"><div class="identity"><img src="./icons/icon-192.png" alt="" class="brand-logo" width="38" height="38"><div class="identity-text"><b id="brandTitle">BHAGAVAD GITA</b><small id="brandSub">Chapter 8 · Akshara Brahma Yoga</small></div></div><div class="top-right"><span class="top-note" id="topNote">The song of the eternal</span><div class="lang-wrap"><button type="button" class="lang-btn" id="langBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Language and script settings"><svg class="lang-globe" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19"/></svg><span id="langBtnLabel">EN + తెలుగు</span><svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-menu" id="langMenu" role="menu" aria-label="Choose language mode"><div class="lang-menu-head" id="langMenuHead">Language &amp; Shloka Default</div><button type="button" class="lang-opt" role="menuitemradio" data-mode="en-te" aria-checked="true"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnTeTitle">English + తెలుగు (Default)</span><span class="lang-opt-sub" data-i18n="modeEnTeSub">English menus · Telugu shlokas</span></span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" class="lang-opt" role="menuitemradio" data-mode="te-te" aria-checked="false"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeTeTeTitle">తెలుగు (Pure Telugu)</span><span class="lang-opt-sub" data-i18n="modeTeTeSub">తెలుగు మెనూ · తెలుగు శ్లోకాలు</span></span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" class="lang-opt" role="menuitemradio" data-mode="en-en" aria-checked="false"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnEnTitle">English (IAST)</span><span class="lang-opt-sub" data-i18n="modeEnEnSub">English menus · English IAST shlokas</span></span><span class="lang-check" aria-hidden="true">✓</span></button></div></div><a class="back-link" id="backLink" href="index.html">← Chapter Library</a></div></header>
+<section class="hero"><div class="intro"><div class="chapter-eyebrow" id="chapterBadge"><span class="ce-bar" aria-hidden="true"></span><span class="ce-num" id="cbNum">Chapter 8</span><span class="ce-dot" aria-hidden="true">·</span><span class="ce-name" id="cbName">Akshara Brahma Yoga</span></div><h1 id="heroTitle">The imperishable<br><em>Brahman.</em></h1><p id="heroDesc">Answering Arjuna’s seven questions, Krishna reveals the imperishable Absolute and the power of constant remembrance at life’s final hour.</p><div class="chapter-line"><span id="heroVerses">&#10022; &nbsp;<b>28 verses</b></span><span id="heroDur">&#9719; &nbsp;7 min 24 sec</span></div></div>
 <section class="sound-card" id="soundCard" aria-label="Chapter audio"><div class="sound-inner">
-<div class="kicker">Now listening · Chapter VIII</div>
-<div id="trackTitle" class="track-title">Chapter 8 Introduction</div>
+<div class="card-head">
+  <div class="card-titles">
+    <div class="kicker" id="cardKicker">Chapter 8 · Now Playing</div>
+    <div id="trackTitle" class="track-title">Chapter 8 Introduction</div>
+  </div>
+  <div class="step-group" role="group" aria-label="Shloka navigation">
+    <button type="button" class="track-step" id="prevShlokaBtn" aria-label="Previous shloka" title="Previous shloka"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <span class="step-count" id="stepCount">1 / 30</span>
+    <button type="button" class="track-step" id="nextShlokaBtn" aria-label="Next shloka" title="Next shloka"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+</div>
+</div>
 <div id="trackSub" class="track-sub">Akshara Brahma Yoga</div>
 <div id="shlokaBox" class="shloka-box" aria-live="polite">
   <div class="shloka-head">
     <div id="shlokaSpeaker" class="shloka-speaker"></div>
     <div class="script-toggle" role="group" aria-label="Display script">
       <button type="button" class="script-btn" data-script="te" aria-pressed="true">తెలుగు</button>
+      <button type="button" class="script-btn" data-script="en" aria-pressed="false">English</button>
       <button type="button" class="script-btn" data-script="sa" aria-pressed="false">संस्कृतम्</button>
-      <button type="button" class="script-btn" data-script="both" aria-pressed="false">Both</button>
+      <button type="button" class="script-btn" data-script="both" aria-pressed="false" id="scriptBothBtn">Both</button>
     </div>
   </div>
   <div id="shlokaLines" class="shloka-lines"></div>
   <div id="shlokaSaSub" class="shloka-sa-sub" hidden></div>
+  <span id="shlokaHint" class="shloka-hint">Tap any word to jump there · Swipe ⇄ for prev/next shloka</span>
 </div>
-<canvas class="recitation-wave" aria-hidden="true"></canvas>
-<audio id="player" controls preload="metadata">Audio playback is not supported by this browser.</audio>
-<div class="speed-strip" role="group" aria-label="Playback speed"><span>Playback speed</span><button type="button" class="speed-choice" value="0.75" aria-label="0.75 times speed">0.75×</button><button type="button" class="speed-choice" value="1" aria-label="1 times speed">1×</button><button type="button" class="speed-choice" value="1.25" aria-label="1.25 times speed">1.25×</button></div>
-<div class="controls"><button class="btn next" id="nextBtn" type="button">Continue to next verse <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn loop" id="loopBtn" type="button" aria-pressed="true">↻ &nbsp; Focus loop: On</button></div>
+<canvas class="recitation-wave" id="waveCanvas" aria-label="Waveform scrub bar"></canvas>
+<audio id="player" preload="metadata"></audio>
+<div class="custom-player" role="region" aria-label="Audio playback controls">
+  <button type="button" class="play-hero" id="playHeroBtn" aria-label="Play"></button>
+  <div class="seek-wrap">
+    <div class="seek-bar" id="seekBar" role="slider" tabindex="0" aria-label="Seek within section" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="seek-fill" id="seekFill"></div>
+      <div class="seek-thumb" id="seekThumb"></div>
+    </div>
+    <div class="seek-times"><span id="curTimeEl">0:00</span><span> / </span><span id="durTimeEl">0:06</span></div>
+  </div>
+  <button type="button" class="mute-btn" id="muteBtn" aria-label="Mute audio" aria-pressed="false"></button>
+</div>
+<div class="speed-strip" role="group" aria-label="Playback speed"><span id="speedLabel">Playback speed</span><div class="speed-pills"><button type="button" class="speed-choice" value="0.75" aria-label="0.75 times speed">0.75×</button><button type="button" class="speed-choice" value="1" aria-label="1 times speed">1×</button><button type="button" class="speed-choice" value="1.25" aria-label="1.25 times speed">1.25×</button></div></div>
+<div class="controls"><button class="btn next" id="nextBtn" type="button">Continue to next verse <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn loop" id="loopBtn" type="button" aria-pressed="true"></button></div>
 <div class="status" id="status" role="status" aria-live="polite">Focus loop repeats the selected section.</div>
 
 <div class="practice-wrap" aria-label="Chanting practice and verification">
   <div class="practice-head">
-    <span class="pkicker">Practice &amp; Verify (Offline)</span>
-    <span class="phint">Compare rhythm, melody &amp; vocal shape</span>
+    <span class="pkicker" id="practiceKicker">Practice &amp; Verify (Offline)</span>
+    <span class="phint" id="practiceHint">Compare rhythm, melody &amp; vocal shape</span>
   </div>
   <div class="practice-bar">
-    <button type="button" class="btn rec" id="recBtn"><span class="rec-dot" aria-hidden="true"></span> Record my chant</button>
-    <label class="upload-label" for="audioFileInput">or test audio file<input id="audioFileInput" type="file" accept="audio/*" hidden></label>
+    <button type="button" class="btn rec" id="recBtn"></button>
+    <label class="upload-label" for="audioFileInput"><span id="uploadLabelText">or test audio file</span><input id="audioFileInput" type="file" accept="audio/*" hidden></label>
   </div>
   <div class="live-meter" id="liveMeter">
     <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
@@ -201,39 +294,41 @@
       </div>
     </div>
     <div class="sub-metrics">
-      <div class="metric-pill"><span>Cadence &amp; Rhythm</span><b id="rhythmScore">--%</b></div>
-      <div class="metric-pill"><span>Phonetic Shape</span><b id="acousticScore">--%</b></div>
-      <div class="metric-pill"><span>Swara / Melody</span><b id="melodyScore">--%</b></div>
+      <div class="metric-pill"><span id="mCadenceLbl">Cadence &amp; Rhythm</span><b id="rhythmScore">--%</b></div>
+      <div class="metric-pill"><span id="mAcousticLbl">Phonetic Shape</span><b id="acousticScore">--%</b></div>
+      <div class="metric-pill"><span id="mMelodyLbl">Swara / Melody</span><b id="melodyScore">--%</b></div>
     </div>
     <canvas class="compare-canvas" id="compareCanvas" aria-label="Reference vs your chanting contour"></canvas>
     <div class="legend">
-      <span><i style="background:#36473c"></i>Teacher energy</span>
-      <span><i style="background:#bf6b28"></i>Your aligned energy</span>
-      <span><i style="background:#733c4e"></i>Pitch contour diff</span>
+      <span id="legRef"><i style="background:#36473c"></i>Teacher energy</span>
+      <span id="legUsr"><i style="background:#bf6b28"></i>Your aligned energy</span>
+      <span id="legPitch"><i style="background:#733c4e"></i>Pitch contour diff</span>
     </div>
     <div class="pada-row" id="padaRow"></div>
     <ul class="tips-list" id="tipsList"></ul>
     <div class="compare-play">
-      <button type="button" class="btn sm" id="playRefBtn">▶ Teacher</button>
-      <button type="button" class="btn sm" id="playMineBtn">▶ My recording</button>
-      <button type="button" class="btn sm" id="playBothBtn">⇄ Teacher → Mine</button>
+      <button type="button" class="btn sm" id="playRefBtn"></button>
+      <button type="button" class="btn sm" id="playMineBtn"></button>
+      <button type="button" class="btn sm" id="playBothBtn"></button>
     </div>
   </div>
 </div>
 </div></section></section>
-<section><div class="section-head"><div><h2>Verse by verse</h2><p>Tap a row or its Play / Pause button to listen or continue.</p></div><span>Akshara Brahma Yoga</span></div><div class="verse-grid" id="list"></div></section>
-<footer class="footer"><span>BHAGAVAD GITA · CHAPTER VIII</span><span>LISTEN · CHANT · VERIFY · RETURN</span></footer></main>
+<section><div class="section-head"><div><h2 id="listHeading">Verse by verse</h2><p id="listSub">Tap a row or its Play / Pause button to listen or continue.</p></div><span id="listYogaTag">Chapter 8 · Akshara Brahma Yoga</span></div><div class="verse-grid" id="list"></div></section>
+<footer class="footer"><span id="footerLeft">BHAGAVAD GITA · CHAPTER 8</span><span id="footerRight">LISTEN · CHANT · VERIFY · RETURN</span></footer></main>
 
 <aside class="mini-bar" id="miniBar" aria-label="Mini audio controller">
+  <div class="mini-prog" aria-hidden="true"><div class="mini-prog-fill" id="miniProgress"></div></div>
   <div class="mini-info">
     <div class="mini-title"><span id="miniTitle">Chapter 8 Introduction</span><span class="mini-state" id="miniState"></span></div>
     <div class="mini-line" id="miniLine"><div class="mini-track" id="miniTrack"></div></div>
   </div>
   <div class="mini-actions">
-    <button type="button" class="mini-btn primary" id="miniPlayBtn" aria-label="Play or pause">▶ Play</button>
-    <button type="button" class="mini-btn" id="miniRestartBtn" title="Replay current verse from start" aria-label="Replay verse from start">↺</button>
-    <button type="button" class="mini-btn" id="miniNextBtn" title="Next verse" aria-label="Next verse">Next →</button>
-    <button type="button" class="mini-btn" id="miniTopBtn" title="Jump back to top player" aria-label="Scroll to top player">↑ Top</button>
+    <button type="button" class="mini-btn" id="miniPrevBtn" title="Previous shloka" aria-label="Previous shloka"></button>
+    <button type="button" class="mini-btn primary" id="miniPlayBtn" aria-label="Play or pause"></button>
+    <button type="button" class="mini-btn" id="miniNextBtn" title="Next verse" aria-label="Next verse"></button>
+    <button type="button" class="mini-btn" id="miniRestartBtn" title="Replay current verse from start" aria-label="Replay verse from start"></button>
+    <button type="button" class="mini-btn" id="miniTopBtn" title="Jump back to top player" aria-label="Scroll to top player"></button>
   </div>
 </aside>
 <div class="toast" id="toast" role="status"></div>
@@ -250,12 +345,14 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అథ అష్టమోఽధ్యాయః",
-                            "sa":  "अथ अष्टमोऽध्यायः"
+                            "sa":  "अथ अष्टमोऽध्यायः",
+                            "en":  "atha aṣṭamo\u0027dhyāyaḥ"
                         },
                         {
                             "line":  1,
                             "te":  "8. అక్షరపరబ్రహ్మయోగః (అభ్యాసయోగః)",
-                            "sa":  "अक्षरपरब्रह्मयोगः (अभ्यासयोगः)"
+                            "sa":  "अक्षरपरब्रह्मयोगः (अभ्यासयोगः)",
+                            "en":  "8. akṣaraparabrahmayogaḥ (abhyāsayogaḥ)"
                         }
                     ]
     },
@@ -268,27 +365,32 @@ const sections = [
                         {
                             "line":  -1,
                             "te":  "అర్జున ఉవాచ:",
-                            "sa":  "अर्जुन उवाच"
+                            "sa":  "अर्जुन उवाच",
+                            "en":  "arjuna uvāca:"
                         },
                         {
                             "line":  0,
                             "te":  "కిం తద్బ్రహ్మ కిమధ్యాత్మం",
-                            "sa":  "किं तद्ब्रह्म किमध्यात्मं"
+                            "sa":  "किं तद्ब्रह्म किमध्यात्मं",
+                            "en":  "kiṁ tadbrahma kimadhyātmaṁ"
                         },
                         {
                             "line":  0,
                             "te":  "కిం కర్మ పురుషోత్తమ! ।",
-                            "sa":  "किं कर्म पुरुषोत्तम! ।"
+                            "sa":  "किं कर्म पुरुषोत्तम! ।",
+                            "en":  "kiṁ karma puruṣottama! |"
                         },
                         {
                             "line":  1,
                             "te":  "అధిభూతం చ కిం ప్రోక్తం",
-                            "sa":  "अधिभूतं च किं प्रोक्तं"
+                            "sa":  "अधिभूतं च किं प्रोक्तं",
+                            "en":  "adhibhūtaṁ ca kiṁ proktaṁ"
                         },
                         {
                             "line":  1,
                             "te":  "అధిదైవం కిముచ్యతే ॥",
-                            "sa":  "अधिदैवं किमुच्यते ॥"
+                            "sa":  "अधिदैवं किमुच्यते ॥",
+                            "en":  "adhidaivaṁ kimucyate ||"
                         }
                     ]
     },
@@ -301,22 +403,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అధియజ్ఞః కథం కోఽత్ర",
-                            "sa":  "अधियज्ञः कथं कोऽत्र"
+                            "sa":  "अधियज्ञः कथं कोऽत्र",
+                            "en":  "adhiyajñaḥ kathaṁ ko\u0027tra"
                         },
                         {
                             "line":  0,
                             "te":  "దేహేఽస్మిన్ మధుసూదన! ।",
-                            "sa":  "देहेऽस्मिन् मधुसूदन! ।"
+                            "sa":  "देहेऽस्मिन् मधुसूदन! ।",
+                            "en":  "dehe\u0027smin madhusūdana! |"
                         },
                         {
                             "line":  1,
                             "te":  "ప్రయాణకాలే చ కథం",
-                            "sa":  "प्रयाणकाले च कथं"
+                            "sa":  "प्रयाणकाले च कथं",
+                            "en":  "prayāṇakāle ca kathaṁ"
                         },
                         {
                             "line":  1,
                             "te":  "జ్ఞేయోఽసి నియతాత్మభిః ॥",
-                            "sa":  "ज्ञेयोऽसि नियतात्मभिः ॥"
+                            "sa":  "ज्ञेयोऽसि नियतात्मभिः ॥",
+                            "en":  "jñeyo\u0027si niyatātmabhiḥ ||"
                         }
                     ]
     },
@@ -329,27 +435,32 @@ const sections = [
                         {
                             "line":  -1,
                             "te":  "శ్రీభగవానువాచ:",
-                            "sa":  "श्रीभगवानुवाच"
+                            "sa":  "श्रीभगवानुवाच",
+                            "en":  "śrībhagavānuvāca:"
                         },
                         {
                             "line":  0,
                             "te":  "అక్షరం బ్రహ్మ పరమం",
-                            "sa":  "अक्षरं ब्रह्म परमं"
+                            "sa":  "अक्षरं ब्रह्म परमं",
+                            "en":  "akṣaraṁ brahma paramaṁ"
                         },
                         {
                             "line":  0,
                             "te":  "స్వభావోఽధ్యాత్మముచ్యతే ।",
-                            "sa":  "स्वभावोऽध्यात्ममुच्यते ।"
+                            "sa":  "स्वभावोऽध्यात्ममुच्यते ।",
+                            "en":  "svabhāvo\u0027dhyātmamucyate |"
                         },
                         {
                             "line":  1,
                             "te":  "భూతభావోద్భవకరః",
-                            "sa":  "भूतभावोद्भवकरः"
+                            "sa":  "भूतभावोद्भवकरः",
+                            "en":  "bhūtabhāvodbhavakaraḥ"
                         },
                         {
                             "line":  1,
                             "te":  "విసర్గః కర్మ సంజ్ఞితః ॥",
-                            "sa":  "विसर्गः कर्म संज्ञितः ॥"
+                            "sa":  "विसर्गः कर्म संज्ञितः ॥",
+                            "en":  "visargaḥ karma saṁjñitaḥ ||"
                         }
                     ]
     },
@@ -362,22 +473,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అధిభూతం క్షరో భావః",
-                            "sa":  "अधिभूतं क्षरो भावः"
+                            "sa":  "अधिभूतं क्षरो भावः",
+                            "en":  "adhibhūtaṁ kṣaro bhāvaḥ"
                         },
                         {
                             "line":  0,
                             "te":  "పురుషశ్చాధిదైవతమ్ ।",
-                            "sa":  "पुरुषश्चाधिदैवतम् ।"
+                            "sa":  "पुरुषश्चाधिदैवतम् ।",
+                            "en":  "puruṣaścādhidaivatam |"
                         },
                         {
                             "line":  1,
                             "te":  "అధియజ్ఞోఽహమేవాత్ర",
-                            "sa":  "अधियज्ञोऽहमेवात्र"
+                            "sa":  "अधियज्ञोऽहमेवात्र",
+                            "en":  "adhiyajño\u0027hamevātra"
                         },
                         {
                             "line":  1,
                             "te":  "దేహే దేహభృతాం వర! ॥",
-                            "sa":  "देहे देहभृतां वर! ॥"
+                            "sa":  "देहे देहभृतां वर! ॥",
+                            "en":  "dehe dehabhṛtāṁ vara! ||"
                         }
                     ]
     },
@@ -390,22 +505,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అంతకాలే చ మామేవ",
-                            "sa":  "अंतकाले च मामेव"
+                            "sa":  "अंतकाले च मामेव",
+                            "en":  "aṁtakāle ca māmeva"
                         },
                         {
                             "line":  0,
                             "te":  "స్మరన్ ముక్త్వా కలేవరమ్ ।",
-                            "sa":  "स्मरन् मुक्त्वा कलेवरम् ।"
+                            "sa":  "स्मरन् मुक्त्वा कलेवरम् ।",
+                            "en":  "smaran muktvā kalevaram |"
                         },
                         {
                             "line":  1,
                             "te":  "యః ప్రయాతి స మద్భావం",
-                            "sa":  "यः प्रयाति स मद्भावं"
+                            "sa":  "यः प्रयाति स मद्भावं",
+                            "en":  "yaḥ prayāti sa madbhāvaṁ"
                         },
                         {
                             "line":  1,
                             "te":  "యాతి నాస్త్యత్ర సంశయః ॥",
-                            "sa":  "याति नास्त्यत्र संशयः ॥"
+                            "sa":  "याति नास्त्यत्र संशयः ॥",
+                            "en":  "yāti nāstyatra saṁśayaḥ ||"
                         }
                     ]
     },
@@ -418,22 +537,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "యం యం వాఽపి స్మరన్ భావం",
-                            "sa":  "यं यं वाऽपि स्मरन् भावं"
+                            "sa":  "यं यं वाऽपि स्मरन् भावं",
+                            "en":  "yaṁ yaṁ vā\u0027pi smaran bhāvaṁ"
                         },
                         {
                             "line":  0,
                             "te":  "త్యజత్యంతే కలేవరమ్ ।",
-                            "sa":  "त्यजत्यंते कलेवरम् ।"
+                            "sa":  "त्यजत्यंते कलेवरम् ।",
+                            "en":  "tyajatyaṁte kalevaram |"
                         },
                         {
                             "line":  1,
                             "te":  "తం తమేవైతి కౌంతేయ",
-                            "sa":  "तं तमेवैति कौंतेय"
+                            "sa":  "तं तमेवैति कौंतेय",
+                            "en":  "taṁ tamevaiti kauṁteya"
                         },
                         {
                             "line":  1,
                             "te":  "సదా తద్భావభావితః ॥",
-                            "sa":  "सदा तद्भावभावितः ॥"
+                            "sa":  "सदा तद्भावभावितः ॥",
+                            "en":  "sadā tadbhāvabhāvitaḥ ||"
                         }
                     ]
     },
@@ -446,22 +569,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "తస్మాత్సర్వేషు కాలేషు",
-                            "sa":  "तस्मात्सर्वेषु कालेषु"
+                            "sa":  "तस्मात्सर्वेषु कालेषु",
+                            "en":  "tasmātsarveṣu kāleṣu"
                         },
                         {
                             "line":  0,
                             "te":  "మామనుస్మర యుధ్య చ ।",
-                            "sa":  "मामनुस्मर युध्य च ।"
+                            "sa":  "मामनुस्मर युध्य च ।",
+                            "en":  "māmanusmara yudhya ca |"
                         },
                         {
                             "line":  1,
                             "te":  "మయ్యర్పిత మనోబుద్ధిః",
-                            "sa":  "मय्यर्पित मनोबुद्धिः"
+                            "sa":  "मय्यर्पित मनोबुद्धिः",
+                            "en":  "mayyarpita manobuddhiḥ"
                         },
                         {
                             "line":  1,
                             "te":  "మామేవైష్యస్యసంశయః ॥",
-                            "sa":  "मामेवैष्यस्यसंशयः ॥"
+                            "sa":  "मामेवैष्यस्यसंशयः ॥",
+                            "en":  "māmevaiṣyasyasaṁśayaḥ ||"
                         }
                     ]
     },
@@ -474,22 +601,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అభ్యాసయోగయుక్తేన",
-                            "sa":  "अभ्यासयोगयुक्तेन"
+                            "sa":  "अभ्यासयोगयुक्तेन",
+                            "en":  "abhyāsayogayuktena"
                         },
                         {
                             "line":  0,
                             "te":  "చేతసా నాన్యగామినా ।",
-                            "sa":  "चेतसा नान्यगामिना ।"
+                            "sa":  "चेतसा नान्यगामिना ।",
+                            "en":  "cetasā nānyagāminā |"
                         },
                         {
                             "line":  1,
                             "te":  "పరమం పురుషం దివ్యం",
-                            "sa":  "परमं पुरुषं दिव्यं"
+                            "sa":  "परमं पुरुषं दिव्यं",
+                            "en":  "paramaṁ puruṣaṁ divyaṁ"
                         },
                         {
                             "line":  1,
                             "te":  "యాతి పార్థానుచింతయన్ ॥",
-                            "sa":  "याति पार्थानुचिंतयन् ॥"
+                            "sa":  "याति पार्थानुचिंतयन् ॥",
+                            "en":  "yāti pārthānuciṁtayan ||"
                         }
                     ]
     },
@@ -502,22 +633,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "కవిం పురాణమనుశాసితారం",
-                            "sa":  "कविं पुराणमनुशासितारं"
+                            "sa":  "कविं पुराणमनुशासितारं",
+                            "en":  "kaviṁ purāṇamanuśāsitāraṁ"
                         },
                         {
                             "line":  1,
                             "te":  "అణోరణీయాంసమనుస్మరేద్యః ।",
-                            "sa":  "अणोरणीयांसमनुस्मरेद्यः ।"
+                            "sa":  "अणोरणीयांसमनुस्मरेद्यः ।",
+                            "en":  "aṇoraṇīyāṁsamanusmaredyaḥ |"
                         },
                         {
                             "line":  2,
                             "te":  "సర్వస్య ధాతారమచింత్యరూపం",
-                            "sa":  "सर्वस्य धातारमचिंत्यरूपं"
+                            "sa":  "सर्वस्य धातारमचिंत्यरूपं",
+                            "en":  "sarvasya dhātāramaciṁtyarūpaṁ"
                         },
                         {
                             "line":  3,
                             "te":  "ఆదిత్యవర్ణం తమసః పరస్తాత్ ॥",
-                            "sa":  "आदित्यवर्णं तमसः परस्तात् ॥"
+                            "sa":  "आदित्यवर्णं तमसः परस्तात् ॥",
+                            "en":  "ādityavarṇaṁ tamasaḥ parastāt ||"
                         }
                     ]
     },
@@ -530,22 +665,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "ప్రయాణకాలే మనసాఽచలేన",
-                            "sa":  "प्रयाणकाले मनसाऽचलेन"
+                            "sa":  "प्रयाणकाले मनसाऽचलेन",
+                            "en":  "prayāṇakāle manasā\u0027calena"
                         },
                         {
                             "line":  1,
                             "te":  "భక్త్యా యుక్తో యోగబలేన చైవ ।",
-                            "sa":  "भक्त्या युक्तो योगबलेन चैव ।"
+                            "sa":  "भक्त्या युक्तो योगबलेन चैव ।",
+                            "en":  "bhaktyā yukto yogabalena caiva |"
                         },
                         {
                             "line":  2,
                             "te":  "భ్రువోర్మధ్యే ప్రాణమావేశ్య సమ్యక్",
-                            "sa":  "भ्रुवोर्मध्ये प्राणमावेश्य सम्यक्"
+                            "sa":  "भ्रुवोर्मध्ये प्राणमावेश्य सम्यक्",
+                            "en":  "bhruvormadhye prāṇamāveśya samyak"
                         },
                         {
                             "line":  3,
                             "te":  "సతం పరం పురుషముపైతి దివ్యమ్ ॥",
-                            "sa":  "सतं परं पुरुषमुपैति दिव्यम् ॥"
+                            "sa":  "सतं परं पुरुषमुपैति दिव्यम् ॥",
+                            "en":  "sataṁ paraṁ puruṣamupaiti divyam ||"
                         }
                     ]
     },
@@ -558,22 +697,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "యదక్షరం వేదవిదో వదంతి",
-                            "sa":  "यदक्षरं वेदविदो वदंति"
+                            "sa":  "यदक्षरं वेदविदो वदंति",
+                            "en":  "yadakṣaraṁ vedavido vadaṁti"
                         },
                         {
                             "line":  1,
                             "te":  "విశంతి యద్యతయో వీతరాగాః ।",
-                            "sa":  "विशंति यद्यतयो वीतरागाः ।"
+                            "sa":  "विशंति यद्यतयो वीतरागाः ।",
+                            "en":  "viśaṁti yadyatayo vītarāgāḥ |"
                         },
                         {
                             "line":  2,
                             "te":  "యదిచ్ఛంతో బ్రహ్మచర్యం చరంతి",
-                            "sa":  "यदिच्छंतो ब्रह्मचर्यं चरंति"
+                            "sa":  "यदिच्छंतो ब्रह्मचर्यं चरंति",
+                            "en":  "yadicchaṁto brahmacaryaṁ caraṁti"
                         },
                         {
                             "line":  3,
                             "te":  "తత్తే పదం సంగ్రహేణ ప్రవక్ష్యే ॥",
-                            "sa":  "तत्ते पदं संग्रहेण प्रवक्ष्ये ॥"
+                            "sa":  "तत्ते पदं संग्रहेण प्रवक्ष्ये ॥",
+                            "en":  "tatte padaṁ saṁgraheṇa pravakṣye ||"
                         }
                     ]
     },
@@ -586,22 +729,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "సర్వద్వారాణి సంయమ్య",
-                            "sa":  "सर्वद्वाराणि संयम्य"
+                            "sa":  "सर्वद्वाराणि संयम्य",
+                            "en":  "sarvadvārāṇi saṁyamya"
                         },
                         {
                             "line":  0,
                             "te":  "మనో హృది నిరుధ్యచ ।",
-                            "sa":  "मनो हृदि निरुध्यच ।"
+                            "sa":  "मनो हृदि निरुध्यच ।",
+                            "en":  "mano hṛdi nirudhyaca |"
                         },
                         {
                             "line":  1,
                             "te":  "మూర్ధ్న్యాధాయాత్మనః ప్రాణం",
-                            "sa":  "मूर्ध्न्याधायात्मनः प्राणं"
+                            "sa":  "मूर्ध्न्याधायात्मनः प्राणं",
+                            "en":  "mūrdhnyādhāyātmanaḥ prāṇaṁ"
                         },
                         {
                             "line":  1,
                             "te":  "ఆస్థితో యోగధారణామ్ ॥",
-                            "sa":  "आस्थितो योगधारणाम् ॥"
+                            "sa":  "आस्थितो योगधारणाम् ॥",
+                            "en":  "āsthito yogadhāraṇām ||"
                         }
                     ]
     },
@@ -614,22 +761,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "ఓమిత్యేకాక్షరం బ్రహ్మ",
-                            "sa":  "ओमित्येकाक्षरं ब्रह्म"
+                            "sa":  "ओमित्येकाक्षरं ब्रह्म",
+                            "en":  "omityekākṣaraṁ brahma"
                         },
                         {
                             "line":  0,
                             "te":  "వ్యాహరన్ మామనుస్మరన్ ।",
-                            "sa":  "व्याहरन् मामनुस्मरन् ।"
+                            "sa":  "व्याहरन् मामनुस्मरन् ।",
+                            "en":  "vyāharan māmanusmaran |"
                         },
                         {
                             "line":  1,
                             "te":  "యః ప్రయాతి త్యజన్ దేహం",
-                            "sa":  "यः प्रयाति त्यजन् देहं"
+                            "sa":  "यः प्रयाति त्यजन् देहं",
+                            "en":  "yaḥ prayāti tyajan dehaṁ"
                         },
                         {
                             "line":  1,
                             "te":  "స యాతి పరమాం గతిమ్ ॥",
-                            "sa":  "स याति परमां गतिम् ॥"
+                            "sa":  "स याति परमां गतिम् ॥",
+                            "en":  "sa yāti paramāṁ gatim ||"
                         }
                     ]
     },
@@ -642,22 +793,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అనన్యచేతా స్సతతం",
-                            "sa":  "अनन्यचेता स्सततं"
+                            "sa":  "अनन्यचेता स्सततं",
+                            "en":  "ananyacetā ssatataṁ"
                         },
                         {
                             "line":  0,
                             "te":  "యో మాం స్మరతి నిత్యశః ।",
-                            "sa":  "यो मां स्मरति नित्यशः ।"
+                            "sa":  "यो मां स्मरति नित्यशः ।",
+                            "en":  "yo māṁ smarati nityaśaḥ |"
                         },
                         {
                             "line":  1,
                             "te":  "తస్యాహం సులభః పార్థ!",
-                            "sa":  "तस्याहं सुलभः पार्थ!"
+                            "sa":  "तस्याहं सुलभः पार्थ!",
+                            "en":  "tasyāhaṁ sulabhaḥ pārtha!"
                         },
                         {
                             "line":  1,
                             "te":  "నిత్యయుక్తస్య యోగినః ॥",
-                            "sa":  "नित्ययुक्तस्य योगिनः ॥"
+                            "sa":  "नित्ययुक्तस्य योगिनः ॥",
+                            "en":  "nityayuktasya yoginaḥ ||"
                         }
                     ]
     },
@@ -670,22 +825,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "మాముపేత్య పునర్జన్మ",
-                            "sa":  "मामुपेत्य पुनर्जन्म"
+                            "sa":  "मामुपेत्य पुनर्जन्म",
+                            "en":  "māmupetya punarjanma"
                         },
                         {
                             "line":  0,
                             "te":  "దుఃఖాలయ మశాశ్వతమ్ ।",
-                            "sa":  "दुःखालय मशाश्वतम् ।"
+                            "sa":  "दुःखालय मशाश्वतम् ।",
+                            "en":  "duḥkhālaya maśāśvatam |"
                         },
                         {
                             "line":  1,
                             "te":  "నాప్నువంతి మహాత్మానః",
-                            "sa":  "नाप्नुवंति महात्मानः"
+                            "sa":  "नाप्नुवंति महात्मानः",
+                            "en":  "nāpnuvaṁti mahātmānaḥ"
                         },
                         {
                             "line":  1,
                             "te":  "సంసిద్ధిం పరమాం గతాః ॥",
-                            "sa":  "संसिद्धिं परमां गताः ॥"
+                            "sa":  "संसिद्धिं परमां गताः ॥",
+                            "en":  "saṁsiddhiṁ paramāṁ gatāḥ ||"
                         }
                     ]
     },
@@ -698,22 +857,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "ఆబ్రహ్మభువనాల్లోకాః",
-                            "sa":  "आब्रह्मभुवनाल्लोकाः"
+                            "sa":  "आब्रह्मभुवनाल्लोकाः",
+                            "en":  "ābrahmabhuvanāllokāḥ"
                         },
                         {
                             "line":  0,
                             "te":  "పునరావర్తినోఽర్జున! ।",
-                            "sa":  "पुनरावर्तिनोऽर्जुन! ।"
+                            "sa":  "पुनरावर्तिनोऽर्जुन! ।",
+                            "en":  "punarāvartino\u0027rjuna! |"
                         },
                         {
                             "line":  1,
                             "te":  "మాముపేత్య తు కౌంతేయ!",
-                            "sa":  "मामुपेत्य तु कौंतेय!"
+                            "sa":  "मामुपेत्य तु कौंतेय!",
+                            "en":  "māmupetya tu kauṁteya!"
                         },
                         {
                             "line":  1,
                             "te":  "పునర్జన్మ న విద్యతే ॥",
-                            "sa":  "पुनर्जन्म न विद्यते ॥"
+                            "sa":  "पुनर्जन्म न विद्यते ॥",
+                            "en":  "punarjanma na vidyate ||"
                         }
                     ]
     },
@@ -726,22 +889,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "సహస్రయుగ పర్యంతం",
-                            "sa":  "सहस्रयुग पर्यंतं"
+                            "sa":  "सहस्रयुग पर्यंतं",
+                            "en":  "sahasrayuga paryaṁtaṁ"
                         },
                         {
                             "line":  0,
                             "te":  "అహర్యద్బ్రహ్మణో విదుః ।",
-                            "sa":  "अहर्यद्ब्रह्मणो विदुः ।"
+                            "sa":  "अहर्यद्ब्रह्मणो विदुः ।",
+                            "en":  "aharyadbrahmaṇo viduḥ |"
                         },
                         {
                             "line":  1,
                             "te":  "రాత్రిం యుగ సహస్రాంతాం",
-                            "sa":  "रात्रिं युग सहस्रांतां"
+                            "sa":  "रात्रिं युग सहस्रांतां",
+                            "en":  "rātriṁ yuga sahasrāṁtāṁ"
                         },
                         {
                             "line":  1,
                             "te":  "తేఽహోరాత్రవిదో జనాః ॥",
-                            "sa":  "तेऽहोरात्रविदो जनाः ॥"
+                            "sa":  "तेऽहोरात्रविदो जनाः ॥",
+                            "en":  "te\u0027horātravido janāḥ ||"
                         }
                     ]
     },
@@ -754,22 +921,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అవ్యక్తాద్వ్యక్తయ స్సర్వాః",
-                            "sa":  "अव्यक्ताद्व्यक्तय स्सर्वाः"
+                            "sa":  "अव्यक्ताद्व्यक्तय स्सर्वाः",
+                            "en":  "avyaktādvyaktaya ssarvāḥ"
                         },
                         {
                             "line":  0,
                             "te":  "ప్రభవంత్యహరాగమే ।",
-                            "sa":  "प्रभवंत्यहरागमे ।"
+                            "sa":  "प्रभवंत्यहरागमे ।",
+                            "en":  "prabhavaṁtyaharāgame |"
                         },
                         {
                             "line":  1,
                             "te":  "రాత్ర్యాగమే ప్రలీయంతే",
-                            "sa":  "रात्र्यागमे प्रलीयंते"
+                            "sa":  "रात्र्यागमे प्रलीयंते",
+                            "en":  "rātryāgame pralīyaṁte"
                         },
                         {
                             "line":  1,
                             "te":  "తత్రైవావ్యక్త సంజ్ఞకే ॥",
-                            "sa":  "तत्रैवाव्यक्त संज्ञके ॥"
+                            "sa":  "तत्रैवाव्यक्त संज्ञके ॥",
+                            "en":  "tatraivāvyakta saṁjñake ||"
                         }
                     ]
     },
@@ -782,22 +953,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "భూతగ్రామ స్స ఏవాయం",
-                            "sa":  "भूतग्राम स्स एवायं"
+                            "sa":  "भूतग्राम स्स एवायं",
+                            "en":  "bhūtagrāma ssa evāyaṁ"
                         },
                         {
                             "line":  0,
                             "te":  "భూత్వా భూత్వా ప్రలీయతే ।",
-                            "sa":  "भूत्वा भूत्वा प्रलीयते ।"
+                            "sa":  "भूत्वा भूत्वा प्रलीयते ।",
+                            "en":  "bhūtvā bhūtvā pralīyate |"
                         },
                         {
                             "line":  1,
                             "te":  "రాత్ర్యాగమేఽవశః పార్థ!",
-                            "sa":  "रात्र्यागमेऽवशः पार्थ!"
+                            "sa":  "रात्र्यागमेऽवशः पार्थ!",
+                            "en":  "rātryāgame\u0027vaśaḥ pārtha!"
                         },
                         {
                             "line":  1,
                             "te":  "ప్రభవత్యహరాగమే ॥",
-                            "sa":  "प्रभवत्यहरागमे ॥"
+                            "sa":  "प्रभवत्यहरागमे ॥",
+                            "en":  "prabhavatyaharāgame ||"
                         }
                     ]
     },
@@ -810,22 +985,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "పరస్తస్మాత్తు భావోఽన్యః",
-                            "sa":  "परस्तस्मात्तु भावोऽन्यः"
+                            "sa":  "परस्तस्मात्तु भावोऽन्यः",
+                            "en":  "parastasmāttu bhāvo\u0027nyaḥ"
                         },
                         {
                             "line":  0,
                             "te":  "అవ్యక్తోఽవ్యక్తాత్సనాతనః ।",
-                            "sa":  "अव्यक्तोऽव्यक्तात्सनातनः ।"
+                            "sa":  "अव्यक्तोऽव्यक्तात्सनातनः ।",
+                            "en":  "avyakto\u0027vyaktātsanātanaḥ |"
                         },
                         {
                             "line":  1,
                             "te":  "యస్స సర్వేషు భూతేషు",
-                            "sa":  "यस्स सर्वेषु भूतेषु"
+                            "sa":  "यस्स सर्वेषु भूतेषु",
+                            "en":  "yassa sarveṣu bhūteṣu"
                         },
                         {
                             "line":  1,
                             "te":  "నశ్యత్సు న వినశ్యతి ॥",
-                            "sa":  "नश्यत्सु न विनश्यति ॥"
+                            "sa":  "नश्यत्सु न विनश्यति ॥",
+                            "en":  "naśyatsu na vinaśyati ||"
                         }
                     ]
     },
@@ -838,22 +1017,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అవ్యక్తోఽక్షర ఇత్యుక్తః",
-                            "sa":  "अव्यक्तोऽक्षर इत्युक्तः"
+                            "sa":  "अव्यक्तोऽक्षर इत्युक्तः",
+                            "en":  "avyakto\u0027kṣara ityuktaḥ"
                         },
                         {
                             "line":  0,
                             "te":  "తమాహుః పరమాం గతిమ్ ।",
-                            "sa":  "तमाहुः परमां गतिम् ।"
+                            "sa":  "तमाहुः परमां गतिम् ।",
+                            "en":  "tamāhuḥ paramāṁ gatim |"
                         },
                         {
                             "line":  1,
                             "te":  "యం ప్రాప్య న నివర్తంతే",
-                            "sa":  "यं प्राप्य न निवर्तंते"
+                            "sa":  "यं प्राप्य न निवर्तंते",
+                            "en":  "yaṁ prāpya na nivartaṁte"
                         },
                         {
                             "line":  1,
                             "te":  "తద్ధామ పరమం మమ ॥",
-                            "sa":  "तद्धाम परमं मम ॥"
+                            "sa":  "तद्धाम परमं मम ॥",
+                            "en":  "taddhāma paramaṁ mama ||"
                         }
                     ]
     },
@@ -866,22 +1049,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "పురుషస్స పరః పార్థ!",
-                            "sa":  "पुरुषस्स परः पार्थ!"
+                            "sa":  "पुरुषस्स परः पार्थ!",
+                            "en":  "puruṣassa paraḥ pārtha!"
                         },
                         {
                             "line":  0,
                             "te":  "భక్త్యా లభ్యస్త్వనన్యయా ।",
-                            "sa":  "भक्त्या लभ्यस्त्वनन्यया ।"
+                            "sa":  "भक्त्या लभ्यस्त्वनन्यया ।",
+                            "en":  "bhaktyā labhyastvananyayā |"
                         },
                         {
                             "line":  1,
                             "te":  "యస్యాంతస్థాని భూతాని",
-                            "sa":  "यस्यांतस्थानि भूतानि"
+                            "sa":  "यस्यांतस्थानि भूतानि",
+                            "en":  "yasyāṁtasthāni bhūtāni"
                         },
                         {
                             "line":  1,
                             "te":  "యేన సర్వమిదం తతమ్ ॥",
-                            "sa":  "येन सर्वमिदं ततम् ॥"
+                            "sa":  "येन सर्वमिदं ततम् ॥",
+                            "en":  "yena sarvamidaṁ tatam ||"
                         }
                     ]
     },
@@ -894,22 +1081,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "యత్ర కాలే త్వనావృత్తిం",
-                            "sa":  "यत्र काले त्वनावृत्तिं"
+                            "sa":  "यत्र काले त्वनावृत्तिं",
+                            "en":  "yatra kāle tvanāvṛttiṁ"
                         },
                         {
                             "line":  0,
                             "te":  "ఆవృత్తిం చైవ యోగినః ।",
-                            "sa":  "आवृत्तिं चैव योगिनः ।"
+                            "sa":  "आवृत्तिं चैव योगिनः ।",
+                            "en":  "āvṛttiṁ caiva yoginaḥ |"
                         },
                         {
                             "line":  1,
                             "te":  "ప్రయాతా యాంతి తం కాలం",
-                            "sa":  "प्रयाता यांति तं कालं"
+                            "sa":  "प्रयाता यांति तं कालं",
+                            "en":  "prayātā yāṁti taṁ kālaṁ"
                         },
                         {
                             "line":  1,
                             "te":  "వక్ష్యామి భరతర్షభ! ॥",
-                            "sa":  "वक्ष्यामि भरतर्षभ! ॥"
+                            "sa":  "वक्ष्यामि भरतर्षभ! ॥",
+                            "en":  "vakṣyāmi bharatarṣabha! ||"
                         }
                     ]
     },
@@ -922,22 +1113,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "అగ్నిర్జ్యోతిరహ శుక్లః",
-                            "sa":  "अग्निर्ज्योतिरह शुक्लः"
+                            "sa":  "अग्निर्ज्योतिरह शुक्लः",
+                            "en":  "agnirjyotiraha śuklaḥ"
                         },
                         {
                             "line":  0,
                             "te":  "షణ్మాసా ఉత్తరాయణమ్ ।",
-                            "sa":  "षण्मासा उत्तरायणम् ।"
+                            "sa":  "षण्मासा उत्तरायणम् ।",
+                            "en":  "ṣaṇmāsā uttarāyaṇam |"
                         },
                         {
                             "line":  1,
                             "te":  "తత్ర ప్రయాతా గచ్ఛంతి",
-                            "sa":  "तत्र प्रयाता गच्छंति"
+                            "sa":  "तत्र प्रयाता गच्छंति",
+                            "en":  "tatra prayātā gacchaṁti"
                         },
                         {
                             "line":  1,
                             "te":  "బ్రహ్మ బ్రహ్మవిదో జనాః ॥",
-                            "sa":  "ब्रह्म ब्रह्मविदो जनाः ॥"
+                            "sa":  "ब्रह्म ब्रह्मविदो जनाः ॥",
+                            "en":  "brahma brahmavido janāḥ ||"
                         }
                     ]
     },
@@ -950,22 +1145,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "ధూమో రాత్రిస్తథా కృష్ణః",
-                            "sa":  "धूमो रात्रिस्तथा कृष्णः"
+                            "sa":  "धूमो रात्रिस्तथा कृष्णः",
+                            "en":  "dhūmo rātristathā kṛṣṇaḥ"
                         },
                         {
                             "line":  0,
                             "te":  "షణ్మాసా దక్షిణాయనమ్ ।",
-                            "sa":  "षण्मासा दक्षिणायनम् ।"
+                            "sa":  "षण्मासा दक्षिणायनम् ।",
+                            "en":  "ṣaṇmāsā dakṣiṇāyanam |"
                         },
                         {
                             "line":  1,
                             "te":  "తత్ర చాంద్రమసం జ్యోతిః",
-                            "sa":  "तत्र चांद्रमसं ज्योतिः"
+                            "sa":  "तत्र चांद्रमसं ज्योतिः",
+                            "en":  "tatra cāṁdramasaṁ jyotiḥ"
                         },
                         {
                             "line":  1,
                             "te":  "యోగీ ప్రాప్య నివర్తతే ॥",
-                            "sa":  "योगी प्राप्य निवर्तते ॥"
+                            "sa":  "योगी प्राप्य निवर्तते ॥",
+                            "en":  "yogī prāpya nivartate ||"
                         }
                     ]
     },
@@ -978,22 +1177,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "శుక్లకృష్ణే గతీ హ్యేతే",
-                            "sa":  "शुक्लकृष्णे गती ह्येते"
+                            "sa":  "शुक्लकृष्णे गती ह्येते",
+                            "en":  "śuklakṛṣṇe gatī hyete"
                         },
                         {
                             "line":  0,
                             "te":  "జగత శ్శాశ్వతే మతే ।",
-                            "sa":  "जगत श्शाश्वते मते ।"
+                            "sa":  "जगत श्शाश्वते मते ।",
+                            "en":  "jagata śśāśvate mate |"
                         },
                         {
                             "line":  1,
                             "te":  "ఏకయా యాత్యనావృత్తిం",
-                            "sa":  "एकया यात्यनावृत्तिं"
+                            "sa":  "एकया यात्यनावृत्तिं",
+                            "en":  "ekayā yātyanāvṛttiṁ"
                         },
                         {
                             "line":  1,
                             "te":  "అన్యయాఽఽవర్తతే పునః ॥",
-                            "sa":  "अन्ययाऽऽवर्तते पुनः ॥"
+                            "sa":  "अन्ययाऽऽवर्तते पुनः ॥",
+                            "en":  "anyayā\u0027\u0027vartate punaḥ ||"
                         }
                     ]
     },
@@ -1006,22 +1209,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "నైతే సృతీ పార్థ! జానన్",
-                            "sa":  "नैते सृती पार्थ! जानन्"
+                            "sa":  "नैते सृती पार्थ! जानन्",
+                            "en":  "naite sṛtī pārtha! jānan"
                         },
                         {
                             "line":  0,
                             "te":  "యోగీ ముహ్యతి కశ్చన ।",
-                            "sa":  "योगी मुह्यति कश्चन ।"
+                            "sa":  "योगी मुह्यति कश्चन ।",
+                            "en":  "yogī muhyati kaścana |"
                         },
                         {
                             "line":  1,
                             "te":  "తస్మాత్సర్వేషు కాలేషు",
-                            "sa":  "तस्मात्सर्वेषु कालेषु"
+                            "sa":  "तस्मात्सर्वेषु कालेषु",
+                            "en":  "tasmātsarveṣu kāleṣu"
                         },
                         {
                             "line":  1,
                             "te":  "యోగయుక్తో భవార్జున! ॥",
-                            "sa":  "योगयुक्तो भवार्जुन! ॥"
+                            "sa":  "योगयुक्तो भवार्जुन! ॥",
+                            "en":  "yogayukto bhavārjuna! ||"
                         }
                     ]
     },
@@ -1034,22 +1241,26 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "వేదేషు యజ్ఞేషు తపస్సు చైవ",
-                            "sa":  "वेदेषु यज्ञेषु तपस्सु चैव"
+                            "sa":  "वेदेषु यज्ञेषु तपस्सु चैव",
+                            "en":  "vedeṣu yajñeṣu tapassu caiva"
                         },
                         {
                             "line":  1,
                             "te":  "దానేషు యత్పుణ్యఫలం ప్రదిష్టమ్ ।",
-                            "sa":  "दानेषु यत्पुण्यफलं प्रदिष्टम् ।"
+                            "sa":  "दानेषु यत्पुण्यफलं प्रदिष्टम् ।",
+                            "en":  "dāneṣu yatpuṇyaphalaṁ pradiṣṭam |"
                         },
                         {
                             "line":  2,
                             "te":  "అత్యేతి తత్సర్వమిదం విదిత్వా",
-                            "sa":  "अत्येति तत्सर्वमिदं विदित्वा"
+                            "sa":  "अत्येति तत्सर्वमिदं विदित्वा",
+                            "en":  "atyeti tatsarvamidaṁ viditvā"
                         },
                         {
                             "line":  3,
                             "te":  "యోగీ పరం స్థానముపైతి చాద్యమ్ ॥",
-                            "sa":  "योगी परं स्थानमुपैति चाद्यम् ॥"
+                            "sa":  "योगी परं स्थानमुपैति चाद्यम् ॥",
+                            "en":  "yogī paraṁ sthānamupaiti cādyam ||"
                         }
                     ]
     },
@@ -1062,32 +1273,38 @@ const sections = [
                         {
                             "line":  0,
                             "te":  "ఓం తత్సదితి,",
-                            "sa":  "ओं तत्सदिति,"
+                            "sa":  "ॐ तत्सदिति,",
+                            "en":  "om tatsaditi,"
                         },
                         {
                             "line":  0,
                             "te":  "శ్రీమద్భగవద్గీతాసు, ఉపనిషత్సు,",
-                            "sa":  "श्रीमद्भगवद्गीतासु, उपनिषत्सु,"
+                            "sa":  "श्रीमद्भगवद्गीतासु, उपनिषत्सु,",
+                            "en":  "śrīmadbhagavadgītāsu, upaniṣatsu,"
                         },
                         {
                             "line":  1,
                             "te":  "బ్రహ్మవిద్యాయాం, యోగశాస్త్రే,",
-                            "sa":  "ब्रह्मविद्यायां, योगशास्त्रे,"
+                            "sa":  "ब्रह्मविद्यायां, योगशास्त्रे,",
+                            "en":  "brahmavidyāyāṁ, yogaśāstre,"
                         },
                         {
                             "line":  1,
                             "te":  "శ్రీకృష్ణార్జున సంవాదే,",
-                            "sa":  "श्रीकृष्णार्जुन संवादे,"
+                            "sa":  "श्रीकृष्णार्जुन संवादे,",
+                            "en":  "śrīkṛṣṇārjuna saṁvāde,"
                         },
                         {
                             "line":  2,
                             "te":  "అక్షరపరబ్రహ్మయోగోనామ",
-                            "sa":  "अक्षरपरब्रह्मयोगोनाम"
+                            "sa":  "अक्षरपरब्रह्मयोगोनाम",
+                            "en":  "akṣaraparabrahmayogonāma"
                         },
                         {
                             "line":  2,
                             "te":  "అష్టమోఽధ్యాయః",
-                            "sa":  "अष्टमोऽध्यायः"
+                            "sa":  "अष्टमोऽध्यायः",
+                            "en":  "aṣṭamo\u0027dhyāyaḥ"
                         }
                     ]
     }
@@ -1111,16 +1328,296 @@ const miniLine = document.getElementById('miniLine');
 const miniTrack = document.getElementById('miniTrack');
 const miniPlayBtn = document.getElementById('miniPlayBtn');
 const miniRestartBtn = document.getElementById('miniRestartBtn');
+const miniPrevBtn = document.getElementById('miniPrevBtn');
 const miniNextBtn = document.getElementById('miniNextBtn');
 const miniTopBtn = document.getElementById('miniTopBtn');
+const prevShlokaBtn = document.getElementById('prevShlokaBtn');
+const nextShlokaBtn = document.getElementById('nextShlokaBtn');
+const langBtn = document.getElementById('langBtn');
+const langMenu = document.getElementById('langMenu');
+const langBtnLabel = document.getElementById('langBtnLabel');
+const langOpts = [...document.querySelectorAll('.lang-opt')];
+const toastEl = document.getElementById('toast');
+const playHeroBtn = document.getElementById('playHeroBtn');
+const seekBar = document.getElementById('seekBar');
+const seekFill = document.getElementById('seekFill');
+const seekThumb = document.getElementById('seekThumb');
+const curTimeEl = document.getElementById('curTimeEl');
+const durTimeEl = document.getElementById('durTimeEl');
+const muteBtn = document.getElementById('muteBtn');
+const waveCanvasEl = document.getElementById('waveCanvas');
+const miniProgressEl = document.getElementById('miniProgress');
 const chapterURL = document.getElementById('chapter-audio').textContent.trim();
 
+const ICONS = {
+  back: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>',
+  book: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+  clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.2l3.4 2"/></svg>',
+  swipe: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16 3 12l4-4M3 12h18m-4 4 4-4-4-4"/></svg>',
+  play: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8v14.4a1 1 0 0 0 1.5.86l11.5-7.2a1 1 0 0 0 0-1.72L8 3.94a1 1 0 0 0-1.5.86Z"/></svg>',
+  pause: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>',
+  volOn: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  volOff: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m21 9-6 6M15 9l6 6"/></svg>',
+  loop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  mic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5v4M8.5 21.5h7"/></svg>',
+  stopSq: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>',
+  chevL: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+  chevR: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+  replay: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>',
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+  compare: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'
+};
+
+const MODES = {
+  'en-te': { ui: 'en', script: 'te', pill: 'EN + తెలుగు' },
+  'te-te': { ui: 'te', script: 'te', pill: 'తెలుగు' },
+  'en-en': { ui: 'en', script: 'en', pill: 'English' }
+};
+
+const CHAPTER_INFO = {
+    "num":  8,
+    "docTitleEn":  "Chapter 8 — Akshara Brahma Yoga",
+    "docTitleTe":  "8వ అధ్యాయం — అక్షరపరబ్రహ్మ యోగము",
+    "brandSubEn":  "Chapter 8 · Akshara Brahma Yoga",
+    "brandSubTe":  "8వ అధ్యాయం · అక్షరపరబ్రహ్మ యోగము",
+    "cbNumEn":  "Chapter 8",
+    "cbNumTe":  "8వ అధ్యాయం",
+    "cbNameEn":  "Akshara Brahma Yoga",
+    "cbNameTe":  "అక్షరపరబ్రహ్మ యోగము",
+    "heroHtmlEn":  "The imperishable\u003cbr\u003e\u003cem\u003eBrahman.\u003c/em\u003e",
+    "heroHtmlTe":  "అక్షరపరబ్రహ్మ\u003cbr\u003e\u003cem\u003eయోగము.\u003c/em\u003e",
+    "heroDescEn":  "Answering Arjuna’s seven questions, Krishna reveals the imperishable Absolute and the power of constant remembrance at life’s final hour.",
+    "heroDescTe":  "అక్షర పరబ్రహ్మ స్వరూపాన్ని, ఓంకార స్మరణను మరియు అంతిమ క్షణంలో భగవత్ స్మరణతో పొందే పరమగతిని బోధిస్తాడు.",
+    "versesTextEn":  "28 verses",
+    "versesTextTe":  "28 శ్లోకాలు",
+    "durTextEn":  "7 min 24 sec",
+    "durTextTe":  "7 నిమి 24 సె",
+    "kickerEn":  "Chapter 8 · Now Playing",
+    "kickerTe":  "8వ అధ్యాయం · శ్రవణం",
+    "nextHref":  "Bhagavad Gita Chapter 9.html",
+    "nextBtnEn":  "Continue to Chapter 9 ",
+    "nextBtnTe":  "9వ అధ్యాయానికి వెళ్ళండి ",
+    "miniNextChEn":  "Ch. 9",
+    "miniNextChTe":  "9వ అధ్యా.",
+    "statusEndEn":  "You have reached the end of Chapter 8.",
+    "statusEndTe":  "8వ అధ్యాయం పూర్తయింది.",
+    "footerEn":  "BHAGAVAD GITA · CHAPTER 8",
+    "footerTe":  "భగవద్గీత · 8వ అధ్యాయం",
+    "toastStartEn":  "At Chapter 8 start",
+    "toastStartTe":  "8వ అధ్యాయం ప్రారంభం",
+    "toastEndEn":  "At last verse of Chapter 8",
+    "toastEndTe":  "8వ అధ్యాయం చివరి శ్లోకం"
+};
+
+const I18N = {
+  en: {
+    docTitle: CHAPTER_INFO.docTitleEn,
+    brandTitle: 'BHAGAVAD GITA',
+    brandSub: CHAPTER_INFO.brandSubEn,
+    topNote: 'The song of the eternal',
+    backLink: 'Chapter Library',
+    backLinkShort: 'Library',
+    langMenuHead: 'Language & Shloka Default',
+    modeEnTeTitle: 'English + తెలుగు (Default)',
+    modeEnTeSub: 'English menus · Telugu shlokas',
+    modeTeTeTitle: 'తెలుగు (Pure Telugu)',
+    modeTeTeSub: 'తెలుగు మెనూ · తెలుగు శ్లోకాలు',
+    modeEnEnTitle: 'English (IAST)',
+    modeEnEnSub: 'English menus · English IAST shlokas',
+    cbNum: CHAPTER_INFO.cbNumEn,
+    cbName: CHAPTER_INFO.cbNameEn,
+    heroHtml: CHAPTER_INFO.heroHtmlEn,
+    heroDesc: CHAPTER_INFO.heroDescEn,
+    heroVersesHtml: ICONS.book + ' <b>' + CHAPTER_INFO.versesTextEn + '</b>',
+    heroDurHtml: ICONS.clock + ' ' + CHAPTER_INFO.durTextEn,
+    cardKicker: CHAPTER_INFO.kickerEn,
+    trackSub: CHAPTER_INFO.cbNameEn,
+    bothBtn: 'Both',
+    shlokaHintHtml: ICONS.swipe + ' <span>Tap word to seek · Swipe for prev/next shloka</span>',
+    speedLabel: 'Playback speed',
+    nextVerse: 'Continue to next verse ',
+    nextChapter: CHAPTER_INFO.nextBtnEn,
+    loopOnHtml: ICONS.loop + ' <span>Focus loop: On</span>',
+    loopOffHtml: ICONS.loop + ' <span>Focus loop: Off</span>',
+    statusPreparing: 'Preparing the selected section…',
+    statusFocus: 'Focus loop repeats the selected section.',
+    statusCont: 'Playing continuously through the chapter.',
+    statusPressPlay: 'Press play to begin.',
+    statusErrLoad: 'Could not load this section. Select it again to retry.',
+    statusErrResume: 'Could not resume this section.',
+    statusEnd: CHAPTER_INFO.statusEndEn,
+    wordTitle: 'Click to jump to this word',
+    prevShlokaTitle: 'Previous shloka',
+    nextShlokaTitle: 'Next shloka',
+    practiceKicker: 'Practice & Verify (Offline)',
+    practiceHint: 'Compare rhythm, melody & vocal shape',
+    recIdle: ICONS.mic + ' <span>Record my chant</span>',
+    recStop: ICONS.stopSq + ' <span>Stop &amp; Verify</span>',
+    uploadLabel: 'or test audio file',
+    practiceReady: 'Listen to the shloka, then record yourself reciting it to verify pacing, melody contour, and phonetic alignment.',
+    mCadence: 'Cadence & Rhythm',
+    mAcoustic: 'Phonetic Shape',
+    mMelody: 'Swara / Melody',
+    legRef: 'Teacher energy',
+    legUsr: 'Your aligned energy',
+    legPitch: 'Pitch contour diff',
+    playRefHtml: ICONS.volOn + ' <span>Teacher</span>',
+    playMineHtml: ICONS.play + ' <span>My recording</span>',
+    playBothHtml: ICONS.compare + ' <span>Teacher → Mine</span>',
+    listHeading: 'Verse by verse',
+    listSub: 'Tap a row or its Play / Pause button to listen or continue.',
+    listYogaTag: CHAPTER_INFO.brandSubEn,
+    footerLeft: CHAPTER_INFO.footerEn,
+    footerRight: 'LISTEN · CHANT · VERIFY · RETURN',
+    miniPlayHtml: ICONS.play + ' <span>Play</span>',
+    miniPauseHtml: ICONS.pause + ' <span>Pause</span>',
+    miniContinueHtml: ICONS.play + ' <span>Continue</span>',
+    miniNextHtml: ICONS.chevR,
+    miniNextChHtml: ICONS.chevR + ' <span>' + CHAPTER_INFO.miniNextChEn + '</span>',
+    miniTopHtml: ICONS.up + ' <span>Top</span>',
+    statePlaying: 'Playing',
+    statePaused: 'Paused',
+    actPlay: 'Play',
+    actPause: 'Pause',
+    actContinue: 'Continue',
+    toastSaved: (lbl) => `Saved default: ${lbl}`,
+    toastStart: CHAPTER_INFO.toastStartEn,
+    toastEnd: CHAPTER_INFO.toastEndEn,
+    secTitle: (lbl) => lbl
+  },
+  te: {
+    docTitle: CHAPTER_INFO.docTitleTe,
+    brandTitle: 'భగవద్గీత',
+    brandSub: CHAPTER_INFO.brandSubTe,
+    topNote: 'అనంత గీతామృతం',
+    backLink: 'అధ్యాయాలు',
+    backLinkShort: 'అధ్యాయాలు',
+    langMenuHead: 'భాష & డిఫాల్ట్ శ్లోక లిపి',
+    modeEnTeTitle: 'English + తెలుగు',
+    modeEnTeSub: 'ఇంగ్లీష్ మెనూ · తెలుగు శ్లోకాలు',
+    modeTeTeTitle: 'తెలుగు (పూర్తి తెలుగు)',
+    modeTeTeSub: 'తెలుగు మెనూ · తెలుగు శ్లోకాలు',
+    modeEnEnTitle: 'English (IAST)',
+    modeEnEnSub: 'ఇంగ్లీష్ మెనూ · రోమన్ IAST శ్లోకాలు',
+    cbNum: CHAPTER_INFO.cbNumTe,
+    cbName: CHAPTER_INFO.cbNameTe,
+    heroHtml: CHAPTER_INFO.heroHtmlTe,
+    heroDesc: CHAPTER_INFO.heroDescTe,
+    heroVersesHtml: ICONS.book + ' <b>' + CHAPTER_INFO.versesTextTe + '</b>',
+    heroDurHtml: ICONS.clock + ' ' + CHAPTER_INFO.durTextTe,
+    cardKicker: CHAPTER_INFO.kickerTe,
+    trackSub: CHAPTER_INFO.cbNameTe,
+    bothBtn: 'రెండూ',
+    shlokaHintHtml: ICONS.swipe + ' <span>పదంపై నొక్కి వినండి · శ్లోకం మారడానికి స్వైప్ చేయండి</span>',
+    speedLabel: 'పఠన వేగం',
+    nextVerse: 'తదుపరి శ్లోకం ',
+    nextChapter: CHAPTER_INFO.nextBtnTe,
+    loopOnHtml: ICONS.loop + ' <span>పునరావృతం: ఆన్</span>',
+    loopOffHtml: ICONS.loop + ' <span>పునరావృతం: ఆఫ్</span>',
+    statusPreparing: 'ఎంచుకున్న భాగాన్ని సిద్ధం చేస్తున్నాము…',
+    statusFocus: 'ఎంచుకున్న శ్లోకం మళ్ళీ మళ్ళీ వినిపిస్తుంది.',
+    statusCont: 'అధ్యాయం నిరంతరాయంగా కొనసాగుతోంది.',
+    statusPressPlay: 'ప్రారంభించడానికి Play నొక్కండి.',
+    statusErrLoad: 'ఈ భాగాన్ని లోడ్ చేయలేకపోయాము. మళ్ళీ ప్రయత్నించండి.',
+    statusErrResume: 'ఈ భాగాన్ని తిరిగి ప్రారంభించలేకపోయాము.',
+    statusEnd: CHAPTER_INFO.statusEndTe,
+    wordTitle: 'ఇక్కడి నుండి వినడానికి నొక్కండి',
+    prevShlokaTitle: 'మునుపటి శ్లోకం',
+    nextShlokaTitle: 'తదుపరి శ్లోకం',
+    practiceKicker: 'శ్లోక పఠన సాధన (ఆఫ్‌లైన్)',
+    practiceHint: 'లయ, స్వరము & ఉచ్చారణను సరిపోల్చుకోండి',
+    recIdle: ICONS.mic + ' <span>నా పఠనం రికార్డ్ చేయి</span>',
+    recStop: ICONS.stopSq + ' <span>ఆపి సరిచూడు</span>',
+    uploadLabel: 'లేదా ఆడియో ఫైల్ ఎంచుకోండి',
+    practiceReady: 'ముందుగా శ్లోకాన్ని విని, ఆపై మీ గొంతుతో పఠించి రికార్డ్ చేయండి; లయ మరియు ఉచ్చారణ పరిశీలించబడుతుంది.',
+    mCadence: 'గతి & లయ',
+    mAcoustic: 'ఉచ్చారణ రూపం',
+    mMelody: 'స్వర గతి',
+    legRef: 'గురువు పఠనం',
+    legUsr: 'మీ పఠన శక్తి',
+    legPitch: 'స్వర భేదం',
+    playRefHtml: ICONS.volOn + ' <span>గురువు</span>',
+    playMineHtml: ICONS.play + ' <span>నా రికార్డింగ్</span>',
+    playBothHtml: ICONS.compare + ' <span>గురువు → నేను</span>',
+    listHeading: 'శ్లోకాల జాబితా',
+    listSub: 'వినడానికి లేదా కొనసాగించడానికి శ్లోకంపై లేదా Play బటన్‌పై నొక్కండి.',
+    listYogaTag: CHAPTER_INFO.brandSubTe,
+    footerLeft: CHAPTER_INFO.footerTe,
+    footerRight: 'వినండి · పఠించండి · సాధన చేయండి',
+    miniPlayHtml: ICONS.play + ' <span>వినండి</span>',
+    miniPauseHtml: ICONS.pause + ' <span>ఆపు</span>',
+    miniContinueHtml: ICONS.play + ' <span>కొనసాగించు</span>',
+    miniNextHtml: ICONS.chevR,
+    miniNextChHtml: ICONS.chevR + ' <span>' + CHAPTER_INFO.miniNextChTe + '</span>',
+    miniTopHtml: ICONS.up + ' <span>పైకి</span>',
+    statePlaying: 'వినిపిస్తోంది',
+    statePaused: 'ఆగింది',
+    actPlay: 'వినండి',
+    actPause: 'ఆపు',
+    actContinue: 'కొనసాగించు',
+    toastSaved: (lbl) => `డిఫాల్ట్ సేవ్ అయింది: ${lbl}`,
+    toastStart: CHAPTER_INFO.toastStartTe,
+    toastEnd: CHAPTER_INFO.toastEndTe,
+    secTitle: (lbl) => {
+      if (lbl === 'Opening invocation and title') return 'ప్రారంభ ధ్యాన శ్లోక శిరోనామము';
+      if (lbl === 'Opening title') return 'ప్రారంభ శిరోనామము';
+      if (lbl === 'Closing recitation') return 'ముగింపు పఠనం';
+      if (lbl === 'Dhyana Shlokas Title') return 'ధ్యాన శ్లోక ప్రారంభం';
+      if (lbl === 'Gita Mahatmyam Closing') return 'గీతా మాహాత్మ్యము ముగింపు';
+      if (lbl.endsWith('Introduction')) return CHAPTER_INFO.num + 'వ అధ్యాయం పరిచయం';
+      if (lbl.endsWith('Closing')) return CHAPTER_INFO.num + 'వ అధ్యాయం ముగింపు';
+      if (/^Sri Gita Arati/i.test(lbl)) return 'శ్రీ గీతా హారతి';
+      if (/^Sri Gitasaram/i.test(lbl)) return 'శ్రీ గీతాసారం';
+      return lbl
+        .replace(/^Shloka\s+/, 'శ్లోకం ')
+        .replace(/^Prayer\s+/, 'ధ్యాన శ్లోకం ')
+        .replace(/^Verse\s+/, 'శ్లోకం ')
+        .replace(/^Mahatmyam\s+/, 'మాహాత్మ్యం ');
+    }
+  }
+};
+
+function readSavedMode() {
+  try {
+    const m = localStorage.getItem('gita_ui_mode');
+    if (m && MODES[m]) return m;
+  } catch {}
+  return 'en-te';
+}
+
+let uiMode = readSavedMode();
+let uiLang = MODES[uiMode].ui;
+let displayScript = MODES[uiMode].script;
+let lastSingleScript = displayScript === 'en' ? 'en' : 'te';
 let index = 0;
 let focus = true;
 let revision = 0;
 let currentClip = null;
 let decodedChapter;
-let displayScript = 'te';
+let toastTimer = 0;
+
+function showToast(msg) {
+  if (!toastEl) return;
+  toastEl.innerHTML = ICONS.check + ' <span></span>';
+  toastEl.querySelector('span').textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function t(key) {
+  return (I18N[uiLang] && I18N[uiLang][key]) || I18N.en[key] || '';
+}
+
+function sectionTitle(sec) {
+  return I18N[uiLang].secTitle(sec.label);
+}
+
+function previewScriptKey() {
+  if (displayScript === 'en' || displayScript === 'sa') return displayScript;
+  return lastSingleScript === 'en' ? 'en' : 'te';
+}
 
 let waveLevelsCache = null;
 function getWaveLevels() {
@@ -1135,7 +1632,7 @@ function getWaveLevels() {
   return waveLevelsCache;
 }
 
-// Compute Sanskrit/Telugu mora weight for a word so longer words get proportional time
+// Compute Sanskrit/Telugu/IAST mora weight for a word so longer words get proportional time
 function moraWeight(word) {
   let w = 0;
   for (const ch of word) {
@@ -1149,9 +1646,19 @@ function moraWeight(word) {
     ) w += (cp === 0x0C3F || cp === 0x0C41 || cp === 0x0C43 || cp === 0x093F || cp === 0x0941 || cp === 0x0943) ? 0.2 : 0.9;
     // Halant / virama (conjunct cluster adds slight duration)
     else if (cp === 0x0C4D || cp === 0x094D) w += 0.35;
-    else if (cp >= 0x30 && cp <= 0x7A) w += 0.6;
+    else if (cp >= 0x41 && cp <= 0x1EFF) {
+      if ('āīūṝḹĀĪŪṜḸ'.includes(ch)) w += 1.85;
+      else if ('aeiouṛḷēōAEIOUṚḶĒŌṁṃḥṀṂḤ'.includes(ch)) w += 1.0;
+      else w += 0.5;
+    }
   }
   return Math.max(1.0, w);
+}
+
+function phraseText(ph, scriptKey) {
+  if (scriptKey === 'sa') return ph.sa || ph.te || '';
+  if (scriptKey === 'en') return ph.en || ph.te || '';
+  return ph.te || ph.sa || '';
 }
 
 // Lock each phrase (speaker / padas) to actual silence valleys in #wave-ink
@@ -1214,7 +1721,7 @@ function getWordTimings(secIdx, scriptKey) {
     spans.push([curStart, Math.max(curStart + 0.25, sEnd)]);
   } else {
     // Fallback proportional by phrase mora weight
-    const pWeights = phrases.map(ph => moraWeight(scriptKey === 'sa' ? ph.sa : ph.te));
+    const pWeights = phrases.map(ph => moraWeight(phraseText(ph, scriptKey)));
     const tot = pWeights.reduce((a, b) => a + b, 0) || 1;
     let cur = sStart;
     const activeDur = Math.max(0.4, sEnd - sStart);
@@ -1229,7 +1736,7 @@ function getWordTimings(secIdx, scriptKey) {
   const words = [];
   for (let p = 0; p < phrases.length; p++) {
     const ph = phrases[p];
-    const txt = (scriptKey === 'sa' ? ph.sa : ph.te).trim();
+    const txt = phraseText(ph, scriptKey).trim();
     const rawTokens = txt.split(/\s+/).filter(Boolean);
     const [pStart, pEnd] = spans[p];
     const pDur = Math.max(0.15, pEnd - pStart);
@@ -1285,11 +1792,68 @@ function getWordTimings(secIdx, scriptKey) {
   return words;
 }
 
-const playSvg = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4L13 8z"/></svg>';
-const pauseSvg = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z"/></svg>';
+const playSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8v14.4a1 1 0 0 0 1.5.86l11.5-7.2a1 1 0 0 0 0-1.72L8 3.94a1 1 0 0 0-1.5.86Z"/></svg>';
+const pauseSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>';
+const eqBarsHtml = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
 
 function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+}
+
+function bindScrubTarget(el) {
+  if (!el) return;
+  let dragging = false;
+  const scrubAt = (clientX) => {
+    const rect = el.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    const sec = sections[index];
+    seekToOffset(frac * Math.max(0.2, sec.end - sec.time));
+  };
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    scrubAt(e.clientX);
+  });
+  el.addEventListener('pointermove', (e) => { if (dragging) scrubAt(e.clientX); });
+  const endDrag = () => { dragging = false; };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+}
+bindScrubTarget(seekBar);
+bindScrubTarget(waveCanvasEl);
+
+if (seekBar) {
+  seekBar.addEventListener('keydown', (e) => {
+    const sec = sections[index];
+    const dur = Math.max(0.2, sec.end - sec.time);
+    const cur = focus ? player.currentTime : Math.max(0, player.currentTime - sec.time);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); seekToOffset(cur + Math.min(3, dur * 0.1)); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); seekToOffset(cur - Math.min(3, dur * 0.1)); }
+  });
+}
+
+if (playHeroBtn) playHeroBtn.onclick = toggleActivePlayback;
+if (muteBtn) {
+  muteBtn.onclick = () => {
+    player.muted = !player.muted;
+    muteBtn.setAttribute('aria-pressed', String(player.muted));
+    muteBtn.innerHTML = player.muted ? ICONS.volOff : ICONS.volOn;
+  };
+}
+
+function syncPlayerTransport() {
+  const sec = sections[index];
+  const dur = Math.max(0.2, sec.end - sec.time);
+  const elapsed = Math.max(0, Math.min(dur, focus ? player.currentTime : (player.currentTime - sec.time)));
+  const pct = Math.max(0, Math.min(100, (elapsed / dur) * 100));
+  if (seekFill) seekFill.style.width = pct.toFixed(2) + '%';
+  if (seekThumb) seekThumb.style.left = pct.toFixed(2) + '%';
+  if (seekBar) seekBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+  if (curTimeEl) curTimeEl.textContent = formatTime(elapsed);
+  if (durTimeEl) durTimeEl.textContent = formatTime(dur);
+  if (miniProgressEl) miniProgressEl.style.width = pct.toFixed(2) + '%';
 }
 
 function seekToOffset(offsetSec) {
@@ -1313,7 +1877,7 @@ function toggleActivePlayback() {
   }
   if (player.paused || player.ended) {
     player.play().catch(error => {
-      status.textContent = error.name === 'NotAllowedError' ? 'Press play to begin.' : 'Could not resume this section.';
+      status.textContent = error.name === 'NotAllowedError' ? t('statusPressPlay') : t('statusErrResume');
     });
   } else {
     player.pause();
@@ -1333,14 +1897,13 @@ const rows = sections.map((section, i) => {
 
   const mainBtn = row.querySelector('.verse-main');
   const playBtn = row.querySelector('.verse-play');
-  row.querySelector('.num').textContent = String(i).padStart(2, '0');
-  row.querySelector('.vtitle').textContent = section.label;
-  const previewText = (section.phrases || []).filter(p => p.line === 0).map(p => p.te).join(' ')
-    || (section.phrases && section.phrases[0] ? section.phrases[0].te : '');
-  row.querySelector('.vsub').textContent = previewText;
+  const numEl = row.querySelector('.num');
+  const numLabel = String(i).padStart(2, '0');
+  const vtitleEl = row.querySelector('.vtitle');
+  const vsubEl = row.querySelector('.vsub');
+  numEl.textContent = numLabel;
   row.querySelector('.vtime').textContent = formatTime(section.time);
   playBtn.innerHTML = playSvg;
-  playBtn.setAttribute('aria-label', `Play ${section.label}`);
 
   mainBtn.onclick = () => {
     if (i === index) toggleActivePlayback();
@@ -1351,22 +1914,44 @@ const rows = sections.map((section, i) => {
     else activate(i, true, 0);
   };
   list.append(row);
-  return { row, mainBtn, playBtn };
+  return { row, mainBtn, playBtn, numEl, numLabel, vtitleEl, vsubEl };
 });
+
+function refreshVerseRows() {
+  const pk = previewScriptKey();
+  rows.forEach(({ vtitleEl, vsubEl }, i) => {
+    const section = sections[i];
+    vtitleEl.textContent = sectionTitle(section);
+    const previewText = (section.phrases || []).filter(p => p.line === 0).map(p => phraseText(p, pk)).join(' ')
+      || (section.phrases && section.phrases[0] ? phraseText(section.phrases[0], pk) : '');
+    vsubEl.textContent = previewText;
+    vsubEl.classList.toggle('roman', pk === 'en');
+    vsubEl.classList.toggle('deva', pk === 'sa');
+  });
+}
 
 let currentWordEls = []; // { word, cardEl, miniEl }
 
-function renderShloka(section) {
+function renderShloka(section, animDir = 0) {
   const showSaOnly = displayScript === 'sa';
+  const showEnOnly = displayScript === 'en';
   const showBoth = displayScript === 'both';
-  const mainKey = showSaOnly ? 'sa' : 'te';
+  const mainKey = showSaOnly ? 'sa' : (showEnOnly ? 'en' : (showBoth && lastSingleScript === 'en' ? 'en' : 'te'));
   const words = getWordTimings(index, mainKey);
 
-  shlokaSpeakerEl.classList.toggle('deva', showSaOnly);
+  shlokaSpeakerEl.classList.toggle('deva', mainKey === 'sa');
+  shlokaSpeakerEl.classList.toggle('roman', mainKey === 'en');
   shlokaSpeakerEl.replaceChildren();
-  shlokaLinesEl.classList.toggle('deva', showSaOnly);
+  shlokaLinesEl.classList.toggle('deva', mainKey === 'sa');
+  shlokaLinesEl.classList.toggle('roman', mainKey === 'en');
+  shlokaLinesEl.classList.remove('anim-next', 'anim-prev');
+  if (animDir) {
+    void shlokaLinesEl.offsetWidth;
+    shlokaLinesEl.classList.add(animDir > 0 ? 'anim-next' : 'anim-prev');
+  }
   shlokaLinesEl.replaceChildren();
-  miniTrack.classList.toggle('deva', showSaOnly);
+  miniTrack.classList.toggle('deva', mainKey === 'sa');
+  miniTrack.classList.toggle('roman', mainKey === 'en');
   miniTrack.replaceChildren();
   miniTrack.style.transform = 'translate3d(0,0,0)';
   currentWordEls = [];
@@ -1381,7 +1966,7 @@ function renderShloka(section) {
       cardEl = document.createElement('span');
       cardEl.className = 'sword upcoming';
       cardEl.textContent = w.text;
-      cardEl.title = 'Click to jump to this word';
+      cardEl.title = t('wordTitle');
       cardEl.onclick = () => seekToOffset(w.tStart);
     } else {
       cardEl = document.createElement('span');
@@ -1415,7 +2000,7 @@ function renderShloka(section) {
     miniEl.className = w.isPunct ? 'mword sep' : 'mword';
     miniEl.textContent = w.text;
     if (!w.isPunct) {
-      miniEl.title = 'Jump to word';
+      miniEl.title = t('wordTitle');
       miniEl.onclick = () => seekToOffset(w.tStart);
     }
     miniTrack.append(miniEl);
@@ -1446,6 +2031,7 @@ function renderShloka(section) {
 }
 
 function syncWordAlignment() {
+  syncPlayerTransport();
   if (!currentWordEls.length) return;
   const sec = sections[index];
   const elapsed = focus ? player.currentTime : Math.max(0, player.currentTime - sec.time);
@@ -1516,57 +2102,207 @@ const nextArrowSvg = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidde
 function syncPlaybackUI() {
   const playing = !player.paused && !player.ended;
   const sec = sections[index];
+  const secLbl = sectionTitle(sec);
   const offset = focus ? player.currentTime : Math.max(0, player.currentTime - sec.time);
   const pausedMid = player.paused && !player.ended && offset > 0.35 && offset < (sec.end - sec.time - 0.25);
+  const atStart = index === 0;
   const atEnd = index === sections.length - 1;
 
-  rows.forEach(({ row, playBtn }, n) => {
+  soundCard.classList.toggle('playing', playing);
+  if (playHeroBtn) {
+    playHeroBtn.innerHTML = playing ? ICONS.pause : ICONS.play;
+    playHeroBtn.setAttribute('aria-label', playing ? t('actPause') : t('actPlay'));
+    playHeroBtn.setAttribute('aria-pressed', String(playing));
+  }
+  if (muteBtn) {
+    muteBtn.innerHTML = player.muted ? ICONS.volOff : ICONS.volOn;
+    muteBtn.setAttribute('aria-pressed', String(player.muted));
+  }
+
+  rows.forEach(({ row, playBtn, numEl, numLabel }, n) => {
     const isSel = n === index;
     const isPlay = isSel && playing;
     const isPausedMid = isSel && pausedMid;
+    const rowLbl = sectionTitle(sections[n]);
     row.classList.toggle('selected', isSel);
     row.classList.toggle('playing', isPlay);
     row.classList.toggle('paused-mid', isPausedMid);
+    numEl.innerHTML = isPlay ? eqBarsHtml : numLabel;
     playBtn.innerHTML = isPlay ? pauseSvg : playSvg;
     playBtn.setAttribute('aria-pressed', String(isPlay));
     if (isPlay) {
-      playBtn.setAttribute('aria-label', `Pause ${sections[n].label}`);
-      playBtn.title = 'Pause';
+      playBtn.setAttribute('aria-label', `${t('actPause')} ${rowLbl}`);
+      playBtn.title = t('actPause');
     } else if (isPausedMid) {
-      playBtn.setAttribute('aria-label', `Continue ${sections[n].label}`);
-      playBtn.title = 'Continue';
+      playBtn.setAttribute('aria-label', `${t('actContinue')} ${rowLbl}`);
+      playBtn.title = t('actContinue');
     } else {
-      playBtn.setAttribute('aria-label', `Play ${sections[n].label}`);
-      playBtn.title = 'Play';
+      playBtn.setAttribute('aria-label', `${t('actPlay')} ${rowLbl}`);
+      playBtn.title = t('actPlay');
     }
   });
 
+  if (prevShlokaBtn) {
+    prevShlokaBtn.disabled = atStart;
+    prevShlokaBtn.title = t('prevShlokaTitle');
+    prevShlokaBtn.setAttribute('aria-label', t('prevShlokaTitle'));
+  }
+  if (nextShlokaBtn) {
+    nextShlokaBtn.disabled = atEnd;
+    nextShlokaBtn.title = t('nextShlokaTitle');
+    nextShlokaBtn.setAttribute('aria-label', t('nextShlokaTitle'));
+  }
+
+  document.getElementById('trackTitle').textContent = secLbl;
+  const scEl = document.getElementById('stepCount');
+  if (scEl) scEl.textContent = (index + 1) + ' / ' + sections.length;
   next.disabled = false;
-  next.innerHTML = (atEnd ? 'Continue to Chapter 9 ' : 'Continue to next verse ') + nextArrowSvg;
-  miniTitle.textContent = sec.label;
-  miniState.textContent = playing ? 'Playing' : (pausedMid ? 'Paused' : '');
-  miniPlayBtn.textContent = playing ? '⏸ Pause' : (pausedMid ? '▶ Continue' : '▶ Play');
+  next.innerHTML = (atEnd ? t('nextChapter') : t('nextVerse')) + nextArrowSvg;
+  miniTitle.textContent = secLbl;
+  miniState.textContent = playing ? t('statePlaying') : (pausedMid ? t('statePaused') : '');
+  miniPlayBtn.innerHTML = playing ? t('miniPauseHtml') : (pausedMid ? t('miniContinueHtml') : t('miniPlayHtml'));
+  if (miniPrevBtn) {
+    miniPrevBtn.disabled = atStart;
+    miniPrevBtn.innerHTML = ICONS.chevL;
+    miniPrevBtn.title = t('prevShlokaTitle');
+  }
+  if (miniRestartBtn) {
+    miniRestartBtn.innerHTML = ICONS.replay;
+  }
   miniNextBtn.disabled = false;
-  miniNextBtn.textContent = atEnd ? 'Ch. 9 →' : 'Next →';
-  miniNextBtn.title = atEnd ? 'Continue to Chapter 9' : 'Next verse';
+  miniNextBtn.innerHTML = atEnd ? t('miniNextChHtml') : t('miniNextHtml');
+  miniNextBtn.title = atEnd ? t('nextChapter') : t('nextShlokaTitle');
+  miniTopBtn.innerHTML = t('miniTopHtml');
+  syncPlayerTransport();
+}
+
+function setScriptButtonsUI() {
+  for (const b of scriptBtns) {
+    b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
+  }
 }
 
 for (const btn of scriptBtns) {
   btn.onclick = () => {
     displayScript = btn.dataset.script;
-    for (const b of scriptBtns) b.setAttribute('aria-pressed', String(b === btn));
+    if (displayScript === 'te' || displayScript === 'en') lastSingleScript = displayScript;
+    setScriptButtonsUI();
+    refreshVerseRows();
     renderShloka(sections[index]);
   };
 }
+
+function applyUIMode(mode, persist = true) {
+  if (!MODES[mode]) mode = 'en-te';
+  uiMode = mode;
+  uiLang = MODES[mode].ui;
+  displayScript = MODES[mode].script;
+  lastSingleScript = displayScript === 'en' ? 'en' : 'te';
+
+  if (persist) {
+    try { localStorage.setItem('gita_ui_mode', mode); } catch {}
+  }
+
+  document.documentElement.lang = uiLang === 'te' ? 'te' : 'en';
+  document.title = t('docTitle');
+  document.getElementById('brandTitle').textContent = t('brandTitle');
+  document.getElementById('brandSub').textContent = t('brandSub');
+  document.getElementById('topNote').textContent = t('topNote');
+  const backEl = document.getElementById('backLink');
+  backEl.innerHTML = ICONS.back + ' <span>' + (window.innerWidth <= 600 ? t('backLinkShort') : t('backLink')) + '</span>';
+  langBtnLabel.textContent = MODES[mode].pill;
+  document.getElementById('langMenuHead').textContent = t('langMenuHead');
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[uiLang][k]) el.textContent = I18N[uiLang][k];
+  }
+  for (const opt of langOpts) {
+    opt.setAttribute('aria-checked', String(opt.dataset.mode === mode));
+  }
+
+  document.getElementById('cbNum').textContent = t('cbNum');
+  document.getElementById('cbName').textContent = t('cbName');
+  document.getElementById('heroTitle').innerHTML = t('heroHtml');
+  document.getElementById('heroDesc').textContent = t('heroDesc');
+  document.getElementById('heroVerses').innerHTML = t('heroVersesHtml');
+  document.getElementById('heroDur').innerHTML = t('heroDurHtml');
+  document.getElementById('cardKicker').textContent = t('cardKicker');
+  document.getElementById('scriptBothBtn').textContent = t('bothBtn');
+  document.getElementById('shlokaHint').innerHTML = t('shlokaHintHtml');
+  document.getElementById('speedLabel').textContent = t('speedLabel');
+  toggle.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
+  status.textContent = focus ? t('statusFocus') : t('statusCont');
+
+  document.getElementById('practiceKicker').textContent = t('practiceKicker');
+  document.getElementById('practiceHint').textContent = t('practiceHint');
+  if (!document.getElementById('recBtn').classList.contains('recording')) {
+    document.getElementById('recBtn').innerHTML = t('recIdle');
+  } else {
+    document.getElementById('recBtn').innerHTML = t('recStop');
+  }
+  document.getElementById('uploadLabelText').textContent = t('uploadLabel');
+  document.getElementById('practiceMsg').textContent = t('practiceReady');
+  document.getElementById('mCadenceLbl').textContent = t('mCadence');
+  document.getElementById('mAcousticLbl').textContent = t('mAcoustic');
+  document.getElementById('mMelodyLbl').textContent = t('mMelody');
+  document.getElementById('legRef').innerHTML = '<i style="background:#36473c"></i>' + t('legRef');
+  document.getElementById('legUsr').innerHTML = '<i style="background:#bf6b28"></i>' + t('legUsr');
+  document.getElementById('legPitch').innerHTML = '<i style="background:#733c4e"></i>' + t('legPitch');
+  document.getElementById('playRefBtn').innerHTML = t('playRefHtml');
+  document.getElementById('playMineBtn').innerHTML = t('playMineHtml');
+  document.getElementById('playBothBtn').innerHTML = t('playBothHtml');
+
+  document.getElementById('listHeading').textContent = t('listHeading');
+  document.getElementById('listSub').textContent = t('listSub');
+  document.getElementById('listYogaTag').textContent = t('listYogaTag');
+  document.getElementById('footerLeft').textContent = t('footerLeft');
+  document.getElementById('footerRight').textContent = t('footerRight');
+
+  setScriptButtonsUI();
+  refreshVerseRows();
+  renderShloka(sections[index]);
+}
+
+function closeLangMenu() {
+  langMenu.classList.remove('open');
+  langBtn.setAttribute('aria-expanded', 'false');
+}
+
+langBtn.onclick = (e) => {
+  e.stopPropagation();
+  const isOpen = langMenu.classList.toggle('open');
+  langBtn.setAttribute('aria-expanded', String(isOpen));
+};
+
+for (const opt of langOpts) {
+  opt.onclick = (e) => {
+    e.stopPropagation();
+    const chosen = opt.dataset.mode;
+    applyUIMode(chosen, true);
+    closeLangMenu();
+    showToast(I18N[uiLang].toastSaved(MODES[chosen].pill));
+  };
+}
+
+document.addEventListener('click', (e) => {
+  if (!langMenu.contains(e.target) && e.target !== langBtn) closeLangMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLangMenu();
+});
+
+let pendingAnimDir = 0;
 
 function select(i) {
   index = i;
   rows.forEach(({ mainBtn }, n) => {
     mainBtn.setAttribute('aria-current', String(n === i));
   });
-  document.getElementById('trackTitle').textContent = sections[i].label;
+  document.getElementById('trackTitle').textContent = sectionTitle(sections[i]);
   document.getElementById('trackSub').textContent = '';
-  renderShloka(sections[i]);
+  const dir = pendingAnimDir;
+  pendingAnimDir = 0;
+  renderShloka(sections[i], dir);
   if (window.onPracticeSectionChange) window.onPracticeSectionChange(i);
 }
 
@@ -1623,7 +2359,7 @@ async function activate(i, autoplay, offset) {
   try {
     let clip = null;
     if (focus) {
-      status.textContent = 'Preparing the selected section…';
+      status.textContent = t('statusPreparing');
       decodedChapter ??= decodeRecording().catch(error => { decodedChapter = null; throw error; });
       const buffer = await decodedChapter;
       if (request !== revision) return;
@@ -1635,11 +2371,11 @@ async function activate(i, autoplay, offset) {
     if (clip || player.getAttribute('src') !== chapterURL) player.src = clip || chapterURL;
     if (oldClip) URL.revokeObjectURL(oldClip);
     player.currentTime = focus ? position : section.time + position;
-    status.textContent = focus ? 'Focus loop repeats the selected section.' : 'Playing continuously through the chapter.';
+    status.textContent = focus ? t('statusFocus') : t('statusCont');
     if (autoplay) await player.play();
   } catch (error) {
     if (request === revision) {
-      status.textContent = error.name === 'NotAllowedError' ? 'Press play to begin.' : 'Could not load this section. Select it again to retry.';
+      status.textContent = error.name === 'NotAllowedError' ? t('statusPressPlay') : t('statusErrLoad');
     }
   } finally {
     syncPlaybackUI();
@@ -1647,9 +2383,68 @@ async function activate(i, autoplay, offset) {
   }
 }
 
+function bumpBoundary(msg) {
+  status.textContent = msg;
+  shlokaLinesEl.classList.remove('anim-bump');
+  void shlokaLinesEl.offsetWidth;
+  shlokaLinesEl.classList.add('anim-bump');
+}
+
+function stepShloka(delta, forcePlay = null) {
+  const nextIdx = index + delta;
+  if (nextIdx < 0) {
+    bumpBoundary(t('toastStart'));
+    return;
+  }
+  if (nextIdx >= sections.length) {
+    bumpBoundary(t('toastEnd'));
+    return;
+  }
+  const keepPlaying = forcePlay !== null ? forcePlay : (!player.paused && !player.ended);
+  pendingAnimDir = delta;
+  activate(nextIdx, keepPlaying, 0);
+}
+
+if (prevShlokaBtn) prevShlokaBtn.onclick = () => stepShloka(-1);
+if (nextShlokaBtn) nextShlokaBtn.onclick = () => stepShloka(1);
+if (miniPrevBtn) miniPrevBtn.onclick = () => stepShloka(-1);
+
+// Mobile horizontal swipe on shlokaBox (with vertical-scroll guard) + safe empty-gutter dblclick
+let swipeTouch = null;
+shlokaBox.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1 || e.target.closest('button, .script-toggle')) { swipeTouch = null; return; }
+  swipeTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, { passive: true });
+shlokaBox.addEventListener('touchend', (e) => {
+  if (!swipeTouch || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - swipeTouch.x;
+  const dy = e.changedTouches[0].clientY - swipeTouch.y;
+  const dt = Date.now() - swipeTouch.t;
+  swipeTouch = null;
+  if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.55 && dt < 750) {
+    stepShloka(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+shlokaBox.addEventListener('touchcancel', () => { swipeTouch = null; }, { passive: true });
+shlokaBox.addEventListener('dblclick', (e) => {
+  if (e.target.closest('.sword, .mword, button, .script-toggle')) return;
+  const rect = shlokaBox.getBoundingClientRect();
+  const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+  if (relX < 0.35) stepShloka(-1);
+  else if (relX > 0.65) stepShloka(1);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (/INPUT|TEXTAREA|SELECT|AUDIO/.test(tag)) return;
+  if (e.key === 'ArrowLeft') stepShloka(-1);
+  else if (e.key === 'ArrowRight') stepShloka(1);
+});
+
 function goNextOrChapter() {
   if (index + 1 < sections.length) activate(index + 1, true, 0);
-  else window.location.href = 'Bhagavad Gita Chapter 9.html';
+  else window.location.href = CHAPTER_INFO.nextHref;
 }
 next.onclick = goNextOrChapter;
 toggle.onclick = () => {
@@ -1657,7 +2452,7 @@ toggle.onclick = () => {
   const playing = !player.paused;
   focus = !focus;
   toggle.setAttribute('aria-pressed', String(focus));
-  toggle.textContent = focus ? '↻  Focus loop: On' : '↻  Focus loop: Off';
+  toggle.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
   activate(index, playing, offset);
 };
 
@@ -1697,16 +2492,22 @@ player.addEventListener('timeupdate', () => {
   syncWordAlignment();
 });
 player.addEventListener('ended', () => {
-  if (!focus) status.textContent = 'You have reached the end of Chapter 8.';
+  if (!focus) status.textContent = t('statusEnd');
   syncPlaybackUI();
   syncWordAlignment();
 });
 document.addEventListener('visibilitychange', wordLoop);
-window.addEventListener('resize', syncWordAlignment);
+window.addEventListener('resize', () => {
+  const backEl = document.getElementById('backLink');
+  if (backEl) backEl.innerHTML = ICONS.back + ' <span>' + (window.innerWidth <= 600 ? t('backLinkShort') : t('backLink')) + '</span>';
+  syncWordAlignment();
+});
+applyUIMode(uiMode, false);
 activate(0, false, 0);
 if ((location.protocol === 'http:' || location.protocol === 'https:') && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }
+</script>
 </script>
 <script>
 (() => {
@@ -1770,7 +2571,7 @@ if ((location.protocol === 'http:' || location.protocol === 'https:') && 'servic
     lastResult = null;
     if (userAudioUrl) { URL.revokeObjectURL(userAudioUrl); userAudioUrl = null; }
     if (refClipUrl) { URL.revokeObjectURL(refClipUrl); refClipUrl = null; }
-    setMsg('Listen to the shloka, then record yourself reciting it to verify pacing, melody contour, and phonetic alignment.');
+    setMsg(t('practiceReady'));
   };
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -2393,9 +3194,9 @@ if ((location.protocol === 'http:' || location.protocol === 'https:') && 'servic
       isRecording = true;
       recStartMs = Date.now();
       recBtn.classList.add('recording');
-      recBtn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span> Stop &amp; Verify';
+      recBtn.innerHTML = t('recStop');
       liveMeter.classList.add('active');
-      setMsg('Listening… Chant the shloka now, then press "Stop & Verify".');
+      setMsg(uiLang === 'te' ? 'వింటున్నాము… ఇప్పుడు శ్లోకాన్ని పఠించి "ఆపి సరిచూడు" నొక్కండి.' : 'Listening… Chant the shloka now, then press "Stop & Verify".');
 
       const timeBuf = new Float32Array(recAnalyser.fftSize);
       const tickMeter = () => {
@@ -2430,7 +3231,7 @@ if ((location.protocol === 'http:' || location.protocol === 'https:') && 'servic
     clearInterval(recTimerId);
     cancelAnimationFrame(meterRaf);
     recBtn.classList.remove('recording');
-    recBtn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span> Record my chant';
+    recBtn.innerHTML = t('recIdle');
     liveMeter.classList.remove('active');
     meterFill.style.width = '0%';
     meterTime.textContent = '0:00';
