@@ -58,7 +58,7 @@ body.book-read-mode .intro{padding-top:0}
 body.book-read-mode .intro p{max-width:68ch}
 body.book-read-mode .chapter-line{margin-top:14px}
 body.book-read-mode #soundCard{display:none}
-body.book-read-mode .list-controls{display:none}
+body.book-read-mode .mini-bar{display:none!important}
 .sound-card{background:var(--card);border:1px solid rgba(36,38,33,.09);border-radius:16px;padding:28px;box-shadow:0 22px 50px rgba(68,52,32,.08);position:relative;min-width:0;max-width:100%;transition:box-shadow .3s ease,border-color .3s ease}
 .sound-card.playing{border-color:rgba(191,107,40,.25);box-shadow:0 24px 58px rgba(191,107,40,.13),0 0 0 1px rgba(191,107,40,.14)}
 .sound-inner{position:relative}
@@ -181,13 +181,6 @@ body.book-read-mode .list-controls{display:none}
 .section-head h2{font:400 31px var(--serif);margin:0}.section-head p{color:var(--muted);font-size:12px;margin:4px 0 0}
 .list-head-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:100%}
 #listYogaTag{font-size:10px;letter-spacing:.14em;color:var(--saffron);text-transform:uppercase}
-.list-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.list-view-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#ece4d5;border:1px solid #d9cfbe}
-.lview-btn{border:0;background:transparent;padding:5px 12px;border-radius:999px;font:600 11.5px/1.15 var(--telugu),var(--sans);color:#5c584f;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
-.lview-btn[aria-pressed=true]{background:#fff;color:var(--burgundy);box-shadow:0 1px 4px rgba(36,38,33,.14)}
-.read-mean-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid rgba(115,60,78,.24);background:rgba(255,255,255,.78);color:var(--burgundy);font:600 11.5px/1.15 var(--telugu),var(--sans);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
-.read-mean-btn[aria-pressed=true]{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
-.read-mean-btn[hidden]{display:none}
 .verse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px;margin-top:8px}
 .verse{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 4px;border-bottom:1px solid var(--line);border-radius:10px;transition:background .18s;min-width:0;max-width:100%}
 .verse:hover{background:#ffffff85}
@@ -254,7 +247,7 @@ html[lang="te"] .rt-lbl{letter-spacing:.02em;text-transform:none;font-size:11.5p
 .bnav-top{display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:999px;background:transparent;border:1px solid rgba(36,38,33,.14);color:var(--muted);font:600 12px/1 var(--telugu),var(--sans);cursor:pointer}
 .bnav-top:hover{color:var(--ink);border-color:rgba(36,38,33,.3)}
 @media(min-width:860px){.rt-text-row{position:sticky;top:10px;z-index:18;backdrop-filter:blur(10px)}}
-@media print{body{background:#fff;color:#000;padding:0}.top,.ch-mode-seg,#soundCard,.list-controls,.reader-toolbar,.verse-play,.mini-bar,.imm-overlay,.book-ch-nav,.toast,.footer{display:none!important}.hero{grid-template-columns:minmax(0,1fr);min-height:0;padding:0 0 14px}.verse-grid.read-mode{border:0;box-shadow:none;padding:0;background:#fff}.verse-grid.read-mode .verse{break-inside:avoid;page-break-inside:avoid}}
+@media print{body{background:#fff;color:#000;padding:0}.top,.ch-mode-seg,#soundCard,.reader-toolbar,.verse-play,.mini-bar,.imm-overlay,.book-ch-nav,.toast,.footer{display:none!important}.hero{grid-template-columns:minmax(0,1fr);min-height:0;padding:0 0 14px}.verse-grid.read-mode{border:0;box-shadow:none;padding:0;background:#fff}.verse-grid.read-mode .verse{break-inside:avoid;page-break-inside:avoid}}
 .verse-main{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:10px 6px 10px 10px;border:0;background:transparent;text-align:left;cursor:pointer}
 .num{font:italic 16px var(--serif);color:var(--saffron);width:35px;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .eq-bars{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px}
@@ -467,7 +460,7 @@ body.imm-open{overflow:hidden}
 
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .22s;background:rgba(46,38,34,.92);backdrop-filter:blur(10px);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:500;box-shadow:0 10px 28px rgba(36,38,33,.2);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:860px){body{padding-bottom:132px}.page{width:min(100% - 24px,640px)}.hero{grid-template-columns:minmax(0,1fr);gap:25px;padding:30px 0}.hero h1{font-size:58px}.sound-card{padding:22px}.verse-grid{grid-template-columns:minmax(0,1fr)}.section-head h2{font-size:27px}.top-note{display:none}.shloka-lines{font-size:19px;line-height:1.9}.shloka-lines.roman{font-size:17.5px;line-height:1.8}.shloka-sa-sub{font-size:15.5px;line-height:1.7}.shloka-speaker{font-size:14px}.vsub{font-size:14.5px;line-height:1.55}.mini-line{height:30px}.mini-track{font-size:16px}}
-@media(max-width:600px){body{font-size:16px;padding-bottom:136px}.page{width:calc(100% - 20px)}.top{min-height:60px;padding:8px 0;gap:6px;flex-wrap:nowrap}.brand-logo{width:34px;height:34px}.identity{gap:8px}.identity b{font-size:10.5px;letter-spacing:.12em}.identity small{display:none}.top-right{gap:6px;margin-left:auto}.lang-btn{padding:6px 10px;font-size:11.5px;min-height:34px;gap:5px}.back-link{padding:6px 10px;font-size:11.5px;min-height:34px}.hero{padding:18px 0 32px}.ce-num{font-size:12px}.ce-name{font-size:14.5px}.hero h1{font-size:48px}html[lang="te"] .hero h1{font-size:42px;line-height:1.25}.controls{grid-template-columns:minmax(0,1fr)}.sound-card{padding:18px 15px;border-radius:14px}.card-head{gap:8px;flex-wrap:wrap}.card-actions{gap:6px}.imm-open-btn{height:32px;padding:0 10px;font-size:11.5px}.track-step{width:32px;height:32px}.step-count{font-size:10.5px;min-width:32px;padding:0 3px}.track-title{font-size:21px}.shloka-box{margin:12px 0 8px;padding:14px 12px 11px}.shloka-lines{font-size:20px;line-height:1.92}.shloka-lines.roman{font-size:18.5px;line-height:1.82}.shloka-sa-sub{font-size:16.5px;line-height:1.72}.shloka-speaker{font-size:15px}.script-toggle button{padding:5px 10px;font-size:12px}.shloka-hint{font-size:11.5px}.meaning-pill{padding:6px 12px;font-size:12px}.meaning-text{font-size:16.5px;line-height:1.74}.custom-player{padding:8px 10px;gap:10px}.play-hero{width:44px;height:44px}.speed-choice{padding:5px 10px;font-size:12.5px}.section-head{align-items:flex-start}.list-head-right{width:100%;align-items:flex-start}.list-controls{width:100%;justify-content:flex-start}.section-head p,.practice-msg,.tips-list,.status,.practice-head .phint{font-size:13.5px}.imm-tab{padding:5px 8.5px;font-size:11px}.imm-lyrics-badge{padding:4px 9px;font-size:10.5px}.verse-grid.read-mode{padding:14px 12px;border-radius:14px}.verse-grid.read-mode .verse{padding:17px 2px}.vread-lines{font-size:calc(18.5px * var(--read-scale, 1));line-height:1.85}.rt-pick-wrap{width:100%}.rt-pick-btn{width:100%;justify-content:space-between}.bnav-btn{flex:1;justify-content:center}.ch-mode-seg{width:100%}.chmode-btn{flex:1;justify-content:center;font-size:12px;padding:7px 10px}.verse{gap:6px;padding:6px 4px 6px 2px}.verse-main{padding:10px 4px 10px 8px;gap:10px}.vtitle{font-size:14.5px}.vsub{font-size:15.5px;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.num{font-size:15.5px;width:28px}.vtime{font-size:12px;min-width:30px}.verse-play{width:38px;height:38px}.sub-metrics{grid-template-columns:minmax(0,1fr)}.pada-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-bar{left:8px;right:8px;bottom:10px;width:auto;max-width:none;transform:translate3d(0,130%,0);padding:12px 12px 10px;flex-direction:column;align-items:stretch;gap:8px;border-radius:14px;box-shadow:0 12px 32px rgba(42,33,23,.24)}.mini-bar.visible{transform:translate3d(0,0,0)}.mini-title{font-size:14.5px}.mini-state{font-size:11px}.mini-line{height:34px;margin-top:4px}.mini-track{font-size:17.5px}.mini-actions{justify-content:flex-end;flex-wrap:wrap}.mini-btn{height:40px;padding:0 11px;font-size:13px;border-radius:9px}.toast{top:66px;max-width:calc(100vw - 28px);font-size:12px}}
+@media(max-width:600px){body{font-size:16px;padding-bottom:136px}.page{width:calc(100% - 20px)}.top{min-height:60px;padding:8px 0;gap:6px;flex-wrap:nowrap}.brand-logo{width:34px;height:34px}.identity{gap:8px}.identity b{font-size:10.5px;letter-spacing:.12em}.identity small{display:none}.top-right{gap:6px;margin-left:auto}.lang-btn{padding:6px 10px;font-size:11.5px;min-height:34px;gap:5px}.back-link{padding:6px 10px;font-size:11.5px;min-height:34px}.hero{padding:18px 0 32px}.ce-num{font-size:12px}.ce-name{font-size:14.5px}.hero h1{font-size:48px}html[lang="te"] .hero h1{font-size:42px;line-height:1.25}.controls{grid-template-columns:minmax(0,1fr)}.sound-card{padding:18px 15px;border-radius:14px}.card-head{gap:8px;flex-wrap:wrap}.card-actions{gap:6px}.imm-open-btn{height:32px;padding:0 10px;font-size:11.5px}.track-step{width:32px;height:32px}.step-count{font-size:10.5px;min-width:32px;padding:0 3px}.track-title{font-size:21px}.shloka-box{margin:12px 0 8px;padding:14px 12px 11px}.shloka-lines{font-size:20px;line-height:1.92}.shloka-lines.roman{font-size:18.5px;line-height:1.82}.shloka-sa-sub{font-size:16.5px;line-height:1.72}.shloka-speaker{font-size:15px}.script-toggle button{padding:5px 10px;font-size:12px}.shloka-hint{font-size:11.5px}.meaning-pill{padding:6px 12px;font-size:12px}.meaning-text{font-size:16.5px;line-height:1.74}.custom-player{padding:8px 10px;gap:10px}.play-hero{width:44px;height:44px}.speed-choice{padding:5px 10px;font-size:12.5px}.section-head{align-items:flex-start}.list-head-right{width:100%;align-items:flex-start}.section-head p,.practice-msg,.tips-list,.status,.practice-head .phint{font-size:13.5px}.imm-tab{padding:5px 8.5px;font-size:11px}.imm-lyrics-badge{padding:4px 9px;font-size:10.5px}.verse-grid.read-mode{padding:14px 12px;border-radius:14px}.verse-grid.read-mode .verse{padding:17px 2px}.vread-lines{font-size:calc(18.5px * var(--read-scale, 1));line-height:1.85}.rt-pick-wrap{width:100%}.rt-pick-btn{width:100%;justify-content:space-between}.bnav-btn{flex:1;justify-content:center}.ch-mode-seg{width:100%}.chmode-btn{flex:1;justify-content:center;font-size:12px;padding:7px 10px}.verse{gap:6px;padding:6px 4px 6px 2px}.verse-main{padding:10px 4px 10px 8px;gap:10px}.vtitle{font-size:14.5px}.vsub{font-size:15.5px;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.num{font-size:15.5px;width:28px}.vtime{font-size:12px;min-width:30px}.verse-play{width:38px;height:38px}.sub-metrics{grid-template-columns:minmax(0,1fr)}.pada-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-bar{left:8px;right:8px;bottom:10px;width:auto;max-width:none;transform:translate3d(0,130%,0);padding:12px 12px 10px;flex-direction:column;align-items:stretch;gap:8px;border-radius:14px;box-shadow:0 12px 32px rgba(42,33,23,.24)}.mini-bar.visible{transform:translate3d(0,0,0)}.mini-title{font-size:14.5px}.mini-state{font-size:11px}.mini-line{height:34px;margin-top:4px}.mini-track{font-size:17.5px}.mini-actions{justify-content:flex-end;flex-wrap:wrap}.mini-btn{height:40px;padding:0 11px;font-size:13px;border-radius:9px}.toast{top:66px;max-width:calc(100vw - 28px);font-size:12px}}
 </style></head>
 <body><script>if(location.search.indexOf('view=read')!==-1||location.hash==='#read')document.body.classList.add('book-read-mode');</script><main class="page">
 <header class="top"><div class="identity"><img src="./icons/icon-192.png" alt="" class="brand-logo" width="38" height="38"><div class="identity-text"><b id="brandTitle">BHAGAVAD GITA</b><small id="brandSub">Chapter 12 · Bhakti Yoga</small></div></div><div class="top-right"><span class="top-note" id="topNote">The song of the eternal</span><div class="lang-wrap"><button type="button" class="lang-btn" id="langBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Language and script settings"><svg class="lang-globe" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19"/></svg><span id="langBtnLabel">EN + తెలుగు</span><svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-menu" id="langMenu" role="menu" aria-label="Choose language mode"><div class="lang-menu-head" id="langMenuHead">Language &amp; Shloka Default</div><button type="button" class="lang-opt" role="menuitemradio" data-mode="en-te" aria-checked="true"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnTeTitle">English + తెలుగు (Default)</span><span class="lang-opt-sub" data-i18n="modeEnTeSub">English menus · Telugu shlokas</span></span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" class="lang-opt" role="menuitemradio" data-mode="te-te" aria-checked="false"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeTeTeTitle">తెలుగు (Pure Telugu)</span><span class="lang-opt-sub" data-i18n="modeTeTeSub">తెలుగు మెనూ · తెలుగు శ్లోకాలు</span></span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" class="lang-opt" role="menuitemradio" data-mode="en-en" aria-checked="false"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnEnTitle">English (IAST)</span><span class="lang-opt-sub" data-i18n="modeEnEnSub">English menus · English IAST shlokas</span></span><span class="lang-check" aria-hidden="true">✓</span></button></div></div><a class="back-link" id="backLink" href="index.html">← Chapter Library</a></div></header>
@@ -571,7 +564,7 @@ body.imm-open{overflow:hidden}
   </div>
 </div>
 </div></section></section>
-<section><div class="section-head"><div><h2 id="listHeading">Verse by verse</h2><p id="listSub">Tap a row or its Play / Pause button to listen or continue.</p></div><div class="list-head-right"><span id="listYogaTag">Chapter 12 · Bhakti Yoga</span><div class="list-controls"><div class="list-view-seg" role="group" aria-label="Chapter reading view"><button type="button" class="lview-btn" id="viewListBtn" aria-pressed="true">List</button><button type="button" class="lview-btn" id="viewReadBtn" aria-pressed="false">Read View</button></div><button type="button" class="read-mean-btn" id="readMeaningsBtn" aria-pressed="true" hidden>With Meanings</button></div></div></div><div class="reader-toolbar" id="readerToolbar" hidden><div class="rt-row"><div class="rt-nav-group"><div class="rt-pick-wrap"><button type="button" class="rt-pick-btn" id="readerChBtn" aria-haspopup="menu" aria-expanded="false"></button><div class="rt-pick-menu" id="readerChMenu" role="menu" aria-label="Select chapter"></div></div></div><div class="rt-actions"><div class="rt-font-seg" role="group" aria-label="Text size"><button type="button" class="rt-btn" id="rtFontDownBtn" aria-label="Decrease text size">A−</button><span class="rt-font-val" id="rtFontVal">100%</span><button type="button" class="rt-btn" id="rtFontUpBtn" aria-label="Increase text size">A+</button></div><button type="button" class="rt-btn rt-print-btn" id="rtPrintBtn" aria-label="Save PDF or print"></button></div></div><div class="rt-row rt-text-row"><div class="rt-group"><span class="rt-lbl" id="rtScriptLbl">Script</span><div class="script-toggle reader-scripts" role="group" aria-label="Reading script"><button type="button" class="rscript-btn" data-script="te" aria-pressed="true">తెలుగు</button><button type="button" class="rscript-btn" data-script="en" aria-pressed="false">English</button><button type="button" class="rscript-btn" data-script="sa" aria-pressed="false">संस्कृतम्</button><button type="button" class="rscript-btn" data-script="both" aria-pressed="false" id="rScriptBothBtn">Both</button></div></div><div class="rt-group" id="rtMeanGroup"><span class="rt-lbl" id="rtMeanLbl">Meaning</span><div class="script-toggle" role="group" aria-label="Reader meaning"><button type="button" class="rmopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button><button type="button" class="rmopt-btn" data-mopt="en" aria-pressed="false">English</button><button type="button" class="rmopt-btn" data-mopt="off" aria-pressed="false" id="rtMOffBtn">Off</button></div></div></div></div><div class="verse-grid" id="list"></div><nav class="book-ch-nav" id="bookChapterNav" aria-label="Chapter navigation"><a class="bnav-btn" id="bookPrevBtn" href="#" hidden></a><button type="button" class="bnav-top" id="bookTopBtn"></button><a class="bnav-btn primary" id="bookNextBtn" href="#"></a></nav></section>
+<section><div class="section-head"><div><h2 id="listHeading">Verse by verse</h2><p id="listSub">Tap a row or its Play / Pause button to listen or continue.</p></div><div class="list-head-right"><span id="listYogaTag">Chapter 12 · Bhakti Yoga</span></div></div><div class="reader-toolbar" id="readerToolbar" hidden><div class="rt-row"><div class="rt-nav-group"><div class="rt-pick-wrap"><button type="button" class="rt-pick-btn" id="readerChBtn" aria-haspopup="menu" aria-expanded="false"></button><div class="rt-pick-menu" id="readerChMenu" role="menu" aria-label="Select chapter"></div></div></div><div class="rt-actions"><div class="rt-font-seg" role="group" aria-label="Text size"><button type="button" class="rt-btn" id="rtFontDownBtn" aria-label="Decrease text size">A−</button><span class="rt-font-val" id="rtFontVal">100%</span><button type="button" class="rt-btn" id="rtFontUpBtn" aria-label="Increase text size">A+</button></div><button type="button" class="rt-btn rt-print-btn" id="rtPrintBtn" aria-label="Save PDF or print"></button></div></div><div class="rt-row rt-text-row"><div class="rt-group"><span class="rt-lbl" id="rtScriptLbl">Script</span><div class="script-toggle reader-scripts" role="group" aria-label="Reading script"><button type="button" class="rscript-btn" data-script="te" aria-pressed="true">తెలుగు</button><button type="button" class="rscript-btn" data-script="en" aria-pressed="false">English</button><button type="button" class="rscript-btn" data-script="sa" aria-pressed="false">संस्कृतम्</button><button type="button" class="rscript-btn" data-script="both" aria-pressed="false" id="rScriptBothBtn">Both</button></div></div><div class="rt-group" id="rtMeanGroup"><span class="rt-lbl" id="rtMeanLbl">Meaning</span><div class="script-toggle" role="group" aria-label="Reader meaning"><button type="button" class="rmopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button><button type="button" class="rmopt-btn" data-mopt="en" aria-pressed="false">English</button><button type="button" class="rmopt-btn" data-mopt="off" aria-pressed="false" id="rtMOffBtn">Off</button></div></div></div></div><div class="verse-grid" id="list"></div><nav class="book-ch-nav" id="bookChapterNav" aria-label="Chapter navigation"><a class="bnav-btn" id="bookPrevBtn" href="#" hidden></a><button type="button" class="bnav-top" id="bookTopBtn"></button><a class="bnav-btn primary" id="bookNextBtn" href="#"></a></nav></section>
 <footer class="footer"><span id="footerLeft">BHAGAVAD GITA · CHAPTER 12</span><span id="footerRight">LISTEN · CHANT · VERIFY · RETURN</span></footer></main>
 
 <aside class="mini-bar" id="miniBar" aria-label="Mini audio controller">
@@ -1032,9 +1025,6 @@ const immMeaningText = document.getElementById('immMeaningText');
 const shlokaMeaningLang = document.getElementById('shlokaMeaningLang');
 const immMeaningLang = document.getElementById('immMeaningLang');
 const mlangBtns = [...document.querySelectorAll('.mlang-btn')];
-const viewListBtn = document.getElementById('viewListBtn');
-const viewReadBtn = document.getElementById('viewReadBtn');
-const readMeaningsBtn = document.getElementById('readMeaningsBtn');
 const immTabChapter = document.getElementById('immTabChapter');
 const immChapterPane = document.getElementById('immChapterPane');
 const immChSub = document.getElementById('immChSub');
@@ -1261,11 +1251,8 @@ const I18N = {
     immTabAll: 'All',
     immTabAllLabel: 'All Chapter Shlokas',
     immChMeanBtn: 'Meanings',
-    viewList: 'List',
-    viewRead: 'Read View',
-    readMeaningsBtn: 'With Meanings',
     listHeadingRead: 'Sacred Book Edition',
-    listSubRead: 'Full shlokas line by line with meanings. Tap Play beside any verse to hear pronunciation.',
+    listSubRead: 'Full shlokas line by line with meanings.',
     modeListenBtn: 'Listen & Practice',
     modeReadBtn: 'Read Book',
     rtScriptLbl: 'Script',
@@ -1364,11 +1351,8 @@ const I18N = {
     immTabAll: 'అన్నీ',
     immTabAllLabel: 'అధ్యాయంలోని అన్ని శ్లోకాలు',
     immChMeanBtn: 'తాత్పర్యాలు',
-    viewList: 'జాబితా',
-    viewRead: 'పఠన రూపం',
-    readMeaningsBtn: 'తాత్పర్యాలతో',
     listHeadingRead: 'సంపూర్ణ పుస్తక పఠనం',
-    listSubRead: 'ప్రతి శ్లోకం వరుసగా తాత్పర్యంతో పఠించండి. ఉచ్చారణ వినడానికి ప్రక్కన ఉన్న Play నొక్కండి.',
+    listSubRead: 'ప్రతి శ్లోకం వరుసగా తాత్పర్యంతో పఠించండి.',
     modeListenBtn: 'శ్రవణం & సాధన',
     modeReadBtn: 'పుస్తక పఠనం',
     rtScriptLbl: 'లిపి',
@@ -1736,7 +1720,7 @@ const rows = sections.map((section, i) => {
   playBtn.innerHTML = playSvg;
 
   mainBtn.onclick = () => {
-    if (bookReadMode || listMode === 'read') return;
+    if (bookReadMode) return;
     if (i === index) toggleActivePlayback();
     else activate(i, true, 0);
   };
@@ -1789,12 +1773,11 @@ const HAS_MEANING = Array.isArray(CHAPTER_INFO.meanings) && CHAPTER_INFO.meaning
 let showMeaning = (() => {
   try { return localStorage.getItem('gita_show_meaning') === '1'; } catch { return false; }
 })();
-let listMode = (() => {
-  try { return localStorage.getItem('gita_list_mode') === 'read' ? 'read' : 'list'; } catch { return 'list'; }
-})();
 let bookReadMode = (() => {
   try { return new URLSearchParams(location.search).get('view') === 'read' || location.hash === '#read'; } catch { return false; }
 })();
+let wasPlayingBeforeRead = false;
+let isActivatingPlay = false;
 let showReadMeanings = (() => {
   try {
     const v = localStorage.getItem('gita_read_meanings');
@@ -1888,7 +1871,6 @@ function setReadScale(nextScale, persist = true) {
 
 function renderReaderChrome() {
   const isBook = bookReadMode;
-  const isRead = isBook || listMode === 'read';
   document.body.classList.toggle('book-read-mode', isBook);
   if (chModeListenBtn) {
     chModeListenBtn.innerHTML = ICONS.play + ' <span>' + t('modeListenBtn') + '</span>';
@@ -1898,7 +1880,7 @@ function renderReaderChrome() {
     chModeReadBtn.innerHTML = ICONS.book + ' <span>' + t('modeReadBtn') + '</span>';
     chModeReadBtn.setAttribute('aria-pressed', String(isBook));
   }
-  if (readerToolbar) readerToolbar.hidden = !isRead;
+  if (readerToolbar) readerToolbar.hidden = !isBook;
   if (rtMeanGroup) rtMeanGroup.hidden = !HAS_MEANING;
   const activeMOpt = showReadMeanings ? (meaningLang === 'en' ? 'en' : 'te') : 'off';
   for (const b of rmoptBtns) b.setAttribute('aria-pressed', String(b.dataset.mopt === activeMOpt));
@@ -1951,7 +1933,20 @@ function renderReaderChrome() {
 }
 
 function setBookReadMode(enable, updateUrl = true) {
-  bookReadMode = Boolean(enable);
+  const nextMode = Boolean(enable);
+  if (nextMode && !bookReadMode) {
+    wasPlayingBeforeRead = Boolean(isActivatingPlay || (player && !player.paused && !player.ended));
+    revision++;
+    isActivatingPlay = false;
+    if (player) {
+      player.pause();
+      syncPlaybackUI();
+    }
+    if (immOverlay && immOverlay.classList.contains('open')) closeImmersive();
+  }
+  const shouldResume = !nextMode && bookReadMode && wasPlayingBeforeRead;
+  if (!nextMode) wasPlayingBeforeRead = false;
+  bookReadMode = nextMode;
   if (updateUrl) {
     try {
       const u = new URL(location.href);
@@ -1961,20 +1956,18 @@ function setBookReadMode(enable, updateUrl = true) {
     } catch {}
   }
   renderReadView();
+  if (shouldResume) {
+    toggleActivePlayback();
+  }
   updateMiniBarVisibility();
+  requestAnimationFrame(updateMiniBarVisibility);
 }
 
 function renderReadView() {
-  const isRead = bookReadMode || listMode === 'read';
+  const isRead = bookReadMode;
   list.classList.toggle('read-mode', isRead);
-  if (viewListBtn) viewListBtn.setAttribute('aria-pressed', String(!isRead));
-  if (viewReadBtn) viewReadBtn.setAttribute('aria-pressed', String(isRead));
-  if (readMeaningsBtn) {
-    readMeaningsBtn.hidden = !(isRead && HAS_MEANING);
-    readMeaningsBtn.setAttribute('aria-pressed', String(showReadMeanings));
-  }
   const headEl = document.getElementById('listHeading');
-  if (headEl) headEl.textContent = t(bookReadMode ? 'listHeadingRead' : 'listHeading');
+  if (headEl) headEl.textContent = t(isRead ? 'listHeadingRead' : 'listHeading');
   const subEl = document.getElementById('listSub');
   if (subEl) subEl.textContent = t(isRead ? 'listSubRead' : 'listSub');
   rows.forEach(({ readBodyEl }, i) => {
@@ -1986,14 +1979,6 @@ function renderReadView() {
     }
   });
   renderReaderChrome();
-}
-
-function setListMode(mode, persist = true) {
-  listMode = mode === 'read' ? 'read' : 'list';
-  if (persist) {
-    try { localStorage.setItem('gita_list_mode', listMode); } catch {}
-  }
-  renderReadView();
 }
 
 function syncImmChapterActive() {
@@ -2658,7 +2643,7 @@ function applyUIMode(mode, persist = true) {
   document.getElementById('playBothBtn').innerHTML = t('playBothHtml');
 
   document.getElementById('listHeading').textContent = t(bookReadMode ? 'listHeadingRead' : 'listHeading');
-  document.getElementById('listSub').textContent = t((bookReadMode || listMode === 'read') ? 'listSubRead' : 'listSub');
+  document.getElementById('listSub').textContent = t(bookReadMode ? 'listSubRead' : 'listSub');
   document.getElementById('listYogaTag').textContent = t('listYogaTag');
   document.getElementById('footerLeft').textContent = t('footerLeft');
   document.getElementById('footerRight').textContent = t('footerRight');
@@ -2686,9 +2671,6 @@ function applyUIMode(mode, persist = true) {
     immTabChapter.setAttribute('aria-label', t('immTabAllLabel'));
     immTabChapter.title = t('immTabAllLabel');
   }
-  if (viewListBtn) viewListBtn.textContent = t('viewList');
-  if (viewReadBtn) viewReadBtn.textContent = t('viewRead');
-  if (readMeaningsBtn) readMeaningsBtn.textContent = t('readMeaningsBtn');
   const sLbl = document.getElementById('rtScriptLbl');
   if (sLbl) sLbl.textContent = t('rtScriptLbl');
   const mLbl = document.getElementById('rtMeanLbl');
@@ -2794,6 +2776,7 @@ function makeClip(buffer, section) {
 
 async function activate(i, autoplay, offset) {
   const request = ++revision;
+  isActivatingPlay = Boolean(autoplay);
   player.pause();
   select(i);
   const section = sections[i];
@@ -2814,12 +2797,13 @@ async function activate(i, autoplay, offset) {
     if (oldClip) URL.revokeObjectURL(oldClip);
     player.currentTime = focus ? position : section.time + position;
     status.textContent = focus ? t('statusFocus') : t('statusCont');
-    if (autoplay) await player.play();
+    if (autoplay && request === revision && !bookReadMode) await player.play();
   } catch (error) {
     if (request === revision) {
       status.textContent = error.name === 'NotAllowedError' ? t('statusPressPlay') : t('statusErrLoad');
     }
   } finally {
+    if (request === revision) isActivatingPlay = false;
     syncPlaybackUI();
     syncWordAlignment();
   }
@@ -2928,7 +2912,7 @@ for (const b of mlangBtns) {
     meaningLang = b.dataset.mlang === 'en' ? 'en' : 'te';
     syncMeaningContent();
     syncMeaningVisibility();
-    if ((bookReadMode || listMode === 'read') && showReadMeanings) renderReadView();
+    if (bookReadMode && showReadMeanings) renderReadView();
     if (immSheetTab === 'chapter' && showImmChMeanings) renderImmChapterList();
   };
 }
@@ -2974,13 +2958,6 @@ if (immChMeanBtn) immChMeanBtn.onclick = () => {
   showImmChMeanings = !showImmChMeanings;
   try { localStorage.setItem('gita_imm_ch_meanings', showImmChMeanings ? '1' : '0'); } catch {}
   renderImmChapterList();
-};
-if (viewListBtn) viewListBtn.onclick = () => setListMode('list');
-if (viewReadBtn) viewReadBtn.onclick = () => setListMode('read');
-if (readMeaningsBtn) readMeaningsBtn.onclick = () => {
-  showReadMeanings = !showReadMeanings;
-  try { localStorage.setItem('gita_read_meanings', showReadMeanings ? '1' : '0'); } catch {}
-  renderReadView();
 };
 
 if (immersiveOpenBtn) immersiveOpenBtn.onclick = openImmersive;
@@ -3074,16 +3051,15 @@ miniNextBtn.onclick = goNextOrChapter;
 miniTopBtn.onclick = () => soundCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 function updateMiniBarVisibility() {
-  if (!shlokaBox) return;
-  const playing = !player.paused && !player.ended;
-  if (bookReadMode && !playing) {
+  if (!shlokaBox || bookReadMode) {
     miniBar.classList.remove('visible');
     return;
   }
+  const playing = !player.paused && !player.ended;
   const rect = shlokaBox.getBoundingClientRect();
   const scrolledPastTop = rect.bottom < 12;
   const offBottomWhilePlaying = playing && rect.top > window.innerHeight - 24;
-  const show = bookReadMode ? playing : (scrolledPastTop || offBottomWhilePlaying);
+  const show = scrolledPastTop || offBottomWhilePlaying;
   miniBar.classList.toggle('visible', show);
   if (show) syncWordAlignment();
 }

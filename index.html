@@ -87,15 +87,9 @@ html[lang="te"] .comp-sub{font-family:var(--telugu),var(--sans);font-style:norma
 .comp-meta svg{color:var(--saffron);opacity:.85}
 .comp-go{width:38px;height:38px;flex:none;border-radius:50%;background:#f2ece0;color:var(--burgundy);display:grid;place-items:center;transition:background .16s,color .16s}
 .comp-card:hover .comp-go{background:var(--burgundy);color:#fff}
-.book-spotlight{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px;margin:0 0 26px;border-radius:16px;text-decoration:none;background:linear-gradient(135deg,rgba(115,60,78,.085),rgba(212,154,73,.11));border:1px solid rgba(115,60,78,.2);box-shadow:0 8px 24px rgba(68,52,32,.05);transition:transform .16s,border-color .18s,box-shadow .18s}
-.book-spotlight:hover{transform:translateY(-2px);border-color:rgba(115,60,78,.42);box-shadow:0 14px 32px rgba(68,52,32,.09)}
-.bs-left{flex:1;min-width:240px}
-.bs-kicker{display:block;font:700 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--saffron);margin-bottom:5px}
-html[lang="te"] .bs-kicker{font-family:var(--telugu),var(--sans);font-size:11px;letter-spacing:.03em;text-transform:none}
-.bs-title{display:block;font:600 19px/1.3 var(--serif);color:var(--burgundy)}
-html[lang="te"] .bs-title{font-family:var(--telugu),var(--serif);font-size:19px}
-.bs-sub{display:block;font-size:13.5px;color:#52544d;margin-top:3px;line-height:1.5}
-.bs-pill{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,#874359,#6a3245);color:#fff;font:600 12.5px/1 var(--telugu),var(--sans);white-space:nowrap;box-shadow:0 5px 14px rgba(115,60,78,.22);flex:none}
+.hero-mode-seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#e8dfd0;border:1px solid #d9cfbe;margin-top:20px;max-width:100%}
+.hmode-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:7px 14px;border-radius:999px;font:600 12.5px/1.15 var(--telugu),var(--sans);color:#5c584f;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.hmode-btn[aria-pressed=true]{background:#fff;color:var(--burgundy);box-shadow:0 1px 4px rgba(36,38,33,.14)}
 
 .offline-panel{margin:28px 0 0;padding:14px 18px;background:var(--card);border:1px solid rgba(36,38,33,.09);border-radius:15px;box-shadow:0 8px 24px rgba(68,52,32,.04);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
 .offline-left{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:240px}
@@ -120,9 +114,6 @@ html[lang="te"] .bs-title{font-family:var(--telugu),var(--serif);font-size:19px}
 html[lang="te"] .section-titles h2{font-family:var(--telugu),var(--serif)}
 .section-meta{font-size:12.5px;color:var(--saffron);font-weight:600;margin-top:5px;display:block}
 .section-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
-.home-mode-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#e9e1d0;border:1px solid #d9cfbe}
-.hmode-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:6px 13px;border-radius:999px;font:600 12px/1.1 var(--telugu),var(--sans);color:#5c584f;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
-.hmode-btn[aria-pressed=true]{background:#fff;color:var(--burgundy);box-shadow:0 1px 4px rgba(36,38,33,.14)}
 .search-box{position:relative;display:flex;align-items:center;width:min(260px,100%)}
 .search-box svg{position:absolute;left:12px;color:var(--muted);pointer-events:none}
 .search-input{width:100%;height:40px;padding:0 14px 0 36px;border-radius:999px;border:1px solid rgba(36,38,33,.13);background:rgba(255,255,255,.78);font-size:13.5px;color:var(--ink);transition:border-color .16s,background .16s}
@@ -160,7 +151,7 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
 @keyframes navSpin{to{transform:rotate(360deg)}}
 
 @media(max-width:880px){.page{width:min(100% - 24px,640px)}.hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:26px 0 24px;text-align:center}.hero-art{order:-1;padding:0;gap:10px}.sanctuary-ring{width:158px;height:158px}.sanctuary-ring img{width:144px;height:144px}.hero-eyebrow,.hero-actions{justify-content:center}.hero-copy h1{font-size:58px}.hero-copy p{margin:0 auto}.jump-menu{left:auto;right:0}.section-titles h2{font-size:27px}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){body{font-size:16px}.page{width:calc(100% - 20px)}.top{min-height:60px;padding:8px 0;gap:6px}.brand{gap:8px}.brand-logo{width:34px;height:34px}.brand b{font-size:10px;letter-spacing:.07em;white-space:nowrap}.brand small{display:none}.top-right{gap:5px}.lang-btn{padding:6px 9px;font-size:11.5px;min-height:34px;gap:4px}.app-install-btn{padding:6px 10px;font-size:11.5px;min-height:34px;gap:5px}.hero{gap:14px;padding:18px 0 24px}.sanctuary-ring{width:146px;height:146px}.sanctuary-ring img{width:134px;height:134px}.art-stats{font-size:11.5px;padding:4px 12px}.hero-eyebrow{font-size:12px}.hero-copy h1{font-size:48px;margin:10px 0 12px}html[lang="te"] .hero-copy h1{font-size:42px;line-height:1.25}.hero-copy p{font-size:16px;line-height:1.72}.hero-actions{margin-top:18px}.hero-cta{padding:11px 19px;min-height:44px;font-size:13.5px}.jump-btn{padding:10px 15px;min-height:44px;font-size:13px}.companion-row{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:24px}.comp-card{padding:15px 16px}.comp-kicker{font-size:10.5px}.comp-title{font-size:18.5px}.comp-sub{font-size:15.5px;line-height:1.5}.comp-meta{font-size:13px}.offline-panel{padding:15px;margin-top:24px}.offline-copy b{font-size:15px}.offline-copy small{font-size:13.5px;line-height:1.5}.offline-btns{width:100%}.offline-btn{flex:1;justify-content:center}.section-titles h2{font-size:27px}.section-meta{font-size:13.5px}.section-tools{width:100%}.home-mode-seg{width:100%}.hmode-btn{flex:1;justify-content:center}.search-box{width:100%}.search-input{height:42px;font-size:14.5px}.catalog{grid-template-columns:minmax(0,1fr);gap:11px}.entry{padding:16px 16px 15px;gap:12px}.entry-num{font-size:15.5px;padding:3px 11px}.entry-go{width:36px;height:36px}.name{font-size:17.5px}html[lang="te"] .name{font-size:18px}.translation{font-size:15.5px;line-height:1.5}html[lang="te"] .translation{font-size:15.5px}.entry-foot{font-size:13px}.toast{top:66px;max-width:calc(100vw - 28px);font-size:12px}}
+@media(max-width:600px){body{font-size:16px}.page{width:calc(100% - 20px)}.top{min-height:60px;padding:8px 0;gap:6px}.brand{gap:8px}.brand-logo{width:34px;height:34px}.brand b{font-size:10px;letter-spacing:.07em;white-space:nowrap}.brand small{display:none}.top-right{gap:5px}.lang-btn{padding:6px 9px;font-size:11.5px;min-height:34px;gap:4px}.app-install-btn{padding:6px 10px;font-size:11.5px;min-height:34px;gap:5px}.hero{gap:14px;padding:18px 0 24px}.sanctuary-ring{width:146px;height:146px}.sanctuary-ring img{width:134px;height:134px}.art-stats{font-size:11.5px;padding:4px 12px}.hero-eyebrow{font-size:12px}.hero-copy h1{font-size:48px;margin:10px 0 12px}html[lang="te"] .hero-copy h1{font-size:42px;line-height:1.25}.hero-copy p{font-size:16px;line-height:1.72}.hero-mode-seg{width:100%}.hmode-btn{flex:1;justify-content:center;font-size:12px;padding:7px 10px}.hero-actions{margin-top:16px}.hero-cta{padding:11px 19px;min-height:44px;font-size:13.5px}.jump-btn{padding:10px 15px;min-height:44px;font-size:13px}.companion-row{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:24px}.comp-card{padding:15px 16px}.comp-kicker{font-size:10.5px}.comp-title{font-size:18.5px}.comp-sub{font-size:15.5px;line-height:1.5}.comp-meta{font-size:13px}.offline-panel{padding:15px;margin-top:24px}.offline-copy b{font-size:15px}.offline-copy small{font-size:13.5px;line-height:1.5}.offline-btns{width:100%}.offline-btn{flex:1;justify-content:center}.section-titles h2{font-size:27px}.section-meta{font-size:13.5px}.section-tools{width:100%}.search-box{width:100%}.search-input{height:42px;font-size:14.5px}.catalog{grid-template-columns:minmax(0,1fr);gap:11px}.entry{padding:16px 16px 15px;gap:12px}.entry-num{font-size:15.5px;padding:3px 11px}.entry-go{width:36px;height:36px}.name{font-size:17.5px}html[lang="te"] .name{font-size:18px}.translation{font-size:15.5px;line-height:1.5}html[lang="te"] .translation{font-size:15.5px}.entry-foot{font-size:13px}.toast{top:66px;max-width:calc(100vw - 28px);font-size:12px}}
 </style></head>
 <body>
 <div class="page">
@@ -202,6 +193,10 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
       <div class="hero-eyebrow"><span class="hero-bar" aria-hidden="true"></span><span id="heroEyebrow">THE LISTENING EDITION</span></div>
       <h1 id="heroTitle">Bhagavad <em>Gita.</em></h1>
       <p id="heroDesc">Immerse yourself in the timeless dialogue between Sri Krishna and Arjuna—eighteen chapters of sacred wisdom, devotion, and inner clarity, chanted verse by verse.</p>
+      <div class="hero-mode-seg" id="heroModeSwitch" role="group" aria-label="Library experience mode">
+        <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listening Mode</button>
+        <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Reading Mode</button>
+      </div>
       <div class="hero-actions">
         <a class="hero-cta" id="heroStartCta" href="Bhagavad Gita Chapter 1.html"></a>
         <div class="jump-wrap">
@@ -220,15 +215,6 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
 
   <section class="companion-row" id="companionRow" aria-label="Opening and closing recitations"></section>
 
-  <a class="book-spotlight" id="fullBookCard" href="reader.html">
-    <span class="bs-left">
-      <span class="bs-kicker" id="bsKicker">COMPLETE SACRED BOOK · PDF &amp; PRINT READY</span>
-      <span class="bs-title" id="bsTitle">Read Full Bhagavad Gita Book</span>
-      <span class="bs-sub" id="bsSub">All 700 shlokas across Chapters 1–18, Dhyana Shlokas &amp; Gita Mahatmyam with meanings in one offline reader.</span>
-    </span>
-    <span class="bs-pill" id="bsPill"></span>
-  </a>
-
   <section id="chapters" aria-labelledby="index-title">
     <div class="section-head">
       <div class="section-titles">
@@ -236,10 +222,6 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
         <span class="section-meta" id="sectionMeta">18 chapters · 20 recordings available</span>
       </div>
       <div class="section-tools">
-        <div class="home-mode-seg" role="group" aria-label="Library open mode">
-          <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listen</button>
-          <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Read Book</button>
-        </div>
         <div class="search-box">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
           <input type="search" id="searchInput" class="search-input" placeholder="Search chapter or yoga…" aria-label="Search chapters">
@@ -344,15 +326,13 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
       installCta: 'Install App',
       installedCta: 'App Installed',
       heroEyebrow: 'THE LISTENING EDITION',
+      heroEyebrowRead: 'THE READING EDITION · ALL 700 SHLOKAS',
       heroHtml: 'Bhagavad <em>Gita.</em>',
       heroDesc: 'Immerse yourself in the timeless dialogue between Sri Krishna and Arjuna—eighteen chapters of sacred wisdom, devotion, and inner clarity, chanted verse by verse.',
       heroStart: 'Start · Chapter 1',
-      homeModeListen: 'Listen',
-      homeModeRead: 'Read',
-      bsKicker: 'COMPLETE SACRED BOOK · PDF & PRINT READY',
-      bsTitle: 'Read Full Bhagavad Gita (All 700 Shlokas)',
-      bsSub: 'Dhyana Shlokas, Chapters 1–18, and Gita Mahatmyam line by line with meanings in one continuous offline reader.',
-      bsPill: 'Open Full Book',
+      heroReadFull: 'Read Full Book',
+      homeModeListen: 'Listening Mode',
+      homeModeRead: 'Reading Mode',
       jumpBtn: 'Jump to Chapter',
       statsHtml: '<b>18</b> Chapters &nbsp;·&nbsp; <b>700</b> Verses',
       versesWord: 'verses',
@@ -387,15 +367,13 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
       installCta: 'యాప్ ఇన్‌స్టాల్',
       installedCta: 'ఇన్‌స్టాల్ అయింది',
       heroEyebrow: 'గీతా శ్రవణ సంకలనం',
+      heroEyebrowRead: 'గీతా పఠన సంకలనం · 700 శ్లోకాలు',
       heroHtml: 'శ్రీమద్భగవద్గీత.',
       heroDesc: 'కురుక్షేత్రంలో శ్రీకృష్ణుడు అర్జునుడికి ఉపదేశించిన పరమ పవిత్ర గీతామృతం—భక్తి, జ్ఞాన, కర్మ యోగాలను అష్టాదశాధ్యాయాలలో శ్రవణం మరియు పఠనం చేయండి.',
       heroStart: 'ప్రారంభం · అధ్యాయం 1',
-      homeModeListen: 'శ్రవణం',
-      homeModeRead: 'పఠనం',
-      bsKicker: 'సంపూర్ణ భగవద్గీత పుస్తకం · PDF పఠన రూపం',
-      bsTitle: 'సంపూర్ణ భగవద్గీత గ్రంథం (మొత్తం 700 శ్లోకాలు)',
-      bsSub: 'ధ్యాన శ్లోకాలు, 18 అధ్యాయాలు మరియు గీతా మాహాత్మ్యము తాత్పర్యాలతో ఒకే ఆఫ్‌లైన్ గ్రంథంగా చదువుకోండి.',
-      bsPill: 'పూర్తి పుస్తకం తెరవండి',
+      heroReadFull: 'సంపూర్ణ గీతా పఠనం',
+      homeModeListen: 'శ్రవణ మోడ్',
+      homeModeRead: 'పఠన మోడ్',
       jumpBtn: 'అధ్యాయానికి వెళ్ళండి',
       statsHtml: '<b>18</b> అధ్యాయాలు &nbsp;·&nbsp; <b>700</b> శ్లోకాలు',
       versesWord: 'శ్లోకాలు',
@@ -604,6 +582,23 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
     }
   }
 
+  function syncHeroModeUI() {
+    const isRead = homeViewMode === 'read';
+    document.getElementById('heroEyebrow').textContent = t(isRead ? 'heroEyebrowRead' : 'heroEyebrow');
+    if (heroStartCta) {
+      heroStartCta.href = isRead ? 'reader.html' : 'Bhagavad Gita Chapter 1.html';
+      heroStartCta.innerHTML = (isRead ? ICONS.book : ICONS.play) + ' <span>' + t(isRead ? 'heroReadFull' : 'heroStart') + '</span>';
+    }
+    if (homeModeListenBtn) {
+      homeModeListenBtn.innerHTML = ICONS.play + ' <span>' + t('homeModeListen') + '</span>';
+      homeModeListenBtn.setAttribute('aria-pressed', String(!isRead));
+    }
+    if (homeModeReadBtn) {
+      homeModeReadBtn.innerHTML = ICONS.book + ' <span>' + t('homeModeRead') + '</span>';
+      homeModeReadBtn.setAttribute('aria-pressed', String(isRead));
+    }
+  }
+
   function applyUIMode(mode, persist = true) {
     if (!MODES[mode]) mode = 'en-te';
     uiMode = mode;
@@ -626,22 +621,9 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
       opt.setAttribute('aria-checked', String(opt.dataset.mode === mode));
     }
 
-    document.getElementById('heroEyebrow').textContent = t('heroEyebrow');
     document.getElementById('heroTitle').innerHTML = t('heroHtml');
     document.getElementById('heroDesc').textContent = t('heroDesc');
-    document.getElementById('heroStartCta').innerHTML = ICONS.play + ' <span>' + t('heroStart') + '</span>';
-    document.getElementById('bsKicker').textContent = t('bsKicker');
-    document.getElementById('bsTitle').textContent = t('bsTitle');
-    document.getElementById('bsSub').textContent = t('bsSub');
-    document.getElementById('bsPill').innerHTML = ICONS.book + ' <span>' + t('bsPill') + '</span>';
-    if (homeModeListenBtn) {
-      homeModeListenBtn.innerHTML = ICONS.play + ' <span>' + t('homeModeListen') + '</span>';
-      homeModeListenBtn.setAttribute('aria-pressed', String(homeViewMode !== 'read'));
-    }
-    if (homeModeReadBtn) {
-      homeModeReadBtn.innerHTML = ICONS.book + ' <span>' + t('homeModeRead') + '</span>';
-      homeModeReadBtn.setAttribute('aria-pressed', String(homeViewMode === 'read'));
-    }
+    syncHeroModeUI();
     jumpBtn.innerHTML = '<span>' + t('jumpBtn') + '</span> ' + ICONS.chevD;
     document.getElementById('heroStatsBadge').innerHTML = t('statsHtml');
     document.getElementById('index-title').textContent = t('indexHeading');
@@ -686,8 +668,7 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
   function setHomeViewMode(mode) {
     homeViewMode = mode === 'read' ? 'read' : 'listen';
     try { localStorage.setItem('gita_home_view', homeViewMode); } catch {}
-    if (homeModeListenBtn) homeModeListenBtn.setAttribute('aria-pressed', String(homeViewMode !== 'read'));
-    if (homeModeReadBtn) homeModeReadBtn.setAttribute('aria-pressed', String(homeViewMode === 'read'));
+    syncHeroModeUI();
     renderJumpMenu();
     renderCompanions();
     renderCatalog();
@@ -696,15 +677,13 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
   if (homeModeReadBtn) homeModeReadBtn.onclick = () => setHomeViewMode('read');
 
   document.addEventListener('click', (e) => {
-    const navLink = e.target.closest('a.jump-opt, #heroStartCta, #fullBookCard, a.comp-card, a.entry');
+    const navLink = e.target.closest('a.jump-opt, #heroStartCta, a.comp-card, a.entry');
     if (navLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0 && !navLink.target) {
       e.preventDefault();
       let label = '';
       if (navLink.id === 'heroStartCta') {
-        label = uiLang === 'te' ? '1వ అధ్యాయం' : 'Chapter 1';
-        beginNavFeedback(label, navLink);
-      } else if (navLink.id === 'fullBookCard') {
-        label = uiLang === 'te' ? 'సంపూర్ణ గీత' : 'Full Book';
+        if (homeViewMode === 'read') label = uiLang === 'te' ? 'సంపూర్ణ గీత' : 'Full Book';
+        else label = uiLang === 'te' ? '1వ అధ్యాయం' : 'Chapter 1';
         beginNavFeedback(label, navLink);
       } else if (navLink.classList.contains('jump-opt')) {
         const numEl = navLink.querySelector('b');
@@ -729,7 +708,7 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
   searchInput.addEventListener('input', renderCatalog);
 
   // PWA & Offline Manager
-  const CACHE_NAME = 'gita-pwa-v7';
+  const CACHE_NAME = 'gita-pwa-v8';
   const CHAPTER_FILES = [
     'Dhyana Shlokas.html',
     ...Array.from({ length: 18 }, (_, i) => `Bhagavad Gita Chapter ${i + 1}.html`),

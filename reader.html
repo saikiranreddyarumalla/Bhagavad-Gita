@@ -12,7 +12,7 @@
 <style>
 :root{--paper:#f2eee4;--card:#fbf9f3;--ink:#242621;--muted:#6d7068;--line:#d8d1c4;--saffron:#bf6b28;--gold:#d49a49;--forest:#36473c;--burgundy:#733c4e;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--telugu:'Noto Sans Telugu','Gautami','Kohinoor Telugu',system-ui,sans-serif;--deva:'Noto Sans Devanagari','Nirmala UI','Mangal',system-ui,sans-serif;--read-scale:1}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
 body{margin:0;background:radial-gradient(ellipse 920px 540px at 78% 120px,#faf6ea 0%,transparent 72%),var(--paper);color:var(--ink);font:15px/1.55 var(--sans);padding-bottom:64px;overflow-x:clip}
 a,button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -102,6 +102,7 @@ html[lang="te"] .ctrl-lbl{letter-spacing:.02em;text-transform:none;font-size:11.
 
 /* Sacred Book Parchment Sheet (Traditional Poetic Couplet Book Format) */
 .book-sheet{background:var(--card);border:1px solid rgba(36,38,33,.11);border-radius:18px;padding:28px 34px;box-shadow:0 12px 36px rgba(68,52,32,.05)}
+.chapter-block{scroll-margin-top:16px}
 .chapter-block+.chapter-block{margin-top:34px;padding-top:30px;border-top:2px solid rgba(191,107,40,.2)}
 .chapter-banner{text-align:center;padding:8px 8px 20px;margin-bottom:8px;border-bottom:1px solid rgba(36,38,33,.1)}
 .cb-kicker{font:700 11px/1 var(--telugu),var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--saffron)}
@@ -110,7 +111,7 @@ html[lang="te"] .cb-kicker{letter-spacing:.04em;text-transform:none;font-size:12
 html[lang="te"] .cb-title{font-family:var(--telugu),var(--serif);font-size:25px}
 .cb-desc{margin:0 auto;max-width:56ch;color:#585a53;font-size:13.5px;line-height:1.65}
 
-.shloka-entry{padding:22px 6px;content-visibility:auto;contain-intrinsic-size:auto 195px}
+.shloka-entry{padding:22px 6px}
 .shloka-entry+.shloka-entry{border-top:1px solid rgba(36,38,33,.09)}
 .shloka-tag{text-align:center;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .shloka-num{display:inline-flex;align-items:center;padding:2px 11px;border-radius:999px;background:#f0e6d5;color:var(--burgundy);font:600 11.5px/1.4 var(--telugu),var(--sans);letter-spacing:.02em}
@@ -138,7 +139,7 @@ html[lang="te"] .cb-title{font-family:var(--telugu),var(--serif);font-size:25px}
 
 .footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:24px 0 28px;margin-top:24px;border-top:1px solid rgba(36,38,33,.1);font-size:11px;color:var(--muted);letter-spacing:.05em}
 
-@media(min-width:860px){.ctrl-text-bar{position:sticky;top:10px;backdrop-filter:blur(10px)}}
+@media(min-width:860px){.ctrl-text-bar{position:sticky;top:10px;backdrop-filter:blur(10px)}.chapter-block{scroll-margin-top:78px}}
 @media(max-width:600px){
   .page{width:calc(100% - 20px)}
   .top{min-height:60px;padding:8px 0;gap:6px}
@@ -491,8 +492,24 @@ const BOOK_DATA = [{"n":0,"file":"Dhyana Shlokas.html","cbNumEn":"Invocation","c
           renderBook();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
+          if ((bookSearch.value || '').trim()) {
+            bookSearch.value = '';
+            renderBook();
+          }
+          const opts = [...chPickMenu.querySelectorAll('.ch-pick-opt')];
+          for (let j = 0; j < opts.length; j++) {
+            opts[j].setAttribute('aria-current', BOOK_DATA[j] && BOOK_DATA[j].n === ch.n ? 'true' : 'false');
+          }
           const el = document.getElementById('book-ch-' + ch.n);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (el) {
+            requestAnimationFrame(() => {
+              const bar = document.querySelector('.ctrl-text-bar');
+              const isSticky = bar && getComputedStyle(bar).position === 'sticky';
+              const stickyOffset = isSticky ? Math.ceil(bar.getBoundingClientRect().height + 16) : 14;
+              const targetY = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - stickyOffset));
+              window.scrollTo({ top: targetY, behavior: 'instant' });
+            });
+          }
         }
       };
       chPickMenu.append(btn);
