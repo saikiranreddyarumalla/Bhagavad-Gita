@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gita-pwa-v6';
+const CACHE_NAME = 'gita-pwa-v7';
 
 const CORE_ASSETS = [
   './',
   './index.html',
+  './reader.html',
   './manifest.webmanifest',
   './icons/gita-medallion.png',
   './icons/icon-192.png',

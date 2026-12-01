@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#562b38"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bhagavad Gita"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png"><title>Chapter 14 — Gunatraya Vibhaga Yoga</title>
 <style>
-:root{--paper:#f2eee4;--card:#fbf9f3;--ink:#242621;--muted:#6d7068;--line:#d8d1c4;--saffron:#bf6b28;--gold:#d49a49;--forest:#36473c;--burgundy:#733c4e;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--telugu:'Noto Sans Telugu','Gautami','Kohinoor Telugu',system-ui,sans-serif;--deva:'Noto Sans Devanagari','Nirmala UI','Mangal',system-ui,sans-serif}
+:root{--paper:#f2eee4;--card:#fbf9f3;--ink:#242621;--muted:#6d7068;--line:#d8d1c4;--saffron:#bf6b28;--gold:#d49a49;--forest:#36473c;--burgundy:#733c4e;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--telugu:'Noto Sans Telugu','Gautami','Kohinoor Telugu',system-ui,sans-serif;--deva:'Noto Sans Devanagari','Nirmala UI','Mangal',system-ui,sans-serif;--read-scale:1}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{margin:0;background:radial-gradient(ellipse 900px 540px at 72% 240px,#faf6ea 0%,transparent 72%),var(--paper);color:var(--ink);font:15px/1.55 var(--sans);padding-bottom:82px;overflow-x:clip}button,a{font:inherit;color:inherit}button:focus-visible,audio:focus-visible,a:focus-visible,[role=slider]:focus-visible{outline:2px solid var(--saffron);outline-offset:3px}
 .page{width:min(1160px,calc(100% - 48px));margin:auto;min-width:0}
 .top{min-height:76px;padding:12px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(36,38,33,.08);gap:12px;position:relative;z-index:30}
@@ -49,6 +49,16 @@ html[lang="te"] .hero h1{font-family:var(--telugu),var(--serif);line-height:1.22
 .chapter-line>span{display:inline-flex;align-items:center;gap:6px}
 .chapter-line svg{color:var(--saffron);flex:none}
 .chapter-line b{color:var(--forest)}
+.ch-mode-seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#e8dfd0;border:1px solid #d9cfbe;margin-top:20px;max-width:100%}
+.chmode-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:7px 14px;border-radius:999px;font:600 12.5px/1.15 var(--telugu),var(--sans);color:#5c584f;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.chmode-btn[aria-pressed=true]{background:#fff;color:var(--burgundy);box-shadow:0 1px 4px rgba(36,38,33,.14)}
+body.book-read-mode{padding-bottom:44px}
+body.book-read-mode .hero{grid-template-columns:minmax(0,1fr);min-height:0;padding:24px 0 18px;gap:0}
+body.book-read-mode .intro{padding-top:0}
+body.book-read-mode .intro p{max-width:68ch}
+body.book-read-mode .chapter-line{margin-top:14px}
+body.book-read-mode #soundCard{display:none}
+body.book-read-mode .list-controls{display:none}
 .sound-card{background:var(--card);border:1px solid rgba(36,38,33,.09);border-radius:16px;padding:28px;box-shadow:0 22px 50px rgba(68,52,32,.08);position:relative;min-width:0;max-width:100%;transition:box-shadow .3s ease,border-color .3s ease}
 .sound-card.playing{border-color:rgba(191,107,40,.25);box-shadow:0 24px 58px rgba(191,107,40,.13),0 0 0 1px rgba(191,107,40,.14)}
 .sound-inner{position:relative}
@@ -166,13 +176,85 @@ html[lang="te"] .hero h1{font-family:var(--telugu),var(--serif);line-height:1.22
 .tips-list li+li{margin-top:3px}
 .compare-play{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 
-/* Verse-by-verse grid with inline Play / Pause / Continue buttons */
-.section-head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px;padding:0 0 14px;border-bottom:1px solid var(--line)}
-.section-head h2{font:400 31px var(--serif);margin:0}.section-head p{color:var(--muted);font-size:12px;margin:4px 0 0}.section-head span{font-size:10px;letter-spacing:.14em;color:var(--saffron);text-transform:uppercase}
+/* Verse-by-verse grid & Line-by-line Read View */
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.section-head h2{font:400 31px var(--serif);margin:0}.section-head p{color:var(--muted);font-size:12px;margin:4px 0 0}
+.list-head-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:100%}
+#listYogaTag{font-size:10px;letter-spacing:.14em;color:var(--saffron);text-transform:uppercase}
+.list-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.list-view-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#ece4d5;border:1px solid #d9cfbe}
+.lview-btn{border:0;background:transparent;padding:5px 12px;border-radius:999px;font:600 11.5px/1.15 var(--telugu),var(--sans);color:#5c584f;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.lview-btn[aria-pressed=true]{background:#fff;color:var(--burgundy);box-shadow:0 1px 4px rgba(36,38,33,.14)}
+.read-mean-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid rgba(115,60,78,.24);background:rgba(255,255,255,.78);color:var(--burgundy);font:600 11.5px/1.15 var(--telugu),var(--sans);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.read-mean-btn[aria-pressed=true]{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
+.read-mean-btn[hidden]{display:none}
 .verse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px;margin-top:8px}
 .verse{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 4px;border-bottom:1px solid var(--line);border-radius:10px;transition:background .18s;min-width:0;max-width:100%}
 .verse:hover{background:#ffffff85}
 .verse.selected{background:#efe6d7;border-bottom-color:transparent;box-shadow:inset 3px 0 0 var(--burgundy)}
+.verse-grid.read-mode{grid-template-columns:minmax(0,1fr);gap:0;margin-top:14px;background:var(--card);border:1px solid rgba(36,38,33,.11);border-radius:18px;padding:18px 28px;box-shadow:0 10px 30px rgba(68,52,32,.04)}
+.verse-grid.read-mode .verse{flex-direction:column;align-items:stretch;padding:20px 6px;background:transparent;border:0;border-bottom:1px solid rgba(36,38,33,.09);border-radius:0;box-shadow:none}
+.verse-grid.read-mode .verse:last-child{border-bottom:0}
+.verse-grid.read-mode .verse:hover{background:transparent}
+.verse-grid.read-mode .verse.selected{background:transparent;border-color:rgba(36,38,33,.09);box-shadow:none}
+.verse-grid.read-mode .verse-main{padding:0;cursor:default;justify-content:center;text-align:center}
+.verse-grid.read-mode .num,.verse-grid.read-mode .vtime,.verse-grid.read-mode .verse-play,.verse-grid.read-mode .vsub{display:none}
+.verse-grid.read-mode .vtext{flex:0 1 auto;text-align:center}
+.verse-grid.read-mode .vtitle{display:inline-flex;align-items:center;padding:2px 11px;border-radius:999px;background:#f0e6d5;color:var(--burgundy);font:600 11.5px/1.4 var(--telugu),var(--sans)}
+.vread-body{flex:0 0 auto;width:100%;margin-top:9px;padding-top:0;border-top:0}
+.vread-body[hidden]{display:none}
+.vread-speaker{text-align:center;font:600 14px/1.45 var(--telugu);color:var(--saffron);margin-bottom:6px}
+.vread-speaker.roman{font-family:var(--serif);font-style:italic}
+.vread-speaker.deva{font-family:var(--deva)}
+.vread-lines{text-align:center;font:500 calc(20px * var(--read-scale, 1))/1.95 var(--telugu);color:var(--ink)}
+.vread-lines.roman{font-family:var(--serif);font-size:calc(18px * var(--read-scale, 1));line-height:1.82}
+.vread-lines.deva{font-family:var(--deva);font-size:calc(19px * var(--read-scale, 1));line-height:1.9}
+.vread-line+.vread-line{margin-top:2px}
+.vread-sa{margin-top:9px;text-align:center;font:400 calc(15.5px * var(--read-scale, 1))/1.72 var(--deva);color:#656057}
+.vread-meaning{max-width:66ch;margin:13px auto 0;padding:4px 0 2px 14px;border-left:2.5px solid rgba(191,107,40,.45);text-align:left}
+.vread-meaning-meta{display:none}
+.vread-meaning-lbl{font:700 11px/1.2 var(--telugu),var(--sans);color:var(--burgundy);margin-right:6px;letter-spacing:.02em}
+.vread-meaning-text{font:400 calc(15.5px * var(--read-scale, 1))/1.82 var(--telugu);color:#3b3c35}
+.vread-meaning-text.en{font-family:var(--serif);font-size:calc(15.5px * var(--read-scale, 1));line-height:1.72}
+.reader-toolbar{margin:14px 0 6px;display:flex;flex-direction:column;gap:10px}
+.reader-toolbar[hidden]{display:none}
+.rt-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.rt-text-row{padding:10px 14px;background:rgba(251,249,243,.92);border:1px solid rgba(36,38,33,.1);border-radius:14px}
+.rt-group{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.rt-lbl{font:700 10.5px/1 var(--telugu),var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+html[lang="te"] .rt-lbl{letter-spacing:.02em;text-transform:none;font-size:11.5px}
+.rt-nav-group{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.rt-pick-wrap{position:relative}
+.rt-pick-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;min-height:36px;border-radius:999px;border:1px solid rgba(36,38,33,.15);background:var(--card);color:var(--ink);font:600 12.5px/1.2 var(--telugu),var(--sans);cursor:pointer;max-width:100%;box-shadow:0 2px 8px rgba(68,52,32,.04);transition:border-color .15s,background .15s}
+.rt-pick-btn:hover,.rt-pick-btn[aria-expanded=true]{background:#fff;border-color:rgba(191,107,40,.5)}
+.rt-pick-btn svg{color:var(--muted);transition:transform .18s;flex:none}
+.rt-pick-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.rt-pick-menu{position:absolute;left:0;top:calc(100% + 8px);width:min(310px,calc(100vw - 24px));max-height:330px;overflow-y:auto;background:rgba(253,251,247,.98);backdrop-filter:blur(12px);border:1px solid rgba(36,38,33,.12);border-radius:14px;box-shadow:0 20px 46px rgba(42,33,23,.18);padding:8px;display:none;z-index:45}
+.rt-pick-menu.open{display:block}
+.rt-pick-opt{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;background:transparent;padding:8px 10px;border-radius:10px;text-decoration:none;font:500 12.5px/1.3 var(--telugu),var(--sans);color:var(--ink)}
+.rt-pick-opt:hover{background:#f3ede1}
+.rt-pick-opt[aria-current=true]{background:#efe5d4;border-color:rgba(191,107,40,.3);font-weight:700;color:var(--burgundy)}
+.rt-pick-opt b{color:var(--saffron);font-variant-numeric:tabular-nums;min-width:22px;font-size:12px}
+.rt-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rt-font-seg{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:#e8dfd0}
+.rt-btn{border:0;background:transparent;color:var(--ink);border-radius:999px;padding:5px 10px;min-height:28px;font:600 11.5px/1.1 var(--telugu),var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rt-btn:hover{color:var(--burgundy)}
+.rt-font-seg .rt-btn:hover{background:#fff}
+.rt-font-val{font:600 11px/1 var(--sans);color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+.rt-print-btn{border:1px solid rgba(36,38,33,.15);background:var(--card);padding:6px 13px;min-height:36px;box-shadow:0 2px 8px rgba(68,52,32,.04)}
+.rt-print-btn:hover{background:#fff;border-color:rgba(191,107,40,.45)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.book-ch-nav{margin:24px 0 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.book-ch-nav[hidden]{display:none}
+.bnav-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;min-height:42px;border-radius:999px;background:var(--card);border:1px solid rgba(36,38,33,.14);color:var(--ink);text-decoration:none;font:600 12.5px/1.2 var(--telugu),var(--sans);transition:border-color .15s,background .15s;max-width:100%}
+.bnav-btn:hover{background:#fff;border-color:rgba(191,107,40,.45)}
+.bnav-btn.primary{background:linear-gradient(135deg,#874359,#6a3245);border-color:transparent;color:#fff}
+.bnav-btn.primary:hover{filter:brightness(1.06)}
+.bnav-btn[hidden]{display:none}
+.bnav-top{display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:999px;background:transparent;border:1px solid rgba(36,38,33,.14);color:var(--muted);font:600 12px/1 var(--telugu),var(--sans);cursor:pointer}
+.bnav-top:hover{color:var(--ink);border-color:rgba(36,38,33,.3)}
+@media(min-width:860px){.rt-text-row{position:sticky;top:10px;z-index:18;backdrop-filter:blur(10px)}}
+@media print{body{background:#fff;color:#000;padding:0}.top,.ch-mode-seg,#soundCard,.list-controls,.reader-toolbar,.verse-play,.mini-bar,.imm-overlay,.book-ch-nav,.toast,.footer{display:none!important}.hero{grid-template-columns:minmax(0,1fr);min-height:0;padding:0 0 14px}.verse-grid.read-mode{border:0;box-shadow:none;padding:0;background:#fff}.verse-grid.read-mode .verse{break-inside:avoid;page-break-inside:avoid}}
 .verse-main{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:10px 6px 10px 10px;border:0;background:transparent;text-align:left;cursor:pointer}
 .num{font:italic 16px var(--serif);color:var(--saffron);width:35px;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .eq-bars{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px}
@@ -324,10 +406,10 @@ body.imm-open{overflow:hidden}
 .imm-tab[hidden]{display:none}
 .imm-lyrics-title-fallback{font:700 13.5px/1.2 var(--sans);color:#fff}
 .imm-lyrics-title-fallback[hidden]{display:none}
-.imm-lyrics-expbtn{border:0;background:transparent;padding:2px;cursor:pointer;display:inline-flex;align-items:center}
-.imm-lyrics-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#f3cb83;background:rgba(255,255,255,.1);padding:4px 10px;border-radius:999px}
-.imm-lyrics-body{overflow-y:auto;max-height:58px;transition:max-height .28s ease;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
-.imm-lyrics-card.expanded .imm-lyrics-body{max-height:50vh;padding-bottom:14px}
+.imm-lyrics-expbtn{border:0;background:transparent;padding:4px;min-height:32px;cursor:pointer;display:inline-flex;align-items:center}
+.imm-lyrics-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#f3cb83;background:rgba(255,255,255,.1);padding:5px 11px;border-radius:999px}
+.imm-lyrics-body{overflow:hidden;max-height:32px;transition:max-height .28s ease;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.imm-lyrics-card.expanded .imm-lyrics-body{overflow-y:auto;max-height:50vh;padding-bottom:14px}
 .imm-lyrics-card.expanded .imm-lyrics-chev{transform:rotate(180deg)}
 .imm-lyrics-chev{transition:transform .2s ease;display:inline-flex}
 .imm-pane[hidden]{display:none}
@@ -348,6 +430,27 @@ body.imm-open{overflow:hidden}
 .imm-full-sa{margin-top:10px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.18);font:400 14.5px/1.65 var(--deva);color:rgba(246,232,211,.78)}
 .imm-full-sa[hidden]{display:none}
 .imm-hint-bar{margin-top:10px;font-size:11.5px;color:rgba(255,243,225,.6);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.imm-ch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.12)}
+.imm-ch-sub{font:700 11px/1.2 var(--telugu),var(--sans);color:#f3cb83;letter-spacing:.04em}
+.imm-ch-mean-btn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff7ea;border-radius:999px;padding:4px 10px;font:600 11px/1.15 var(--telugu),var(--sans);cursor:pointer;white-space:nowrap;transition:background .14s,color .14s}
+.imm-ch-mean-btn[aria-pressed=true]{background:#fff7ea;color:#361822;border-color:#fff7ea}
+.imm-ch-mean-btn[hidden]{display:none}
+.imm-ch-list{display:flex;flex-direction:column;gap:8px}
+.imm-ch-item{width:100%;text-align:left;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff8ee;border-radius:12px;padding:10px 12px;cursor:pointer;transition:background .15s,border-color .15s}
+.imm-ch-item:hover{background:rgba(255,255,255,.11)}
+.imm-ch-item.active{background:rgba(212,154,73,.2);border-color:rgba(243,203,131,.58)}
+.imm-ch-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.imm-ch-item-title{font:600 12.5px/1.25 var(--telugu),var(--sans);color:#f3cb83}
+.imm-ch-item-time{font:500 11px/1 var(--sans);color:rgba(255,248,238,.6);font-variant-numeric:tabular-nums}
+.imm-ch-speaker{font:600 12.5px/1.35 var(--telugu);color:#f0c67a;margin-bottom:2px}
+.imm-ch-speaker.roman{font-family:var(--serif);font-style:italic}
+.imm-ch-speaker.deva{font-family:var(--deva)}
+.imm-ch-lines{font:500 15.5px/1.68 var(--telugu);color:#fff8ee}
+.imm-ch-lines.roman{font-family:var(--serif);font-size:15px;line-height:1.6}
+.imm-ch-lines.deva{font-family:var(--deva)}
+.imm-ch-sa{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.14);font:400 13.5px/1.55 var(--deva);color:rgba(246,232,211,.76)}
+.imm-ch-meaning{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(255,255,255,.16);font:400 13.5px/1.65 var(--telugu);color:rgba(255,248,238,.86)}
+.imm-ch-meaning.en{font-family:var(--serif);line-height:1.58}
 
 @media(min-width:860px){
   .imm-overlay{align-items:center;padding:24px}
@@ -364,11 +467,11 @@ body.imm-open{overflow:hidden}
 
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .22s;background:rgba(46,38,34,.92);backdrop-filter:blur(10px);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:500;box-shadow:0 10px 28px rgba(36,38,33,.2);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:860px){body{padding-bottom:132px}.page{width:min(100% - 24px,640px)}.hero{grid-template-columns:minmax(0,1fr);gap:25px;padding:30px 0}.hero h1{font-size:58px}.sound-card{padding:22px}.verse-grid{grid-template-columns:minmax(0,1fr)}.section-head h2{font-size:27px}.top-note{display:none}.shloka-lines{font-size:19px;line-height:1.9}.shloka-lines.roman{font-size:17.5px;line-height:1.8}.shloka-sa-sub{font-size:15.5px;line-height:1.7}.shloka-speaker{font-size:14px}.vsub{font-size:14.5px;line-height:1.55}.mini-line{height:30px}.mini-track{font-size:16px}}
-@media(max-width:600px){body{font-size:16px;padding-bottom:136px}.page{width:calc(100% - 20px)}.top{min-height:60px;padding:8px 0;gap:6px;flex-wrap:nowrap}.brand-logo{width:34px;height:34px}.identity{gap:8px}.identity b{font-size:10.5px;letter-spacing:.12em}.identity small{display:none}.top-right{gap:6px;margin-left:auto}.lang-btn{padding:6px 10px;font-size:11.5px;min-height:34px;gap:5px}.back-link{padding:6px 10px;font-size:11.5px;min-height:34px}.hero{padding:18px 0 32px}.ce-num{font-size:12px}.ce-name{font-size:14.5px}.hero h1{font-size:48px}html[lang="te"] .hero h1{font-size:42px;line-height:1.25}.controls{grid-template-columns:minmax(0,1fr)}.sound-card{padding:18px 15px;border-radius:14px}.card-head{gap:8px;flex-wrap:wrap}.card-actions{gap:6px}.imm-open-btn{height:32px;padding:0 10px;font-size:11.5px}.track-step{width:32px;height:32px}.step-count{font-size:10.5px;min-width:32px;padding:0 3px}.track-title{font-size:21px}.shloka-box{margin:12px 0 8px;padding:14px 12px 11px}.shloka-lines{font-size:20px;line-height:1.92}.shloka-lines.roman{font-size:18.5px;line-height:1.82}.shloka-sa-sub{font-size:16.5px;line-height:1.72}.shloka-speaker{font-size:15px}.script-toggle button{padding:5px 10px;font-size:12px}.shloka-hint{font-size:11.5px}.meaning-pill{padding:6px 12px;font-size:12px}.meaning-text{font-size:16.5px;line-height:1.74}.custom-player{padding:8px 10px;gap:10px}.play-hero{width:44px;height:44px}.speed-choice{padding:5px 10px;font-size:12.5px}.section-head p,.practice-msg,.tips-list,.status,.practice-head .phint{font-size:13.5px}.verse{gap:6px;padding:6px 4px 6px 2px}.verse-main{padding:10px 4px 10px 8px;gap:10px}.vtitle{font-size:14.5px}.vsub{font-size:15.5px;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.num{font-size:15.5px;width:28px}.vtime{font-size:12px;min-width:30px}.verse-play{width:38px;height:38px}.sub-metrics{grid-template-columns:minmax(0,1fr)}.pada-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-bar{left:8px;right:8px;bottom:10px;width:auto;max-width:none;transform:translate3d(0,130%,0);padding:12px 12px 10px;flex-direction:column;align-items:stretch;gap:8px;border-radius:14px;box-shadow:0 12px 32px rgba(42,33,23,.24)}.mini-bar.visible{transform:translate3d(0,0,0)}.mini-title{font-size:14.5px}.mini-state{font-size:11px}.mini-line{height:34px;margin-top:4px}.mini-track{font-size:17.5px}.mini-actions{justify-content:flex-end;flex-wrap:wrap}.mini-btn{height:40px;padding:0 11px;font-size:13px;border-radius:9px}.toast{top:66px;max-width:calc(100vw - 28px);font-size:12px}}
+@media(max-width:600px){body{font-size:16px;padding-bottom:136px}.page{width:calc(100% - 20px)}.top{min-height:60px;padding:8px 0;gap:6px;flex-wrap:nowrap}.brand-logo{width:34px;height:34px}.identity{gap:8px}.identity b{font-size:10.5px;letter-spacing:.12em}.identity small{display:none}.top-right{gap:6px;margin-left:auto}.lang-btn{padding:6px 10px;font-size:11.5px;min-height:34px;gap:5px}.back-link{padding:6px 10px;font-size:11.5px;min-height:34px}.hero{padding:18px 0 32px}.ce-num{font-size:12px}.ce-name{font-size:14.5px}.hero h1{font-size:48px}html[lang="te"] .hero h1{font-size:42px;line-height:1.25}.controls{grid-template-columns:minmax(0,1fr)}.sound-card{padding:18px 15px;border-radius:14px}.card-head{gap:8px;flex-wrap:wrap}.card-actions{gap:6px}.imm-open-btn{height:32px;padding:0 10px;font-size:11.5px}.track-step{width:32px;height:32px}.step-count{font-size:10.5px;min-width:32px;padding:0 3px}.track-title{font-size:21px}.shloka-box{margin:12px 0 8px;padding:14px 12px 11px}.shloka-lines{font-size:20px;line-height:1.92}.shloka-lines.roman{font-size:18.5px;line-height:1.82}.shloka-sa-sub{font-size:16.5px;line-height:1.72}.shloka-speaker{font-size:15px}.script-toggle button{padding:5px 10px;font-size:12px}.shloka-hint{font-size:11.5px}.meaning-pill{padding:6px 12px;font-size:12px}.meaning-text{font-size:16.5px;line-height:1.74}.custom-player{padding:8px 10px;gap:10px}.play-hero{width:44px;height:44px}.speed-choice{padding:5px 10px;font-size:12.5px}.section-head{align-items:flex-start}.list-head-right{width:100%;align-items:flex-start}.list-controls{width:100%;justify-content:flex-start}.section-head p,.practice-msg,.tips-list,.status,.practice-head .phint{font-size:13.5px}.imm-tab{padding:5px 8.5px;font-size:11px}.imm-lyrics-badge{padding:4px 9px;font-size:10.5px}.verse-grid.read-mode{padding:14px 12px;border-radius:14px}.verse-grid.read-mode .verse{padding:17px 2px}.vread-lines{font-size:calc(18.5px * var(--read-scale, 1));line-height:1.85}.rt-pick-wrap{width:100%}.rt-pick-btn{width:100%;justify-content:space-between}.bnav-btn{flex:1;justify-content:center}.ch-mode-seg{width:100%}.chmode-btn{flex:1;justify-content:center;font-size:12px;padding:7px 10px}.verse{gap:6px;padding:6px 4px 6px 2px}.verse-main{padding:10px 4px 10px 8px;gap:10px}.vtitle{font-size:14.5px}.vsub{font-size:15.5px;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.num{font-size:15.5px;width:28px}.vtime{font-size:12px;min-width:30px}.verse-play{width:38px;height:38px}.sub-metrics{grid-template-columns:minmax(0,1fr)}.pada-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-bar{left:8px;right:8px;bottom:10px;width:auto;max-width:none;transform:translate3d(0,130%,0);padding:12px 12px 10px;flex-direction:column;align-items:stretch;gap:8px;border-radius:14px;box-shadow:0 12px 32px rgba(42,33,23,.24)}.mini-bar.visible{transform:translate3d(0,0,0)}.mini-title{font-size:14.5px}.mini-state{font-size:11px}.mini-line{height:34px;margin-top:4px}.mini-track{font-size:17.5px}.mini-actions{justify-content:flex-end;flex-wrap:wrap}.mini-btn{height:40px;padding:0 11px;font-size:13px;border-radius:9px}.toast{top:66px;max-width:calc(100vw - 28px);font-size:12px}}
 </style></head>
-<body><main class="page">
+<body><script>if(location.search.indexOf('view=read')!==-1||location.hash==='#read')document.body.classList.add('book-read-mode');</script><main class="page">
 <header class="top"><div class="identity"><img src="./icons/icon-192.png" alt="" class="brand-logo" width="38" height="38"><div class="identity-text"><b id="brandTitle">BHAGAVAD GITA</b><small id="brandSub">Chapter 14 · Gunatraya Vibhaga Yoga</small></div></div><div class="top-right"><span class="top-note" id="topNote">The song of the eternal</span><div class="lang-wrap"><button type="button" class="lang-btn" id="langBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Language and script settings"><svg class="lang-globe" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19"/></svg><span id="langBtnLabel">EN + తెలుగు</span><svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-menu" id="langMenu" role="menu" aria-label="Choose language mode"><div class="lang-menu-head" id="langMenuHead">Language &amp; Shloka Default</div><button type="button" class="lang-opt" role="menuitemradio" data-mode="en-te" aria-checked="true"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnTeTitle">English + తెలుగు (Default)</span><span class="lang-opt-sub" data-i18n="modeEnTeSub">English menus · Telugu shlokas</span></span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" class="lang-opt" role="menuitemradio" data-mode="te-te" aria-checked="false"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeTeTeTitle">తెలుగు (Pure Telugu)</span><span class="lang-opt-sub" data-i18n="modeTeTeSub">తెలుగు మెనూ · తెలుగు శ్లోకాలు</span></span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" class="lang-opt" role="menuitemradio" data-mode="en-en" aria-checked="false"><span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnEnTitle">English (IAST)</span><span class="lang-opt-sub" data-i18n="modeEnEnSub">English menus · English IAST shlokas</span></span><span class="lang-check" aria-hidden="true">✓</span></button></div></div><a class="back-link" id="backLink" href="index.html">← Chapter Library</a></div></header>
-<section class="hero"><div class="intro"><div class="chapter-eyebrow" id="chapterBadge"><span class="ce-bar" aria-hidden="true"></span><span class="ce-num" id="cbNum">Chapter 14</span><span class="ce-dot" aria-hidden="true">·</span><span class="ce-name" id="cbName">Gunatraya Vibhaga Yoga</span></div><h1 id="heroTitle">The three qualities<br><em>of nature.</em></h1><p id="heroDesc">Krishna explains how sattva, rajas, and tamas bind the embodied soul and how steady devotion lifts one beyond the three gunas.</p><div class="chapter-line"><span id="heroVerses">&#10022; &nbsp;<b>27 verses</b></span><span id="heroDur">&#9719; &nbsp;6 min 53 sec</span></div></div>
+<section class="hero"><div class="intro"><div class="chapter-eyebrow" id="chapterBadge"><span class="ce-bar" aria-hidden="true"></span><span class="ce-num" id="cbNum">Chapter 14</span><span class="ce-dot" aria-hidden="true">·</span><span class="ce-name" id="cbName">Gunatraya Vibhaga Yoga</span></div><h1 id="heroTitle">The three qualities<br><em>of nature.</em></h1><p id="heroDesc">Krishna explains how sattva, rajas, and tamas bind the embodied soul and how steady devotion lifts one beyond the three gunas.</p><div class="chapter-line"><span id="heroVerses">&#10022; &nbsp;<b>27 verses</b></span><span id="heroDur">&#9719; &nbsp;6 min 53 sec</span></div><div class="ch-mode-seg" id="heroModeSwitch" role="group" aria-label="Chapter experience mode"><button type="button" class="chmode-btn" id="chModeListenBtn" aria-pressed="true">Listen &amp; Practice</button><button type="button" class="chmode-btn" id="chModeReadBtn" aria-pressed="false">Read Book</button></div></div>
 <section class="sound-card" id="soundCard" aria-label="Chapter audio"><div class="sound-inner">
 <div class="card-head">
   <div class="card-titles">
@@ -468,7 +571,7 @@ body.imm-open{overflow:hidden}
   </div>
 </div>
 </div></section></section>
-<section><div class="section-head"><div><h2 id="listHeading">Verse by verse</h2><p id="listSub">Tap a row or its Play / Pause button to listen or continue.</p></div><span id="listYogaTag">Chapter 14 · Gunatraya Vibhaga Yoga</span></div><div class="verse-grid" id="list"></div></section>
+<section><div class="section-head"><div><h2 id="listHeading">Verse by verse</h2><p id="listSub">Tap a row or its Play / Pause button to listen or continue.</p></div><div class="list-head-right"><span id="listYogaTag">Chapter 14 · Gunatraya Vibhaga Yoga</span><div class="list-controls"><div class="list-view-seg" role="group" aria-label="Chapter reading view"><button type="button" class="lview-btn" id="viewListBtn" aria-pressed="true">List</button><button type="button" class="lview-btn" id="viewReadBtn" aria-pressed="false">Read View</button></div><button type="button" class="read-mean-btn" id="readMeaningsBtn" aria-pressed="true" hidden>With Meanings</button></div></div></div><div class="reader-toolbar" id="readerToolbar" hidden><div class="rt-row"><div class="rt-nav-group"><div class="rt-pick-wrap"><button type="button" class="rt-pick-btn" id="readerChBtn" aria-haspopup="menu" aria-expanded="false"></button><div class="rt-pick-menu" id="readerChMenu" role="menu" aria-label="Select chapter"></div></div></div><div class="rt-actions"><div class="rt-font-seg" role="group" aria-label="Text size"><button type="button" class="rt-btn" id="rtFontDownBtn" aria-label="Decrease text size">A−</button><span class="rt-font-val" id="rtFontVal">100%</span><button type="button" class="rt-btn" id="rtFontUpBtn" aria-label="Increase text size">A+</button></div><button type="button" class="rt-btn rt-print-btn" id="rtPrintBtn" aria-label="Save PDF or print"></button></div></div><div class="rt-row rt-text-row"><div class="rt-group"><span class="rt-lbl" id="rtScriptLbl">Script</span><div class="script-toggle reader-scripts" role="group" aria-label="Reading script"><button type="button" class="rscript-btn" data-script="te" aria-pressed="true">తెలుగు</button><button type="button" class="rscript-btn" data-script="en" aria-pressed="false">English</button><button type="button" class="rscript-btn" data-script="sa" aria-pressed="false">संस्कृतम्</button><button type="button" class="rscript-btn" data-script="both" aria-pressed="false" id="rScriptBothBtn">Both</button></div></div><div class="rt-group" id="rtMeanGroup"><span class="rt-lbl" id="rtMeanLbl">Meaning</span><div class="script-toggle" role="group" aria-label="Reader meaning"><button type="button" class="rmopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button><button type="button" class="rmopt-btn" data-mopt="en" aria-pressed="false">English</button><button type="button" class="rmopt-btn" data-mopt="off" aria-pressed="false" id="rtMOffBtn">Off</button></div></div></div></div><div class="verse-grid" id="list"></div><nav class="book-ch-nav" id="bookChapterNav" aria-label="Chapter navigation"><a class="bnav-btn" id="bookPrevBtn" href="#" hidden></a><button type="button" class="bnav-top" id="bookTopBtn"></button><a class="bnav-btn primary" id="bookNextBtn" href="#"></a></nav></section>
 <footer class="footer"><span id="footerLeft">BHAGAVAD GITA · CHAPTER 14</span><span id="footerRight">LISTEN · CHANT · VERIFY · RETURN</span></footer></main>
 
 <aside class="mini-bar" id="miniBar" aria-label="Mini audio controller">
@@ -539,6 +642,7 @@ body.imm-open{overflow:hidden}
         <div class="imm-tab-bar" id="immTabBar" role="tablist">
           <button type="button" class="imm-tab" id="immTabShloka" role="tab" aria-selected="true">Shloka</button>
           <button type="button" class="imm-tab" id="immTabMeaning" role="tab" aria-selected="false" hidden>Meaning</button>
+          <button type="button" class="imm-tab" id="immTabChapter" role="tab" aria-selected="false" aria-label="All chapter shlokas">All</button>
         </div>
         <span class="imm-lyrics-title-fallback" id="immLyricsLabel" hidden>Lyrics preview</span>
         <button type="button" class="imm-lyrics-expbtn" id="immLyricsToggle" aria-expanded="false" aria-label="Expand or collapse lyrics">
@@ -554,6 +658,10 @@ body.imm-open{overflow:hidden}
         <div class="imm-pane" id="immMeaningPane" hidden>
           <div class="imm-meaning-meta"><span class="imm-meaning-src" id="immMeaningSrc"></span><div class="meaning-meta-right"><span class="imm-meaning-note" id="immMeaningNote"></span><div class="mlang-toggle" id="immMeaningLang" role="group" aria-label="Meaning language"><button type="button" class="mlang-btn" data-mlang="te" aria-pressed="true">తెలుగు</button><button type="button" class="mlang-btn" data-mlang="en" aria-pressed="false">English</button></div></div></div>
           <div class="imm-meaning-text" id="immMeaningText"></div>
+        </div>
+        <div class="imm-pane" id="immChapterPane" hidden>
+          <div class="imm-ch-head"><span class="imm-ch-sub" id="immChSub"></span><button type="button" class="imm-ch-mean-btn" id="immChMeanBtn" aria-pressed="false" hidden>Meanings</button></div>
+          <div class="imm-ch-list" id="immChList"></div>
         </div>
       </div>
     </div>
@@ -1603,6 +1711,30 @@ const immMeaningText = document.getElementById('immMeaningText');
 const shlokaMeaningLang = document.getElementById('shlokaMeaningLang');
 const immMeaningLang = document.getElementById('immMeaningLang');
 const mlangBtns = [...document.querySelectorAll('.mlang-btn')];
+const viewListBtn = document.getElementById('viewListBtn');
+const viewReadBtn = document.getElementById('viewReadBtn');
+const readMeaningsBtn = document.getElementById('readMeaningsBtn');
+const immTabChapter = document.getElementById('immTabChapter');
+const immChapterPane = document.getElementById('immChapterPane');
+const immChSub = document.getElementById('immChSub');
+const immChMeanBtn = document.getElementById('immChMeanBtn');
+const immChList = document.getElementById('immChList');
+const chModeListenBtn = document.getElementById('chModeListenBtn');
+const chModeReadBtn = document.getElementById('chModeReadBtn');
+const readerToolbar = document.getElementById('readerToolbar');
+const rscriptBtns = [...document.querySelectorAll('.rscript-btn')];
+const rmoptBtns = [...document.querySelectorAll('.rmopt-btn')];
+const rtMeanGroup = document.getElementById('rtMeanGroup');
+const readerChBtn = document.getElementById('readerChBtn');
+const readerChMenu = document.getElementById('readerChMenu');
+const rtFontDownBtn = document.getElementById('rtFontDownBtn');
+const rtFontUpBtn = document.getElementById('rtFontUpBtn');
+const rtFontVal = document.getElementById('rtFontVal');
+const rtPrintBtn = document.getElementById('rtPrintBtn');
+const bookChapterNav = document.getElementById('bookChapterNav');
+const bookPrevBtn = document.getElementById('bookPrevBtn');
+const bookTopBtn = document.getElementById('bookTopBtn');
+const bookNextBtn = document.getElementById('bookNextBtn');
 const chapterURL = document.getElementById('chapter-audio').textContent.trim();
 
 const ICONS = {
@@ -1628,8 +1760,32 @@ const ICONS = {
   replay: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
   up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>',
   check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
-  compare: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'
+  compare: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+  print: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
 };
+
+const READER_CHAPTERS = [
+  { n: 0, file: 'Dhyana Shlokas.html', en: 'Dhyana Shlokas', te: 'గీతా ధ్యాన శ్లోకాలు' },
+  { n: 1, file: 'Bhagavad Gita Chapter 1.html', en: 'Ch 1 · Arjuna Vishada', te: '1 · అర్జున విషాద యోగము' },
+  { n: 2, file: 'Bhagavad Gita Chapter 2.html', en: 'Ch 2 · Sankhya Yoga', te: '2 · సాంఖ్య యోగము' },
+  { n: 3, file: 'Bhagavad Gita Chapter 3.html', en: 'Ch 3 · Karma Yoga', te: '3 · కర్మ యోగము' },
+  { n: 4, file: 'Bhagavad Gita Chapter 4.html', en: 'Ch 4 · Jnana Karma Sannyasa', te: '4 · జ్ఞానకర్మసన్యాస యోగము' },
+  { n: 5, file: 'Bhagavad Gita Chapter 5.html', en: 'Ch 5 · Karma Sannyasa', te: '5 · కర్మసన్యాస యోగము' },
+  { n: 6, file: 'Bhagavad Gita Chapter 6.html', en: 'Ch 6 · Dhyana Yoga', te: '6 · ధ్యాన యోగము' },
+  { n: 7, file: 'Bhagavad Gita Chapter 7.html', en: 'Ch 7 · Jnana Vijnana', te: '7 · జ్ఞానవిజ్ఞాన యోగము' },
+  { n: 8, file: 'Bhagavad Gita Chapter 8.html', en: 'Ch 8 · Akshara Brahma', te: '8 · అక్షరపరబ్రహ్మ యోగము' },
+  { n: 9, file: 'Bhagavad Gita Chapter 9.html', en: 'Ch 9 · Raja Vidya', te: '9 · రాజవిద్యారాజగుహ్య యోగము' },
+  { n: 10, file: 'Bhagavad Gita Chapter 10.html', en: 'Ch 10 · Vibhuti Yoga', te: '10 · విభూతి యోగము' },
+  { n: 11, file: 'Bhagavad Gita Chapter 11.html', en: 'Ch 11 · Vishvarupa Darshana', te: '11 · విశ్వరూపసందర్శన యోగము' },
+  { n: 12, file: 'Bhagavad Gita Chapter 12.html', en: 'Ch 12 · Bhakti Yoga', te: '12 · భక్తియోగము' },
+  { n: 13, file: 'Bhagavad Gita Chapter 13.html', en: 'Ch 13 · Kshetra Kshetrajna', te: '13 · క్షేత్రక్షేత్రజ్ఞవిభాగ యోగము' },
+  { n: 14, file: 'Bhagavad Gita Chapter 14.html', en: 'Ch 14 · Gunatraya Vibhaga', te: '14 · గుణత్రయవిభాగ యోగము' },
+  { n: 15, file: 'Bhagavad Gita Chapter 15.html', en: 'Ch 15 · Purushottama Yoga', te: '15 · పురుషోత్తమ యోగము' },
+  { n: 16, file: 'Bhagavad Gita Chapter 16.html', en: 'Ch 16 · Daivasura Sampad', te: '16 · దైవాసురసంపద్విభాగ యోగము' },
+  { n: 17, file: 'Bhagavad Gita Chapter 17.html', en: 'Ch 17 · Shraddhatraya Vibhaga', te: '17 · శ్రద్ధాత్రయవిభాగ యోగము' },
+  { n: 18, file: 'Bhagavad Gita Chapter 18.html', en: 'Ch 18 · Moksha Sannyasa', te: '18 · మోక్షసన్యాస యోగము' },
+  { n: 19, file: 'Gita Mahatmyam.html', en: 'Gita Mahatmyam', te: 'గీతా మాహాత్మ్యము' }
+];
 
 const MODES = {
   'en-te': { ui: 'en', script: 'te', pill: 'EN + తెలుగు' },
@@ -1963,6 +2119,24 @@ const I18N = {
     meaningSrcEn: 'English Meaning',
     immTabShloka: 'Shloka',
     immTabMeaning: 'Meaning',
+    immTabAll: 'All',
+    immTabAllLabel: 'All Chapter Shlokas',
+    immChMeanBtn: 'Meanings',
+    viewList: 'List',
+    viewRead: 'Read View',
+    readMeaningsBtn: 'With Meanings',
+    listHeadingRead: 'Sacred Book Edition',
+    listSubRead: 'Full shlokas line by line with meanings. Tap Play beside any verse to hear pronunciation.',
+    modeListenBtn: 'Listen & Practice',
+    modeReadBtn: 'Read Book',
+    rtScriptLbl: 'Script',
+    rtMeanLbl: 'Meaning',
+    rtMOffBtn: 'Off',
+    meanPrefixTe: 'తాత్పర్యం:',
+    meanPrefixEn: 'Meaning:',
+    printPdf: 'PDF / Print',
+    bookTopLabel: 'Top',
+    bookLibraryLabel: 'Chapter Library',
     secTitle: (lbl) => lbl
   },
   te: {
@@ -2048,6 +2222,24 @@ const I18N = {
     meaningSrcEn: 'ఇంగ్లీష్ తాత్పర్యం',
     immTabShloka: 'శ్లోకం',
     immTabMeaning: 'తాత్పర్యం',
+    immTabAll: 'అన్నీ',
+    immTabAllLabel: 'అధ్యాయంలోని అన్ని శ్లోకాలు',
+    immChMeanBtn: 'తాత్పర్యాలు',
+    viewList: 'జాబితా',
+    viewRead: 'పఠన రూపం',
+    readMeaningsBtn: 'తాత్పర్యాలతో',
+    listHeadingRead: 'సంపూర్ణ పుస్తక పఠనం',
+    listSubRead: 'ప్రతి శ్లోకం వరుసగా తాత్పర్యంతో పఠించండి. ఉచ్చారణ వినడానికి ప్రక్కన ఉన్న Play నొక్కండి.',
+    modeListenBtn: 'శ్రవణం & సాధన',
+    modeReadBtn: 'పుస్తక పఠనం',
+    rtScriptLbl: 'లిపి',
+    rtMeanLbl: 'తాత్పర్యం',
+    rtMOffBtn: 'వద్దు',
+    meanPrefixTe: 'తాత్పర్యం:',
+    meanPrefixEn: 'Meaning:',
+    printPdf: 'PDF / ప్రింట్',
+    bookTopLabel: 'పైకి',
+    bookLibraryLabel: 'అధ్యాయాల జాబితా',
     secTitle: (lbl) => {
       if (lbl === 'Opening invocation and title') return 'ప్రారంభ ధ్యాన శ్లోక శిరోనామము';
       if (lbl === 'Opening title') return 'ప్రారంభ శిరోనామము';
@@ -2390,7 +2582,8 @@ const rows = sections.map((section, i) => {
       '<span class="vtext"><span class="vtitle"></span><span class="vsub"></span></span>' +
     '</button>' +
     '<span class="vtime"></span>' +
-    '<button type="button" class="verse-play"></button>';
+    '<button type="button" class="verse-play"></button>' +
+    '<div class="vread-body" hidden></div>';
 
   const mainBtn = row.querySelector('.verse-main');
   const playBtn = row.querySelector('.verse-play');
@@ -2398,11 +2591,13 @@ const rows = sections.map((section, i) => {
   const numLabel = String(i).padStart(2, '0');
   const vtitleEl = row.querySelector('.vtitle');
   const vsubEl = row.querySelector('.vsub');
+  const readBodyEl = row.querySelector('.vread-body');
   numEl.textContent = numLabel;
   row.querySelector('.vtime').textContent = formatTime(section.time);
   playBtn.innerHTML = playSvg;
 
   mainBtn.onclick = () => {
+    if (bookReadMode || listMode === 'read') return;
     if (i === index) toggleActivePlayback();
     else activate(i, true, 0);
   };
@@ -2411,8 +2606,301 @@ const rows = sections.map((section, i) => {
     else activate(i, true, 0);
   };
   list.append(row);
-  return { row, mainBtn, playBtn, numEl, numLabel, vtitleEl, vsubEl };
+  return { row, mainBtn, playBtn, numEl, numLabel, vtitleEl, vsubEl, readBodyEl };
 });
+
+function resolveActiveScriptKey() {
+  if (displayScript === 'sa') return 'sa';
+  if (displayScript === 'en') return 'en';
+  if (displayScript === 'both' && lastSingleScript === 'en') return 'en';
+  return 'te';
+}
+
+function groupSectionLines(section, key) {
+  const byLine = new Map();
+  for (const ph of (section.phrases || [])) {
+    const arr = byLine.get(ph.line) || [];
+    const txt = phraseText(ph, key).trim();
+    if (txt) arr.push(txt);
+    byLine.set(ph.line, arr);
+  }
+  const speaker = byLine.has(-1) ? (byLine.get(-1).join(' ') + (key === 'sa' || key === 'te' ? ':' : ':')) : '';
+  const lines = [];
+  for (const [ln, arr] of byLine.entries()) {
+    if (ln >= 0 && arr.length) lines.push(arr.join(' '));
+  }
+  return { speaker, lines };
+}
+
+function resolveMeaningEntry(i) {
+  if (!HAS_MEANING) return null;
+  const m = CHAPTER_INFO.meanings[i] || {};
+  const hasTe = Boolean(m.te);
+  const hasEn = Boolean(m.en);
+  if (!hasTe && !hasEn) return null;
+  const activeLang = (meaningLang === 'en' && hasEn) ? 'en' : (hasTe ? 'te' : 'en');
+  const text = activeLang === 'en' ? m.en : m.te;
+  const baseSrc = t(activeLang === 'en' ? 'meaningSrcEn' : 'meaningSrcTe');
+  const src = m.ref ? `${baseSrc} · ${m.ref}` : baseSrc;
+  return { text, src, activeLang };
+}
+
+const HAS_ART = Array.isArray(CHAPTER_INFO.art) && CHAPTER_INFO.art.length > 0;
+const HAS_MEANING = Array.isArray(CHAPTER_INFO.meanings) && CHAPTER_INFO.meanings.length > 0;
+let showMeaning = (() => {
+  try { return localStorage.getItem('gita_show_meaning') === '1'; } catch { return false; }
+})();
+let listMode = (() => {
+  try { return localStorage.getItem('gita_list_mode') === 'read' ? 'read' : 'list'; } catch { return 'list'; }
+})();
+let bookReadMode = (() => {
+  try { return new URLSearchParams(location.search).get('view') === 'read' || location.hash === '#read'; } catch { return false; }
+})();
+let showReadMeanings = (() => {
+  try {
+    const v = localStorage.getItem('gita_read_meanings');
+    return v === null ? true : v === '1';
+  } catch { return true; }
+})();
+let readScale = (() => {
+  try {
+    const v = parseFloat(localStorage.getItem('gita_read_scale'));
+    return Number.isFinite(v) ? Math.max(0.85, Math.min(1.35, v)) : 1;
+  } catch { return 1; }
+})();
+let showImmChMeanings = (() => {
+  try { return localStorage.getItem('gita_imm_ch_meanings') === '1'; } catch { return false; }
+})();
+let meaningLang = (uiMode === 'en-en') ? 'en' : 'te';
+let immSheetTab = 'shloka';
+let immActiveLayer = 'A';
+let immCurrentArtSrc = '';
+const immPreloadSet = new Set();
+let immChapterItems = [];
+let immChapterActiveIdx = -1;
+
+function buildVerseContentNodes(section, i, clsPrefix, includeMeaning) {
+  const sk = resolveActiveScriptKey();
+  const { speaker, lines } = groupSectionLines(section, sk);
+  const frag = document.createDocumentFragment();
+  if (speaker) {
+    const sp = document.createElement('div');
+    sp.className = `${clsPrefix}-speaker` + (sk === 'sa' ? ' deva' : (sk === 'en' ? ' roman' : ''));
+    sp.textContent = speaker;
+    frag.append(sp);
+  }
+  const linesWrap = document.createElement('div');
+  linesWrap.className = `${clsPrefix}-lines` + (sk === 'sa' ? ' deva' : (sk === 'en' ? ' roman' : ''));
+  for (const lnTxt of lines) {
+    const d = document.createElement('div');
+    d.className = `${clsPrefix}-line`;
+    d.textContent = lnTxt;
+    linesWrap.append(d);
+  }
+  frag.append(linesWrap);
+  if (displayScript === 'both') {
+    const saData = groupSectionLines(section, 'sa');
+    if (saData.lines.length || saData.speaker) {
+      const saBox = document.createElement('div');
+      saBox.className = `${clsPrefix}-sa`;
+      if (saData.speaker) {
+        const spSa = document.createElement('div');
+        spSa.textContent = saData.speaker;
+        saBox.append(spSa);
+      }
+      for (const sLn of saData.lines) {
+        const dSa = document.createElement('div');
+        dSa.textContent = sLn;
+        saBox.append(dSa);
+      }
+      frag.append(saBox);
+    }
+  }
+  if (includeMeaning) {
+    const me = resolveMeaningEntry(i);
+    if (me) {
+      const mDiv = document.createElement('div');
+      mDiv.className = `${clsPrefix}-meaning` + (me.activeLang === 'en' ? ' en' : '');
+      if (clsPrefix === 'vread') {
+        const lblEl = document.createElement('span');
+        lblEl.className = 'vread-meaning-lbl';
+        lblEl.textContent = t(me.activeLang === 'en' ? 'meanPrefixEn' : 'meanPrefixTe');
+        const txtEl = document.createElement('span');
+        txtEl.className = 'vread-meaning-text' + (me.activeLang === 'en' ? ' en' : '');
+        txtEl.textContent = me.text;
+        mDiv.append(lblEl, txtEl);
+      } else {
+        mDiv.textContent = me.text;
+      }
+      frag.append(mDiv);
+    }
+  }
+  return frag;
+}
+
+function setReadScale(nextScale, persist = true) {
+  readScale = Math.round(Math.max(0.85, Math.min(1.35, nextScale)) * 100) / 100;
+  document.documentElement.style.setProperty('--read-scale', String(readScale));
+  if (rtFontVal) rtFontVal.textContent = Math.round(readScale * 100) + '%';
+  if (persist) {
+    try { localStorage.setItem('gita_read_scale', String(readScale)); } catch {}
+  }
+}
+
+function renderReaderChrome() {
+  const isBook = bookReadMode;
+  const isRead = isBook || listMode === 'read';
+  document.body.classList.toggle('book-read-mode', isBook);
+  if (chModeListenBtn) {
+    chModeListenBtn.innerHTML = ICONS.play + ' <span>' + t('modeListenBtn') + '</span>';
+    chModeListenBtn.setAttribute('aria-pressed', String(!isBook));
+  }
+  if (chModeReadBtn) {
+    chModeReadBtn.innerHTML = ICONS.book + ' <span>' + t('modeReadBtn') + '</span>';
+    chModeReadBtn.setAttribute('aria-pressed', String(isBook));
+  }
+  if (readerToolbar) readerToolbar.hidden = !isRead;
+  if (rtMeanGroup) rtMeanGroup.hidden = !HAS_MEANING;
+  const activeMOpt = showReadMeanings ? (meaningLang === 'en' ? 'en' : 'te') : 'off';
+  for (const b of rmoptBtns) b.setAttribute('aria-pressed', String(b.dataset.mopt === activeMOpt));
+  if (rtPrintBtn) rtPrintBtn.innerHTML = ICONS.print + ' <span>' + t('printPdf') + '</span>';
+  if (rtFontVal) rtFontVal.textContent = Math.round(readScale * 100) + '%';
+  const curChMeta = READER_CHAPTERS.find(c => c.n === CHAPTER_INFO.num) || READER_CHAPTERS[0];
+  if (readerChBtn) {
+    readerChBtn.innerHTML = '<span>' + (uiLang === 'te' ? curChMeta.te : curChMeta.en) + '</span>' + ICONS.chevD;
+  }
+  if (readerChMenu) {
+    readerChMenu.replaceChildren();
+    const suffix = isBook ? '?view=read' : '';
+    for (const ch of READER_CHAPTERS) {
+      const a = document.createElement('a');
+      a.className = 'rt-pick-opt';
+      a.href = ch.file + suffix;
+      a.setAttribute('role', 'menuitem');
+      if (ch.n === CHAPTER_INFO.num) a.setAttribute('aria-current', 'true');
+      const numStr = (ch.n === 0 || ch.n === 19) ? '✦' : String(ch.n).padStart(2, '0');
+      const nm = uiLang === 'te' ? ch.te : ch.en;
+      a.innerHTML = `<b>${numStr}</b><span>${nm}</span>`;
+      readerChMenu.append(a);
+    }
+  }
+  if (bookChapterNav) {
+    bookChapterNav.hidden = false;
+    const suffix = isBook ? '?view=read' : '';
+    const idxCh = READER_CHAPTERS.findIndex(c => c.n === CHAPTER_INFO.num);
+    const prevCh = idxCh > 0 ? READER_CHAPTERS[idxCh - 1] : null;
+    const nextCh = (idxCh >= 0 && idxCh + 1 < READER_CHAPTERS.length) ? READER_CHAPTERS[idxCh + 1] : null;
+    if (bookPrevBtn) {
+      bookPrevBtn.hidden = !prevCh;
+      if (prevCh) {
+        bookPrevBtn.href = prevCh.file + suffix;
+        bookPrevBtn.innerHTML = ICONS.chevL + ' <span>' + (uiLang === 'te' ? prevCh.te : prevCh.en) + '</span>';
+      }
+    }
+    if (bookTopBtn) bookTopBtn.innerHTML = ICONS.up + ' <span>' + t('bookTopLabel') + '</span>';
+    if (bookNextBtn) {
+      bookNextBtn.hidden = false;
+      if (nextCh) {
+        bookNextBtn.href = nextCh.file + suffix;
+        bookNextBtn.innerHTML = '<span>' + (uiLang === 'te' ? nextCh.te : nextCh.en) + '</span> ' + ICONS.chevR;
+      } else {
+        bookNextBtn.href = 'index.html';
+        bookNextBtn.innerHTML = '<span>' + t('bookLibraryLabel') + '</span> ' + ICONS.chevR;
+      }
+    }
+  }
+}
+
+function setBookReadMode(enable, updateUrl = true) {
+  bookReadMode = Boolean(enable);
+  if (updateUrl) {
+    try {
+      const u = new URL(location.href);
+      if (bookReadMode) u.searchParams.set('view', 'read');
+      else u.searchParams.delete('view');
+      history.replaceState(null, '', u.pathname + u.search);
+    } catch {}
+  }
+  renderReadView();
+  updateMiniBarVisibility();
+}
+
+function renderReadView() {
+  const isRead = bookReadMode || listMode === 'read';
+  list.classList.toggle('read-mode', isRead);
+  if (viewListBtn) viewListBtn.setAttribute('aria-pressed', String(!isRead));
+  if (viewReadBtn) viewReadBtn.setAttribute('aria-pressed', String(isRead));
+  if (readMeaningsBtn) {
+    readMeaningsBtn.hidden = !(isRead && HAS_MEANING);
+    readMeaningsBtn.setAttribute('aria-pressed', String(showReadMeanings));
+  }
+  const headEl = document.getElementById('listHeading');
+  if (headEl) headEl.textContent = t(bookReadMode ? 'listHeadingRead' : 'listHeading');
+  const subEl = document.getElementById('listSub');
+  if (subEl) subEl.textContent = t(isRead ? 'listSubRead' : 'listSub');
+  rows.forEach(({ readBodyEl }, i) => {
+    readBodyEl.hidden = !isRead;
+    if (isRead) {
+      readBodyEl.replaceChildren(buildVerseContentNodes(sections[i], i, 'vread', showReadMeanings));
+    } else if (readBodyEl.childNodes.length) {
+      readBodyEl.replaceChildren();
+    }
+  });
+  renderReaderChrome();
+}
+
+function setListMode(mode, persist = true) {
+  listMode = mode === 'read' ? 'read' : 'list';
+  if (persist) {
+    try { localStorage.setItem('gita_list_mode', listMode); } catch {}
+  }
+  renderReadView();
+}
+
+function syncImmChapterActive() {
+  if (!immChapterItems.length) return;
+  if (immChapterActiveIdx >= 0 && immChapterItems[immChapterActiveIdx]) {
+    immChapterItems[immChapterActiveIdx].classList.remove('active');
+  }
+  if (immChapterItems[index]) {
+    immChapterItems[index].classList.add('active');
+    immChapterActiveIdx = index;
+  }
+}
+
+function renderImmChapterList() {
+  if (!HAS_ART || !immChList) return;
+  if (immChSub) immChSub.textContent = `${t('cbNum')} · ${sections.length}`;
+  if (immChMeanBtn) {
+    immChMeanBtn.hidden = !HAS_MEANING;
+    immChMeanBtn.textContent = t('immChMeanBtn');
+    immChMeanBtn.setAttribute('aria-pressed', String(showImmChMeanings));
+  }
+  const frag = document.createDocumentFragment();
+  immChapterItems = sections.map((sec, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'imm-ch-item' + (i === index ? ' active' : '');
+    const top = document.createElement('div');
+    top.className = 'imm-ch-item-top';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'imm-ch-item-title';
+    titleEl.textContent = sectionTitle(sec);
+    const timeEl = document.createElement('span');
+    timeEl.className = 'imm-ch-item-time';
+    timeEl.textContent = formatTime(sec.time);
+    top.append(titleEl, timeEl);
+    btn.append(top, buildVerseContentNodes(sec, i, 'imm-ch', showImmChMeanings));
+    btn.onclick = () => {
+      activate(i, !player.paused, 0);
+      syncImmChapterActive();
+    };
+    frag.append(btn);
+    return btn;
+  });
+  immChList.replaceChildren(frag);
+  immChapterActiveIdx = index;
+}
 
 function refreshVerseRows() {
   const pk = previewScriptKey();
@@ -2425,18 +2913,9 @@ function refreshVerseRows() {
     vsubEl.classList.toggle('roman', pk === 'en');
     vsubEl.classList.toggle('deva', pk === 'sa');
   });
+  renderReadView();
+  if (immSheetTab === 'chapter') renderImmChapterList();
 }
-
-const HAS_ART = Array.isArray(CHAPTER_INFO.art) && CHAPTER_INFO.art.length > 0;
-const HAS_MEANING = Array.isArray(CHAPTER_INFO.meanings) && CHAPTER_INFO.meanings.length > 0;
-let showMeaning = (() => {
-  try { return localStorage.getItem('gita_show_meaning') === '1'; } catch { return false; }
-})();
-let meaningLang = (uiMode === 'en-en') ? 'en' : 'te';
-let immSheetTab = 'shloka';
-let immActiveLayer = 'A';
-let immCurrentArtSrc = '';
-const immPreloadSet = new Set();
 
 function formatMeaningNote(raw, lang) {
   if (!raw) return '';
@@ -2506,13 +2985,25 @@ function syncMeaningVisibility() {
 
 function setImmSheetTab(tab) {
   if (tab === 'meaning' && !HAS_MEANING) tab = 'shloka';
+  if (tab !== 'shloka' && tab !== 'meaning' && tab !== 'chapter') tab = 'shloka';
   immSheetTab = tab;
   const isMeaning = tab === 'meaning';
-  if (immTabShloka) immTabShloka.setAttribute('aria-selected', String(!isMeaning));
+  const isChapter = tab === 'chapter';
+  if (immTabShloka) immTabShloka.setAttribute('aria-selected', String(tab === 'shloka'));
   if (immTabMeaning) immTabMeaning.setAttribute('aria-selected', String(isMeaning));
-  if (immLyricsPane) immLyricsPane.hidden = isMeaning;
+  if (immTabChapter) immTabChapter.setAttribute('aria-selected', String(isChapter));
+  if (immLyricsPane) immLyricsPane.hidden = tab !== 'shloka';
   if (immMeaningPane) immMeaningPane.hidden = !isMeaning;
-  if (immLyricsBody) immLyricsBody.scrollTop = 0;
+  if (immChapterPane) immChapterPane.hidden = !isChapter;
+  if (isChapter) {
+    renderImmChapterList();
+    requestAnimationFrame(() => {
+      if (immChapterItems[index]) immChapterItems[index].scrollIntoView({ block: 'nearest' });
+    });
+  } else if (immLyricsBody) {
+    immLyricsBody.scrollTop = 0;
+  }
+  syncImmListButtonState();
 }
 
 function sectionArtSrc(i) {
@@ -2935,6 +3426,7 @@ function syncPlaybackUI() {
       const sLbl = displayScript === 'te' ? 'తెలుగు' : (displayScript === 'en' ? 'English' : (displayScript === 'sa' ? 'संस्कृतम्' : t('bothBtn')));
       immScriptBtn.textContent = sLbl + ' ↻';
     }
+    if (immSheetTab === 'chapter') syncImmChapterActive();
   }
   syncPlayerTransport();
 }
@@ -2943,16 +3435,24 @@ function setScriptButtonsUI() {
   for (const b of scriptBtns) {
     b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
   }
+  for (const b of rscriptBtns) {
+    b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
+  }
+}
+
+function applyScriptChoice(sc) {
+  displayScript = sc;
+  if (displayScript === 'te' || displayScript === 'en') lastSingleScript = displayScript;
+  setScriptButtonsUI();
+  refreshVerseRows();
+  renderShloka(sections[index]);
 }
 
 for (const btn of scriptBtns) {
-  btn.onclick = () => {
-    displayScript = btn.dataset.script;
-    if (displayScript === 'te' || displayScript === 'en') lastSingleScript = displayScript;
-    setScriptButtonsUI();
-    refreshVerseRows();
-    renderShloka(sections[index]);
-  };
+  btn.onclick = () => applyScriptChoice(btn.dataset.script);
+}
+for (const btn of rscriptBtns) {
+  btn.onclick = () => applyScriptChoice(btn.dataset.script);
 }
 
 function applyUIMode(mode, persist = true) {
@@ -2992,6 +3492,8 @@ function applyUIMode(mode, persist = true) {
   document.getElementById('heroDur').innerHTML = t('heroDurHtml');
   document.getElementById('cardKicker').textContent = t('cardKicker');
   document.getElementById('scriptBothBtn').textContent = t('bothBtn');
+  const rBoth = document.getElementById('rScriptBothBtn');
+  if (rBoth) rBoth.textContent = t('bothBtn');
   document.getElementById('shlokaHint').innerHTML = t('shlokaHintHtml');
   document.getElementById('speedLabel').textContent = t('speedLabel');
   toggle.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
@@ -3016,8 +3518,8 @@ function applyUIMode(mode, persist = true) {
   document.getElementById('playMineBtn').innerHTML = t('playMineHtml');
   document.getElementById('playBothBtn').innerHTML = t('playBothHtml');
 
-  document.getElementById('listHeading').textContent = t('listHeading');
-  document.getElementById('listSub').textContent = t('listSub');
+  document.getElementById('listHeading').textContent = t(bookReadMode ? 'listHeadingRead' : 'listHeading');
+  document.getElementById('listSub').textContent = t((bookReadMode || listMode === 'read') ? 'listSubRead' : 'listSub');
   document.getElementById('listYogaTag').textContent = t('listYogaTag');
   document.getElementById('footerLeft').textContent = t('footerLeft');
   document.getElementById('footerRight').textContent = t('footerRight');
@@ -3033,13 +3535,27 @@ function applyUIMode(mode, persist = true) {
   if (immLyricsChev && !immLyricsChev.innerHTML) immLyricsChev.innerHTML = ICONS.chevU;
   if (immLyricsLabel) immLyricsLabel.textContent = t('immLyricsLabel');
   if (immHintBar) immHintBar.textContent = t('immHint');
-  if (immTabBar) immTabBar.hidden = !HAS_MEANING;
-  if (immLyricsLabel) immLyricsLabel.hidden = HAS_MEANING;
+  if (immTabBar) immTabBar.hidden = false;
+  if (immLyricsLabel) immLyricsLabel.hidden = true;
   if (immTabShloka) immTabShloka.textContent = t('immTabShloka');
   if (immTabMeaning) {
     immTabMeaning.hidden = !HAS_MEANING;
     immTabMeaning.textContent = t('immTabMeaning');
   }
+  if (immTabChapter) {
+    immTabChapter.textContent = t('immTabAll');
+    immTabChapter.setAttribute('aria-label', t('immTabAllLabel'));
+    immTabChapter.title = t('immTabAllLabel');
+  }
+  if (viewListBtn) viewListBtn.textContent = t('viewList');
+  if (viewReadBtn) viewReadBtn.textContent = t('viewRead');
+  if (readMeaningsBtn) readMeaningsBtn.textContent = t('readMeaningsBtn');
+  const sLbl = document.getElementById('rtScriptLbl');
+  if (sLbl) sLbl.textContent = t('rtScriptLbl');
+  const mLbl = document.getElementById('rtMeanLbl');
+  if (mLbl) mLbl.textContent = t('rtMeanLbl');
+  const mOff = document.getElementById('rtMOffBtn');
+  if (mOff) mOff.textContent = t('rtMOffBtn');
 
   setScriptButtonsUI();
   refreshVerseRows();
@@ -3049,12 +3565,16 @@ function applyUIMode(mode, persist = true) {
 function closeLangMenu() {
   langMenu.classList.remove('open');
   langBtn.setAttribute('aria-expanded', 'false');
+  if (readerChMenu) readerChMenu.classList.remove('open');
+  if (readerChBtn) readerChBtn.setAttribute('aria-expanded', 'false');
 }
 
 langBtn.onclick = (e) => {
   e.stopPropagation();
   const isOpen = langMenu.classList.toggle('open');
   langBtn.setAttribute('aria-expanded', String(isOpen));
+  if (readerChMenu) readerChMenu.classList.remove('open');
+  if (readerChBtn) readerChBtn.setAttribute('aria-expanded', 'false');
 };
 
 for (const opt of langOpts) {
@@ -3068,7 +3588,7 @@ for (const opt of langOpts) {
 }
 
 document.addEventListener('click', (e) => {
-  if (!langMenu.contains(e.target) && e.target !== langBtn) closeLangMenu();
+  if (!langMenu.contains(e.target) && e.target !== langBtn && (!readerChMenu || (!readerChMenu.contains(e.target) && e.target !== readerChBtn))) closeLangMenu();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLangMenu();
@@ -3222,6 +3742,8 @@ function openImmersive() {
   updateImmersiveArt(index);
   syncPlaybackUI();
   syncWordAlignment();
+  setImmSheetTab('shloka');
+  toggleImmLyrics(false);
   immOverlay.hidden = false;
   immOverlay.setAttribute('aria-hidden', 'false');
   document.body.classList.add('imm-open');
@@ -3237,12 +3759,18 @@ function closeImmersive() {
     if (!immOverlay.classList.contains('open')) immOverlay.hidden = true;
   }, 240);
 }
+function syncImmListButtonState() {
+  if (!immListToggleBtn || !immLyricsCard) return;
+  const isChapterOpen = immSheetTab === 'chapter' && immLyricsCard.classList.contains('expanded');
+  immListToggleBtn.setAttribute('aria-pressed', String(isChapterOpen));
+}
 function toggleImmLyrics(forceExpand = null) {
   if (!immLyricsCard || !immLyricsToggle) return;
-  const exp = forceExpand === null
-    ? immLyricsCard.classList.toggle('expanded')
-    : (immLyricsCard.classList.toggle('expanded', forceExpand), forceExpand);
+  const exp = typeof forceExpand === 'boolean'
+    ? (immLyricsCard.classList.toggle('expanded', forceExpand), forceExpand)
+    : immLyricsCard.classList.toggle('expanded');
   immLyricsToggle.setAttribute('aria-expanded', String(exp));
+  syncImmListButtonState();
 }
 
 if (meaningToggleBtn) {
@@ -3261,12 +3789,59 @@ for (const b of mlangBtns) {
     meaningLang = b.dataset.mlang === 'en' ? 'en' : 'te';
     syncMeaningContent();
     syncMeaningVisibility();
+    if ((bookReadMode || listMode === 'read') && showReadMeanings) renderReadView();
+    if (immSheetTab === 'chapter' && showImmChMeanings) renderImmChapterList();
   };
 }
+if (chModeListenBtn) chModeListenBtn.onclick = () => setBookReadMode(false);
+if (chModeReadBtn) chModeReadBtn.onclick = () => setBookReadMode(true);
+for (const b of rmoptBtns) {
+  b.onclick = () => {
+    const opt = b.dataset.mopt;
+    if (opt === 'off') {
+      showReadMeanings = false;
+      try { localStorage.setItem('gita_read_meanings', '0'); } catch {}
+    } else {
+      meaningLang = opt === 'en' ? 'en' : 'te';
+      showReadMeanings = true;
+      try { localStorage.setItem('gita_read_meanings', '1'); } catch {}
+      syncMeaningContent();
+      syncMeaningVisibility();
+    }
+    renderReadView();
+  };
+}
+if (readerChBtn) readerChBtn.onclick = (e) => {
+  e.stopPropagation();
+  const isOpen = readerChMenu && readerChMenu.classList.toggle('open');
+  readerChBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+  langMenu.classList.remove('open');
+  langBtn.setAttribute('aria-expanded', 'false');
+};
+if (rtFontDownBtn) rtFontDownBtn.onclick = () => setReadScale(readScale - 0.1);
+if (rtFontUpBtn) rtFontUpBtn.onclick = () => setReadScale(readScale + 0.1);
+if (rtPrintBtn) rtPrintBtn.onclick = () => window.print();
+if (bookTopBtn) bookTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 if (immTabShloka) immTabShloka.onclick = () => setImmSheetTab('shloka');
 if (immTabMeaning) immTabMeaning.onclick = () => {
   setImmSheetTab('meaning');
   toggleImmLyrics(true);
+};
+if (immTabChapter) immTabChapter.onclick = () => {
+  setImmSheetTab('chapter');
+  toggleImmLyrics(true);
+};
+if (immChMeanBtn) immChMeanBtn.onclick = () => {
+  showImmChMeanings = !showImmChMeanings;
+  try { localStorage.setItem('gita_imm_ch_meanings', showImmChMeanings ? '1' : '0'); } catch {}
+  renderImmChapterList();
+};
+if (viewListBtn) viewListBtn.onclick = () => setListMode('list');
+if (viewReadBtn) viewReadBtn.onclick = () => setListMode('read');
+if (readMeaningsBtn) readMeaningsBtn.onclick = () => {
+  showReadMeanings = !showReadMeanings;
+  try { localStorage.setItem('gita_read_meanings', showReadMeanings ? '1' : '0'); } catch {}
+  renderReadView();
 };
 
 if (immersiveOpenBtn) immersiveOpenBtn.onclick = openImmersive;
@@ -3276,8 +3851,17 @@ if (immPlayBtn) immPlayBtn.onclick = toggleActivePlayback;
 if (immPrevBtn) immPrevBtn.onclick = () => stepShloka(-1);
 if (immNextBtn) immNextBtn.onclick = () => goNextOrChapter();
 if (immLoopBtn) immLoopBtn.onclick = () => toggle.click();
-if (immLyricsToggle) immLyricsToggle.onclick = toggleImmLyrics;
-if (immListToggleBtn) immListToggleBtn.onclick = toggleImmLyrics;
+if (immLyricsToggle) immLyricsToggle.onclick = () => toggleImmLyrics();
+if (immListToggleBtn) immListToggleBtn.onclick = () => {
+  const isChapterOpen = immSheetTab === 'chapter' && immLyricsCard && immLyricsCard.classList.contains('expanded');
+  if (isChapterOpen) {
+    setImmSheetTab('shloka');
+    toggleImmLyrics(false);
+  } else {
+    setImmSheetTab('chapter');
+    toggleImmLyrics(true);
+  }
+};
 if (immSpeedBtn) {
   immSpeedBtn.onclick = () => {
     const rates = [0.75, 1, 1.25];
@@ -3352,10 +3936,15 @@ miniTopBtn.onclick = () => soundCard.scrollIntoView({ behavior: 'smooth', block:
 
 function updateMiniBarVisibility() {
   if (!shlokaBox) return;
+  const playing = !player.paused && !player.ended;
+  if (bookReadMode && !playing) {
+    miniBar.classList.remove('visible');
+    return;
+  }
   const rect = shlokaBox.getBoundingClientRect();
   const scrolledPastTop = rect.bottom < 12;
-  const offBottomWhilePlaying = !player.paused && !player.ended && rect.top > window.innerHeight - 24;
-  const show = scrolledPastTop || offBottomWhilePlaying;
+  const offBottomWhilePlaying = playing && rect.top > window.innerHeight - 24;
+  const show = bookReadMode ? playing : (scrolledPastTop || offBottomWhilePlaying);
   miniBar.classList.toggle('visible', show);
   if (show) syncWordAlignment();
 }
@@ -3392,6 +3981,7 @@ window.addEventListener('resize', () => {
   if (immersiveOpenBtn && HAS_ART) immersiveOpenBtn.innerHTML = window.innerWidth <= 600 ? t('artViewShortHtml') : t('artViewHtml');
   syncWordAlignment();
 });
+setReadScale(readScale, false);
 applyUIMode(uiMode, false);
 activate(0, false, 0);
 if ((location.protocol === 'http:' || location.protocol === 'https:') && 'serviceWorker' in navigator) {
@@ -3399,8 +3989,8 @@ if ((location.protocol === 'http:' || location.protocol === 'https:') && 'servic
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('gita_sw_reloaded') === 'v6') return;
-      sessionStorage.setItem('gita_sw_reloaded', 'v6');
+      if (sessionStorage.getItem('gita_sw_reloaded') === 'v7') return;
+      sessionStorage.setItem('gita_sw_reloaded', 'v7');
     } catch {}
     if (player.paused && !currentClip) location.reload();
     else showToast(uiLang === 'te' ? 'కొత్త వెర్షన్ సిద్ధంగా ఉంది — తదుపరిసారి రీలోడ్ అవుతుంది' : 'Updated — reload anytime for new version');
