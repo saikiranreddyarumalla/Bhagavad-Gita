@@ -649,7 +649,7 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
   searchInput.addEventListener('input', renderCatalog);
 
   // PWA & Offline Manager
-  const CACHE_NAME = 'gita-pwa-v3';
+  const CACHE_NAME = 'gita-pwa-v6';
   const CHAPTER_FILES = [
     'Dhyana Shlokas.html',
     ...Array.from({ length: 18 }, (_, i) => `Bhagavad Gita Chapter ${i + 1}.html`),
@@ -695,11 +695,39 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
   closeInstallDialog.onclick = () => installHelpDialog.close();
 
   if (isWeb && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      try {
+        if (sessionStorage.getItem('gita_sw_reloaded') === CACHE_NAME) return;
+        sessionStorage.setItem('gita_sw_reloaded', CACHE_NAME);
+      } catch {}
+      location.reload();
+    });
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'GITA_OFFLINE_SYNC') maybeAutoSyncOffline();
+    });
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
+    navigator.serviceWorker.ready.then(() => {
+      refreshOfflineStatus().then(() => maybeAutoSyncOffline());
+    }).catch(() => {});
   }
 
   function chapterHref(file) {
     return new URL('./' + file, location.href).href;
+  }
+
+  async function hasOfflineOptIn() {
+    try { if (localStorage.getItem('gita_auto_offline') === '1') return true; } catch {}
+    if (isWeb && 'caches' in window) {
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        if (await cache.match('./_offline_opted_in')) return true;
+      } catch {}
+    }
+    return false;
   }
 
   async function refreshOfflineStatus() {
@@ -716,52 +744,82 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
     renderOfflineSummary();
   }
 
-  offlineBtn.onclick = async () => {
-    if (!isWeb || !('caches' in window)) return;
-    if (navigator.storage && navigator.storage.persist) {
-      navigator.storage.persist().catch(() => {});
-    }
-    offlineBtn.disabled = true;
-    offlineClearBtn.hidden = true;
-    offlineProg.classList.add('active');
-    const cache = await caches.open(CACHE_NAME);
-    let done = 0;
-    let failed = 0;
-    for (const file of CHAPTER_FILES) {
-      const url = chapterHref(file);
-      const exists = await cache.match(url, { ignoreSearch: true });
-      if (!exists) {
-        offlineTitle.textContent = `Downloading ${file.replace('.html', '')} (${done + 1}/${CHAPTER_FILES.length})…`;
-        try {
-          const res = await fetch(url, { headers: { 'X-Gita-Prefetch': '1' } });
-          if (res.ok && res.status === 200) await cache.put(url, res);
-          else failed++;
-        } catch {
-          failed++;
-        }
+  let isOfflineDownloading = false;
+  async function runOfflineDownload(auto = false) {
+    if (!isWeb || !('caches' in window) || isOfflineDownloading) return;
+    if (auto && !navigator.onLine) return;
+    isOfflineDownloading = true;
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
       }
-      done++;
-      offlineFill.style.width = Math.round((done / CHAPTER_FILES.length) * 100) + '%';
+      try { localStorage.setItem('gita_auto_offline', '1'); } catch {}
+      offlineBtn.disabled = true;
+      offlineClearBtn.hidden = true;
+      offlineProg.classList.add('active');
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        await cache.put('./_offline_opted_in', new Response('1', { headers: { 'Content-Type': 'text/plain' } }));
+      } catch {}
+      let done = 0;
+      let failed = 0;
+      for (const file of CHAPTER_FILES) {
+        const url = chapterHref(file);
+        const exists = await cache.match(url, { ignoreSearch: true });
+        if (!exists) {
+          const verb = auto ? 'Updating offline' : 'Downloading';
+          offlineTitle.textContent = `${verb} ${file.replace('.html', '')} (${done + 1}/${CHAPTER_FILES.length})…`;
+          try {
+            const res = await fetch(url, { cache: 'reload', headers: { 'X-Gita-Prefetch': '1' } });
+            if (res.ok && res.status === 200) {
+              const buf = await res.arrayBuffer();
+              const ct = res.headers.get('Content-Type') || 'text/html; charset=utf-8';
+              await cache.put(url, new Response(buf, { status: 200, headers: { 'Content-Type': ct } }));
+            } else {
+              failed++;
+            }
+          } catch {
+            failed++;
+          }
+        }
+        done++;
+        offlineFill.style.width = Math.round((done / CHAPTER_FILES.length) * 100) + '%';
+      }
+      offlineProg.classList.remove('active');
+      offlineBtn.disabled = false;
+      await refreshOfflineStatus();
+      if (failed > 0) {
+        offlineSub.textContent = `${CHAPTER_FILES.length - failed} saved, ${failed} could not download (check connection and tap again).`;
+      }
+    } finally {
+      isOfflineDownloading = false;
     }
-    offlineProg.classList.remove('active');
-    offlineBtn.disabled = false;
-    if (failed > 0) {
-      offlineSub.textContent = `${CHAPTER_FILES.length - failed} saved, ${failed} could not download (check connection and tap again).`;
-    }
-    await refreshOfflineStatus();
-  };
+  }
+
+  offlineBtn.onclick = () => runOfflineDownload(false);
 
   offlineClearBtn.onclick = async () => {
     if (!('caches' in window)) return;
+    try { localStorage.removeItem('gita_auto_offline'); } catch {}
     const cache = await caches.open(CACHE_NAME);
+    try { await cache.delete('./_offline_opted_in'); } catch {}
     for (const file of CHAPTER_FILES) {
       await cache.delete(chapterHref(file), { ignoreSearch: true });
     }
     await refreshOfflineStatus();
   };
 
+  async function maybeAutoSyncOffline() {
+    if (!isWeb || !navigator.onLine) return;
+    if (await hasOfflineOptIn() && savedFiles.size < CHAPTER_FILES.length) {
+      await runOfflineDownload(true);
+    }
+  }
+
+  window.addEventListener('online', () => { maybeAutoSyncOffline(); });
+
   applyUIMode(uiMode, false);
-  refreshOfflineStatus();
+  refreshOfflineStatus().then(() => maybeAutoSyncOffline());
 })();
 </script>
 </body></html>

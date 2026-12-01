@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gita-pwa-v3';
+const CACHE_NAME = 'gita-pwa-v6';
 
 const CORE_ASSETS = [
   './',
@@ -8,7 +8,20 @@ const CORE_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/icon-180.png'
+  './icons/icon-180.png',
+  './art/ch12/s00.jpg',
+  './art/ch12/s01.jpg',
+  './art/ch12/s02.jpg',
+  './art/ch12/s03.jpg',
+  './art/ch12/s06.jpg',
+  './art/ch12/s07.jpg',
+  './art/ch12/s08.jpg',
+  './art/ch12/s09.jpg',
+  './art/ch12/s11.jpg',
+  './art/ch12/s12.jpg',
+  './art/ch12/s13.jpg',
+  './art/ch12/s17.jpg',
+  './art/ch12/s18.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -24,10 +37,40 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(
-      keys.filter((k) => k.startsWith('gita-pwa-') && k !== CACHE_NAME).map((k) => caches.delete(k))
-    );
+    const oldKeys = keys.filter((k) => k.startsWith('gita-pwa-') && k !== CACHE_NAME);
+    let hadOfflineBulk = false;
+    for (const ok of oldKeys) {
+      try {
+        const oc = await caches.open(ok);
+        if (await oc.match('./_offline_opted_in')) {
+          hadOfflineBulk = true;
+          break;
+        }
+        const reqs = await oc.keys();
+        const htmlCount = reqs.filter((r) => {
+          const p = decodeURIComponent(new URL(r.url).pathname);
+          return p.endsWith('.html') && !p.endsWith('/index.html');
+        }).length;
+        if (htmlCount >= 18) {
+          hadOfflineBulk = true;
+          break;
+        }
+      } catch (_) {}
+    }
+    const newCache = await caches.open(CACHE_NAME);
+    if (hadOfflineBulk) {
+      try {
+        await newCache.put('./_offline_opted_in', new Response('1', { headers: { 'Content-Type': 'text/plain' } }));
+      } catch (_) {}
+    }
+    await Promise.all(oldKeys.map((k) => caches.delete(k)));
     await self.clients.claim();
+    if (hadOfflineBulk) {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const c of wins) {
+        try { c.postMessage({ type: 'GITA_OFFLINE_SYNC' }); } catch (_) {}
+      }
+    }
   })());
 });
 
@@ -62,9 +105,14 @@ self.addEventListener('fetch', (event) => {
     try {
       const res = await fetch(req);
       if (res && res.ok && res.type === 'basic') {
-        try {
-          await cache.put(req, res.clone());
-        } catch (_) {}
+        const cloned = res.clone();
+        event.waitUntil((async () => {
+          try {
+            const buf = await cloned.arrayBuffer();
+            const ct = cloned.headers.get('Content-Type') || 'application/octet-stream';
+            await cache.put(req, new Response(buf, { status: cloned.status, headers: { 'Content-Type': ct } }));
+          } catch (_) {}
+        })());
       }
       return res;
     } catch (err) {
