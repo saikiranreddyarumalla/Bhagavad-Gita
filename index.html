@@ -293,7 +293,7 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
       </div>
       <div class="offline-copy">
         <b id="offlineTitle">Offline library · Checking saved chapters…</b>
-        <small id="offlineSub">Chapters you visit or download stay available even with no internet (~126 MB total for all 20 recordings).</small>
+        <small id="offlineSub">Chapters you visit or download stay available even with no internet (~157 MB total for all 20 recordings &amp; artwork).</small>
         <div class="offline-prog" id="offlineProg"><i id="offlineFill"></i></div>
       </div>
     </div>
@@ -432,7 +432,7 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
       offlineAvail: 'Offline library ready when hosted on HTTPS / GitHub Pages',
       offlineAll: 'Offline ready · All 20 recordings saved on this device',
       offlineCount: (n, tot) => `Offline library · ${n} of ${tot} recordings saved`,
-      offlineSub: 'Chapters you visit or download stay available even with no internet (~126 MB total for all 20 recordings).',
+      offlineSub: 'Chapters you visit or download stay available even with no internet (~157 MB total for all 20 recordings & artwork).',
       offlineBtnSave: (tot) => `Save all ${tot} offline`,
       offlineBtnAll: 'All 20 Saved Offline',
       offlineClear: 'Remove',
@@ -483,7 +483,7 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
       offlineAvail: 'HTTPS / GitHub Pages పై ఆఫ్‌లైన్ సదుపాయం అందుబాటులో ఉంటుంది',
       offlineAll: 'ఆఫ్‌లైన్ సిద్ధం · మొత్తం 20 పఠనాలు సేవ్ అయ్యాయి',
       offlineCount: (n, tot) => `ఆఫ్‌లైన్ గ్రంథాలయం · ${tot} లో ${n} సేవ్ అయ్యాయి`,
-      offlineSub: 'మీరు వినే లేదా డౌన్‌లోడ్ చేసే అధ్యాయాలు ఇంటర్నెట్ లేకపోయినా వినవచ్చు (~126 MB).',
+      offlineSub: 'మీరు వినే లేదా డౌన్‌లోడ్ చేసే అధ్యాయాలు ఇంటర్నెట్ లేకపోయినా వినవచ్చు (~157 MB).',
       offlineBtnSave: (tot) => `అన్నీ (${tot}) ఆఫ్‌లైన్ సేవ్ చేయండి`,
       offlineBtnAll: '20 సేవ్ అయ్యాయి',
       offlineClear: 'తొలగించు',
@@ -943,11 +943,23 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
   searchInput.addEventListener('input', renderCatalog);
 
   // PWA & Offline Manager
-  const CACHE_NAME = 'gita-pwa-v10';
+  const CACHE_NAME = 'gita-pwa-v11';
   const CHAPTER_FILES = [
     'Dhyana Shlokas.html',
     ...Array.from({ length: 18 }, (_, i) => `Bhagavad Gita Chapter ${i + 1}.html`),
     'Gita Mahatmyam.html'
+  ];
+  const ART_FILES = [
+    ...Array.from({ length: 11 }, (_, i) => `art/dhyana/s${String(i).padStart(2, '0')}.jpg`),
+    ...Array.from({ length: 12 }, (_, i) => `art/ch01/s${String(i).padStart(2, '0')}.jpg`),
+    ...Array.from({ length: 14 }, (_, i) => `art/ch02/s${String(i).padStart(2, '0')}.jpg`),
+    ...Array.from({ length: 11 }, (_, i) => `art/ch03/s${String(i).padStart(2, '0')}.jpg`),
+    ...Array.from({ length: 11 }, (_, i) => `art/ch04/s${String(i).padStart(2, '0')}.jpg`),
+    ...Array.from({ length: 10 }, (_, i) => `art/ch05/s${String(i).padStart(2, '0')}.jpg`),
+    ...Array.from({ length: 12 }, (_, i) => `art/ch06/s${String(i).padStart(2, '0')}.jpg`),
+    ...Array.from({ length: 10 }, (_, i) => `art/ch07/s${String(i).padStart(2, '0')}.jpg`),
+    ...['00','01','02','03','06','07','08','09','11','12','13','17','18'].map(n => `art/ch12/s${n}.jpg`),
+    ...Array.from({ length: 7 }, (_, i) => `art/pool/p${String(i).padStart(2, '0')}.jpg`)
   ];
 
   const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
@@ -1077,7 +1089,24 @@ dialog{width:min(420px,90vw);color:var(--ink);background:var(--card);border:1px 
           }
         }
         done++;
-        offlineFill.style.width = Math.round((done / CHAPTER_FILES.length) * 100) + '%';
+        offlineFill.style.width = Math.round((done / CHAPTER_FILES.length) * 85) + '%';
+      }
+      if (ART_FILES.length) {
+        offlineTitle.textContent = (auto ? 'Updating' : 'Downloading') + ' sacred artwork…';
+        for (let k = 0; k < ART_FILES.length; k += 8) {
+          await Promise.all(ART_FILES.slice(k, k + 8).map(async (rel) => {
+            const u = new URL('./' + rel, location.href).href;
+            try {
+              if (await cache.match(u, { ignoreSearch: true })) return;
+              const res = await fetch(u, { cache: 'reload', headers: { 'X-Gita-Prefetch': '1' } });
+              if (res.ok && res.status === 200) {
+                const buf = await res.arrayBuffer();
+                await cache.put(u, new Response(buf, { status: 200, headers: { 'Content-Type': 'image/jpeg' } }));
+              }
+            } catch {}
+          }));
+          offlineFill.style.width = (85 + Math.round((Math.min(ART_FILES.length, k + 8) / ART_FILES.length) * 15)) + '%';
+        }
       }
       offlineProg.classList.remove('active');
       offlineBtn.disabled = false;

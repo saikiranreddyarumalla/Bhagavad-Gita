@@ -3494,8 +3494,8 @@ if ((location.protocol === 'http:' || location.protocol === 'https:') && 'servic
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('gita_sw_reloaded') === 'v10') return;
-      sessionStorage.setItem('gita_sw_reloaded', 'v10');
+      if (sessionStorage.getItem('gita_sw_reloaded') === 'v11') return;
+      sessionStorage.setItem('gita_sw_reloaded', 'v11');
     } catch {}
     if (player.paused && !currentClip) location.reload();
     else showToast(uiLang === 'te' ? 'కొత్త వెర్షన్ సిద్ధంగా ఉంది — తదుపరిసారి రీలోడ్ అవుతుంది' : 'Updated — reload anytime for new version');

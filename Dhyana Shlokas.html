@@ -1537,21 +1537,21 @@ const CHAPTER_INFO = {
     "toastEndEn":  "At last prayer",
     "toastEndTe":  "చివరి ధ్యాన శ్లోకం",
     "art":  [
-                "./art/ch12/s08.jpg",
-                "./art/ch12/s08.jpg",
-                "./art/ch12/s11.jpg",
-                "./art/ch12/s08.jpg",
-                "./art/ch12/s18.jpg",
-                "./art/ch12/s07.jpg",
-                "./art/ch12/s08.jpg",
-                "./art/ch12/s08.jpg",
-                "./art/ch12/s08.jpg",
-                "./art/ch12/s12.jpg",
-                "./art/ch12/s01.jpg",
-                "./art/ch12/s12.jpg",
-                "./art/ch12/s12.jpg",
-                "./art/ch12/s12.jpg",
-                "./art/ch12/s12.jpg"
+                "./art/dhyana/s00.jpg",
+                "./art/dhyana/s01.jpg",
+                "./art/dhyana/s02.jpg",
+                "./art/dhyana/s03.jpg",
+                "./art/dhyana/s03.jpg",
+                "./art/dhyana/s04.jpg",
+                "./art/dhyana/s05.jpg",
+                "./art/dhyana/s06.jpg",
+                "./art/dhyana/s07.jpg",
+                "./art/dhyana/s07.jpg",
+                "./art/dhyana/s08.jpg",
+                "./art/dhyana/s01.jpg",
+                "./art/dhyana/s09.jpg",
+                "./art/dhyana/s10.jpg",
+                "./art/dhyana/s03.jpg"
             ],
     "meanings":  [
                      {
@@ -3899,8 +3899,8 @@ if ((location.protocol === 'http:' || location.protocol === 'https:') && 'servic
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('gita_sw_reloaded') === 'v10') return;
-      sessionStorage.setItem('gita_sw_reloaded', 'v10');
+      if (sessionStorage.getItem('gita_sw_reloaded') === 'v11') return;
+      sessionStorage.setItem('gita_sw_reloaded', 'v11');
     } catch {}
     if (player.paused && !currentClip) location.reload();
     else showToast(uiLang === 'te' ? 'కొత్త వెర్షన్ సిద్ధంగా ఉంది — తదుపరిసారి రీలోడ్ అవుతుంది' : 'Updated — reload anytime for new version');
