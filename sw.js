@@ -1,10 +1,18 @@
-const CACHE_NAME = 'gita-pwa-v11';
+const CACHE_NAME = 'gita-pwa-v12';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './reader.html',
   './manifest.webmanifest',
+  './assets/home.css',
+  './assets/home.js',
+  './assets/chapter.css',
+  './assets/chapter.js',
+  './assets/reader.css',
+  './assets/reader.js',
+  './assets/book-data.js',
+  './assets/words-data.js',
   './icons/gita-medallion.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -76,7 +84,50 @@ self.addEventListener('activate', (event) => {
 });
 
 function isShellAsset(pathname) {
-  return pathname.endsWith('/') || pathname.endsWith('/index.html') || pathname.endsWith('/manifest.webmanifest');
+  return (
+    pathname.endsWith('/') ||
+    pathname.endsWith('/index.html') ||
+    pathname.endsWith('/reader.html') ||
+    pathname.endsWith('/manifest.webmanifest') ||
+    pathname.includes('/assets/')
+  );
+}
+
+async function buildRangeResponse(req, cached) {
+  const rangeHeader = req.headers.get('range');
+  if (!rangeHeader) return cached;
+  const buf = await cached.arrayBuffer();
+  const total = buf.byteLength;
+  const match = /bytes=(\d*)-(\d*)/i.exec(rangeHeader);
+  if (!match) {
+    return new Response(buf, {
+      status: 200,
+      headers: {
+        'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
+        'Accept-Ranges': 'bytes',
+        'Content-Length': String(total),
+      },
+    });
+  }
+  const start = match[1] ? parseInt(match[1], 10) : 0;
+  const end = match[2] ? Math.min(total - 1, parseInt(match[2], 10)) : total - 1;
+  if (start > end || start >= total) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${total}` },
+    });
+  }
+  const sliced = buf.slice(start, end + 1);
+  return new Response(sliced, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(sliced.byteLength),
+      'Content-Range': `bytes ${start}-${end}/${total}`,
+    },
+  });
 }
 
 self.addEventListener('fetch', (event) => {
@@ -88,30 +139,35 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = (await cache.match(req, { ignoreSearch: true }))
-      || (url.pathname.endsWith('/') ? await cache.match('./index.html', { ignoreSearch: true }) : null);
+    const cached =
+      (await cache.match(req, { ignoreSearch: true })) ||
+      (url.pathname.endsWith('/') ? await cache.match('./index.html', { ignoreSearch: true }) : null);
 
     if (cached) {
-      // Refresh small app shell assets in the background when online; keep large audio HTMLs zero-traffic once cached
       if (isShellAsset(url.pathname)) {
         event.waitUntil(
-          fetch(req).then((res) => {
-            if (res && res.ok) return cache.put(req, res.clone());
-          }).catch(() => {})
+          fetch(req)
+            .then((res) => {
+              if (res && res.status === 200) return cache.put(req, res.clone());
+            })
+            .catch(() => {})
         );
+      }
+      if (req.headers.has('range')) {
+        return buildRangeResponse(req, cached);
       }
       return cached;
     }
 
     try {
       const res = await fetch(req);
-      if (res && res.ok && res.type === 'basic') {
+      if (res && res.status === 200 && res.type === 'basic') {
         const cloned = res.clone();
         event.waitUntil((async () => {
           try {
             const buf = await cloned.arrayBuffer();
             const ct = cloned.headers.get('Content-Type') || 'application/octet-stream';
-            await cache.put(req, new Response(buf, { status: cloned.status, headers: { 'Content-Type': ct } }));
+            await cache.put(req, new Response(buf, { status: 200, headers: { 'Content-Type': ct } }));
           } catch (_) {}
         })());
       }

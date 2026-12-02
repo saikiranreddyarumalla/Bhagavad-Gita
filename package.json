@@ -1,0 +1,19 @@
+{
+  "name": "bhagavad-gita",
+  "version": "1.0.0",
+  "description": "",
+  "main": "sw.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build-site.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

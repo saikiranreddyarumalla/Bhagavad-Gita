@@ -1,0 +1,2795 @@
+import { exportOrShareVerseCard } from '../lib/card-exporter';
+import { ALL_CHAPTERS, CACHE_NAME, MODES } from '../lib/chapters-meta';
+import { ICONS } from '../lib/icons';
+import { renderWbwChips } from '../lib/pada-artha';
+import { initPracticeStudio, type PracticeController } from '../lib/practice-studio';
+import {
+  getAutoNextChapter,
+  getBookmarks,
+  getRepeatCount,
+  getRepeatUnit,
+  getSavedImmChMeanings,
+  getSavedReadMeanings,
+  getSavedReadScale,
+  getSavedShowMeaning,
+  getSavedShowWbw,
+  getSavedTheme,
+  getSavedUiMode,
+  saveLastPos as persistLastPos,
+  setAutoNextChapter,
+  setRepeatCount,
+  setRepeatUnit,
+  setSavedImmChMeanings,
+  setSavedReadMeanings,
+  setSavedReadScale,
+  setSavedShowMeaning,
+  setSavedShowWbw,
+  setSavedTheme,
+  setSavedUiMode,
+  upsertBookmarkWithNote,
+  writeBookmarks,
+} from '../lib/storage';
+import type {
+  BookmarkEntry,
+  ChapterData,
+  DisplayScript,
+  MeaningLang,
+  RepeatCount,
+  RepeatUnit,
+  Section,
+  UiLang,
+  UiMode,
+} from '../lib/types';
+import {
+  computeWordTimings,
+  decodeWaveInk,
+  groupSectionLines,
+  resolveActiveScriptKey,
+  type TimedWord,
+} from '../lib/word-align';
+
+declare global {
+  interface Window {
+    applyUIMode?: (mode: UiMode, persist?: boolean) => void;
+    select?: (idx: number) => void;
+    player?: HTMLAudioElement;
+    updateMiniBarVisibility?: () => void;
+    onPracticeSectionChange?: (idx: number) => void;
+  }
+}
+
+interface VerseRowRef {
+  row: HTMLDivElement;
+  mainBtn: HTMLButtonElement;
+  playBtn: HTMLButtonElement;
+  numEl: HTMLElement;
+  numLabel: string;
+  vtitleEl: HTMLElement;
+  vsubEl: HTMLElement;
+  vtimeEl: HTMLElement;
+  vreadBody: HTMLDivElement;
+}
+
+const I18N_BASE = {
+  en: {
+    brandTitle: 'BHAGAVAD GITA',
+    topNote: 'The song of the eternal',
+    backLink: 'Chapter Library',
+    backLinkShort: 'Library',
+    langMenuHead: 'Language & Shloka Default',
+    modeEnTeTitle: 'English + తెలుగు (Default)',
+    modeEnTeSub: 'English menus · Telugu shlokas',
+    modeTeTeTitle: 'తెలుగు (Pure Telugu)',
+    modeTeTeSub: 'తెలుగు మెనూ · తెలుగు శ్లోకాలు',
+    modeEnEnTitle: 'English (IAST)',
+    modeEnEnSub: 'English menus · English IAST shlokas',
+    bothBtn: 'Both',
+    shlokaHintHtml: ICONS.swipe + ' <span>Tap word to seek · Swipe ⇄ for prev/next shloka</span>',
+    speedLabel: 'Playback speed',
+    repeatLabel: 'Repeat',
+    lineLoopLabel: 'Line loop',
+    autoChLabel: 'Auto-next Ch',
+    nextVerse: 'Continue to next verse ',
+    loopOnHtml: ICONS.loop + ' <span>Focus loop: On</span>',
+    loopOffHtml: ICONS.loop + ' <span>Focus loop: Off</span>',
+    statusPreparing: 'Preparing the selected section…',
+    statusFocus: 'Focus loop repeats the selected section.',
+    statusCont: 'Playing continuously through the chapter.',
+    statusPressPlay: 'Press play to begin.',
+    statusErrLoad: 'Could not load this section. Select it again to retry.',
+    statusErrResume: 'Could not resume this section.',
+    wordTitle: 'Click to jump to this word',
+    prevShlokaTitle: 'Previous shloka',
+    nextShlokaTitle: 'Next shloka',
+    practiceKicker: 'Practice & Verify (Offline)',
+    practiceHint: 'Compare rhythm, melody & vocal shape',
+    recIdle: ICONS.mic + ' <span>Record my chant</span>',
+    recStop: ICONS.stopSq + ' <span>Stop &amp; Verify</span>',
+    uploadLabel: 'or test audio file',
+    practiceReady:
+      'Listen to the shloka, then record yourself reciting it to verify pacing, melody contour, and phonetic alignment.',
+    mCadence: 'Cadence & Rhythm',
+    mAcoustic: 'Phonetic Shape',
+    mMelody: 'Swara / Melody',
+    legRef: 'Teacher energy',
+    legUsr: 'Your aligned energy',
+    legPitch: 'Pitch contour diff',
+    playRefHtml: ICONS.volOn + ' <span>Teacher</span>',
+    playMineHtml: ICONS.playSm + ' <span>My recording</span>',
+    playBothHtml: ICONS.compare + ' <span>Teacher → Mine</span>',
+    listHeading: 'Verse by verse',
+    listSub: 'Tap a row or its Play / Pause button to listen or continue.',
+    listHeadingRead: 'Sacred Book Edition',
+    listSubRead: 'Full shlokas line by line with meanings.',
+    modeListenBtn: 'Listen & Practice',
+    modeReadBtn: 'Read Book',
+    rtScriptLbl: 'Script',
+    rtMeanLbl: 'Meaning',
+    rtMOffBtn: 'Off',
+    meanPrefixTe: 'తాత్పర్యం:',
+    meanPrefixEn: 'Meaning:',
+    printPdf: 'PDF / Print',
+    bookTopLabel: 'Top',
+    bookLibraryLabel: 'Chapter Library',
+    navHome: 'Home Library',
+    navFullBook: 'Complete Sacred Book',
+    footerRight: 'LISTEN · CHANT · VERIFY · RETURN',
+    miniPlayHtml: ICONS.playSm + ' <span>Play</span>',
+    miniPauseHtml: ICONS.pauseSm + ' <span>Pause</span>',
+    miniContinueHtml: ICONS.playSm + ' <span>Continue</span>',
+    miniNextHtml: ICONS.chevR,
+    miniTopHtml: ICONS.up + ' <span>Top</span>',
+    statePlaying: 'Playing',
+    statePaused: 'Paused',
+    actPlay: 'Play',
+    actPause: 'Pause',
+    actContinue: 'Continue',
+    toastSaved: (lbl: string) => `Saved default: ${lbl}`,
+    artViewHtml: ICONS.expand + ' <span>Art view</span>',
+    artViewShortHtml: ICONS.expand + ' <span>Art</span>',
+    miniExpandText: 'Art view',
+    immLyricsLabel: 'Lyrics preview',
+    immHint: 'Tap any word to seek · Swipe ⇄ for prev/next shloka',
+    meaningPill: 'Meaning',
+    wbwPill: 'Words',
+    wbwTitle: 'Pada-Artha · Word meanings (tap to jump)',
+    quizBtn: 'Recite quiz',
+    quizHint: 'Tap any hidden line to reveal it',
+    quizRevealAll: 'Reveal all',
+    noteBtn: 'Personal note',
+    notePlaceholder: 'Write a personal reflection or memorization note…',
+    noteSave: 'Save note',
+    noteSaved: 'Personal note saved',
+    cardBtn: 'Verse card PNG',
+    cardShared: 'Verse card shared',
+    cardDownloaded: 'Verse card PNG saved',
+    cardFailed: 'Could not create verse card',
+    meaningSrcTe: 'Sarala Telugu Meaning',
+    meaningSrcEn: 'English Meaning',
+    immTabShloka: 'Shloka',
+    immTabMeaning: 'Meaning',
+    immTabAll: 'All',
+    immTabAllLabel: 'All Chapter Shlokas',
+    immChMeanBtn: 'Meanings',
+    themeDark: 'Switch to candlelight dark theme',
+    themeLight: 'Switch to warm light theme',
+    saveLabel: 'Save shloka',
+    shareLabel: 'Share shloka',
+    savedTip: 'Saved to bookmarks',
+    removedTip: 'Removed from bookmarks',
+    copiedTip: 'Verse copied',
+    sleepOff: 'Sleep: Off',
+    sleepEndCh: 'Sleep: End of Ch',
+    sleepMins: (m: number) => `Sleep: ${m}m`,
+    sleepDone: 'Sleep timer finished — paused',
+    autoNextOnTip: 'Auto-continue to next chapter enabled',
+    autoNextOffTip: 'Stop at chapter end',
+  },
+  te: {
+    brandTitle: 'భగవద్గీత',
+    topNote: 'నిత్యజీవన గీతామృతం',
+    backLink: 'అధ్యాయాల జాబితా',
+    backLinkShort: 'జాబితా',
+    langMenuHead: 'భాష & డిఫాల్ట్ శ్లోక లిపి',
+    modeEnTeTitle: 'English + తెలుగు',
+    modeEnTeSub: 'ఇంగ్లీష్ మెనూ · తెలుగు శ్లోకాలు',
+    modeTeTeTitle: 'తెలుగు (పూర్తి తెలుగు)',
+    modeTeTeSub: 'తెలుగు మెనూ · తెలుగు శ్లోకాలు',
+    modeEnEnTitle: 'English (IAST)',
+    modeEnEnSub: 'ఇంగ్లీష్ మెనూ · రోమన్ IAST శ్లోకాలు',
+    bothBtn: 'రెండూ',
+    shlokaHintHtml: ICONS.swipe + ' <span>పదంపై నొక్కితే అక్కడకు వెళ్తుంది · స్వైప్ ⇄ శ్లోకం మారుతుంది</span>',
+    speedLabel: 'పఠన వేగం',
+    repeatLabel: 'పునరావృత్తి',
+    lineLoopLabel: 'పాద లూప్',
+    autoChLabel: 'తరువాతి అధ్యా.',
+    nextVerse: 'తరువాతి శ్లోకానికి వెళ్ళండి ',
+    loopOnHtml: ICONS.loop + ' <span>ఫోకస్ లూప్: ఆన్</span>',
+    loopOffHtml: ICONS.loop + ' <span>ఫోకస్ లూప్: ఆఫ్</span>',
+    statusPreparing: 'శ్లోకం సిద్ధమవుతోంది…',
+    statusFocus: 'ఎంచుకున్న శ్లోకం మాత్రమే పునరావృతమవుతుంది.',
+    statusCont: 'అధ్యాయం వరుసగా కొనసాగుతోంది.',
+    statusPressPlay: 'వినడానికి ప్లే నొక్కండి.',
+    statusErrLoad: 'లోడ్ కాలేదు — దయచేసి మళ్ళీ నొక్కండి.',
+    statusErrResume: 'కొనసాగించలేకపోయాము.',
+    wordTitle: 'ఈ పదానికి నేరుగా వెళ్ళండి',
+    prevShlokaTitle: 'ముందు శ్లోకం',
+    nextShlokaTitle: 'తరువాతి శ్లోకం',
+    practiceKicker: 'సాధన & పరిశీలన (ఆఫ్‌లైన్)',
+    practiceHint: 'లయ, ఉచ్చారణ & స్వర సారూప్యత',
+    recIdle: ICONS.mic + ' <span>నా పఠనం రికార్డ్ చేయి</span>',
+    recStop: ICONS.stopSq + ' <span>ఆపి సరిచూడు</span>',
+    uploadLabel: 'లేదా ఆడియో ఫైల్‌తో పరీక్షించండి',
+    practiceReady: 'ముందుగా శ్లోకాన్ని విని, తరువాత మీరు పఠించి రికార్డ్ చేసి ఉచ్చారణ & లయను సరిచూసుకోండి.',
+    mCadence: 'లయ & గతి',
+    mAcoustic: 'ధ్వని ఆకృతి',
+    mMelody: 'స్వర గమనం',
+    legRef: 'గురువు ధ్వని',
+    legUsr: 'మీ సరిపోలిన ధ్వని',
+    legPitch: 'స్వర భేదం',
+    playRefHtml: ICONS.volOn + ' <span>గురువు</span>',
+    playMineHtml: ICONS.playSm + ' <span>నా పఠనం</span>',
+    playBothHtml: ICONS.compare + ' <span>గురువు → నా పఠనం</span>',
+    listHeading: 'శ్లోకం వారీగా',
+    listSub: 'వినడానికి లేదా కొనసాగించడానికి శ్లోకం పై నొక్కండి.',
+    listHeadingRead: 'సంపూర్ణ పుస్తక పఠనం',
+    listSubRead: 'ప్రతి శ్లోకం వరుసగా తాత్పర్యంతో పఠించండి.',
+    modeListenBtn: 'శ్రవణం & సాధన',
+    modeReadBtn: 'పుస్తక పఠనం',
+    rtScriptLbl: 'లిపి',
+    rtMeanLbl: 'తాత్పర్యం',
+    rtMOffBtn: 'వద్దు',
+    meanPrefixTe: 'తాత్పర్యం:',
+    meanPrefixEn: 'Meaning:',
+    printPdf: 'PDF / ప్రింట్',
+    bookTopLabel: 'పైకి',
+    bookLibraryLabel: 'అధ్యాయాల జాబితా',
+    navHome: 'హోమ్ లైబ్రరీ',
+    navFullBook: 'సంపూర్ణ పుస్తక పఠనం',
+    footerRight: 'వినండి · పఠించండి · సాధన చేయండి',
+    miniPlayHtml: ICONS.playSm + ' <span>వినండి</span>',
+    miniPauseHtml: ICONS.pauseSm + ' <span>ఆపు</span>',
+    miniContinueHtml: ICONS.playSm + ' <span>కొనసాగించు</span>',
+    miniNextHtml: ICONS.chevR,
+    miniTopHtml: ICONS.up + ' <span>పైకి</span>',
+    statePlaying: 'వినిపిస్తోంది',
+    statePaused: 'ఆగింది',
+    actPlay: 'వినండి',
+    actPause: 'ఆపు',
+    actContinue: 'కొనసాగించు',
+    toastSaved: (lbl: string) => `డిఫాల్ట్ సేవ్ అయింది: ${lbl}`,
+    artViewHtml: ICONS.expand + ' <span>దృశ్య రూపం</span>',
+    artViewShortHtml: ICONS.expand + ' <span>దృశ్యం</span>',
+    miniExpandText: 'దృశ్య రూపం',
+    immLyricsLabel: 'పూర్తి శ్లోకం & పదాలు',
+    immHint: 'పదంపై నొక్కి వినండి · శ్లోకం మారడానికి స్వైప్ చేయండి',
+    meaningPill: 'తాత్పర్యం',
+    wbwPill: 'పదార్థాలు',
+    wbwTitle: 'పదార్థాలు · Word-by-word',
+    quizBtn: 'మనన పరీక్ష',
+    quizHint: 'చూడటానికి దాచిన పంక్తిపై నొక్కండి',
+    quizRevealAll: 'అన్నీ చూపు',
+    noteBtn: 'నోట్',
+    notePlaceholder: 'మీ వ్యక్తిగత వ్యాఖ్య లేదా గుర్తుంచుకోవలసిన అంశం వ్రాయండి…',
+    noteSave: 'నోట్ సేవ్',
+    noteSaved: 'మీ నోట్ సేవ్ అయింది',
+    cardBtn: 'కార్డు PNG',
+    cardShared: 'శ్లోక కార్డు షేర్ అయింది',
+    cardDownloaded: 'శ్లోక కార్డు PNG డౌన్‌లోడ్ అయింది',
+    cardFailed: 'కార్డు తయారు చేయలేకపోయాము',
+    meaningSrcTe: 'సరళ తెలుగు తాత్పర్యం',
+    meaningSrcEn: 'ఇంగ్లీష్ తాత్పర్యం',
+    immTabShloka: 'శ్లోకం',
+    immTabMeaning: 'తాత్పర్యం',
+    immTabAll: 'అన్నీ',
+    immTabAllLabel: 'అధ్యాయంలోని అన్ని శ్లోకాలు',
+    immChMeanBtn: 'తాత్పర్యాలు',
+    themeDark: 'రాత్రి మోడ్‌కు మార్చండి',
+    themeLight: 'వెలుగు మోడ్‌కు మార్చండి',
+    saveLabel: 'శ్లోకం సేవ్ చేయి',
+    shareLabel: 'శ్లోకం షేర్ చేయి',
+    savedTip: 'బుక్‌మార్క్‌లో సేవ్ అయింది',
+    removedTip: 'బుక్‌మార్క్ తొలగించబడింది',
+    copiedTip: 'శ్లోకం కాపీ అయింది',
+    sleepOff: 'టైమర్: ఆఫ్',
+    sleepEndCh: 'టైమర్: అధ్యాయం వరకు',
+    sleepMins: (m: number) => `టైమర్: ${m}ని`,
+    sleepDone: 'టైమర్ ముగిసింది — ఆగింది',
+    autoNextOnTip: 'తరువాతి అధ్యాయం స్వయంచాలకంగా కొనసాగుతుంది',
+    autoNextOffTip: 'అధ్యాయం చివర ఆగుతుంది',
+  },
+};
+
+function readChapterPayload(): ChapterData {
+  const el = document.getElementById('gita-chapter-data');
+  if (!el || !el.textContent) throw new Error('Missing #gita-chapter-data');
+  return JSON.parse(el.textContent) as ChapterData;
+}
+
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+}
+
+function formatMeaningNote(raw: string, lang: MeaningLang): string {
+  if (!raw || lang !== 'en') return raw || '';
+  return raw
+    .replace('శ్రీ భగవానువాచ', 'Sri Bhagavan said')
+    .replace('అర్జున ఉవాచ', 'Arjuna said')
+    .replace('సంజయ ఉవాచ', 'Sanjaya said')
+    .replace('ధృతరాష్ట్ర ఉవాచ', 'Dhritarashtra said')
+    .replace('ధరోవాచ', 'Mother Earth')
+    .replace('శ్రీవిష్ణురువాచ', 'Lord Vishnu')
+    .replace('సూత ఉవాచ', 'Suta said')
+    .replace('అధ్యాయ ప్రారంభం', 'Chapter Introduction')
+    .replace('అధ్యాయ ముగింపు', 'Chapter Closing')
+    .replace('ధ్యాన ప్రారంభం', 'Opening Invocation')
+    .replace('మాహాత్మ్య ప్రారంభం', 'Opening Introduction')
+    .replace('మాహాత్మ్య ముగింపు', 'Closing Verse')
+    .replace('జ్ఞాన లక్షణాలు', 'Virtues of Wisdom')
+    .replace('చరమ శ్లోకం', 'Supreme Verse')
+    .replace(/^శ్లోకాలు\s+/, 'Verses ');
+}
+
+function makeClip(buffer: AudioBuffer, startSec: number, endSec: number): string {
+  const rate = buffer.sampleRate;
+  const first = Math.max(0, Math.round(startSec * rate));
+  const last = Math.min(buffer.length, Math.max(first + Math.round(rate * 0.2), Math.round(endSec * rate)));
+  const frames = last - first;
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
+  const stride = channels.length * 2;
+  const bytes = new ArrayBuffer(44 + frames * stride);
+  const view = new DataView(bytes);
+  const tag = (off: number, s: string) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+  };
+  tag(0, 'RIFF');
+  view.setUint32(4, bytes.byteLength - 8, true);
+  tag(8, 'WAVE');
+  tag(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, channels.length, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * stride, true);
+  view.setUint16(32, stride, true);
+  view.setUint16(34, 16, true);
+  tag(36, 'data');
+  view.setUint32(40, frames * stride, true);
+  let off = 44;
+  for (let frame = first; frame < last; frame++) {
+    for (const ch of channels) {
+      const sample = Math.max(-1, Math.min(1, ch[frame]));
+      view.setInt16(off, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
+      off += 2;
+    }
+  }
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+}
+
+export function initChapterPage(): void {
+  let chapter = readChapterPayload();
+  let sections = chapter.sections;
+  let CHAPTER_INFO = chapter.info;
+  let waveLevels = decodeWaveInk(chapter.waveInk);
+  let chapterURL = chapter.audio;
+
+  const player = document.getElementById('player') as HTMLAudioElement;
+  window.player = player;
+  const list = document.getElementById('list')!;
+  const nextBtn = document.getElementById('nextBtn') as HTMLButtonElement;
+  const loopBtn = document.getElementById('loopBtn') as HTMLButtonElement;
+  const statusEl = document.getElementById('status')!;
+  const shlokaBox = document.getElementById('shlokaBox')!;
+  const shlokaSpeakerEl = document.getElementById('shlokaSpeaker')!;
+  const shlokaLinesEl = document.getElementById('shlokaLines')!;
+  const shlokaSaSubEl = document.getElementById('shlokaSaSub')!;
+  const scriptBtns = [...document.querySelectorAll<HTMLButtonElement>('.script-btn')];
+  const soundCard = document.getElementById('soundCard')!;
+  const miniBar = document.getElementById('miniBar')!;
+  const miniTitle = document.getElementById('miniTitle')!;
+  const miniState = document.getElementById('miniState')!;
+  const miniLine = document.getElementById('miniLine')!;
+  const miniTrack = document.getElementById('miniTrack')!;
+  const miniPlayBtn = document.getElementById('miniPlayBtn') as HTMLButtonElement;
+  const miniRestartBtn = document.getElementById('miniRestartBtn') as HTMLButtonElement;
+  const miniPrevBtn = document.getElementById('miniPrevBtn') as HTMLButtonElement;
+  const miniNextBtn = document.getElementById('miniNextBtn') as HTMLButtonElement;
+  const miniTopBtn = document.getElementById('miniTopBtn') as HTMLButtonElement;
+  const prevShlokaBtn = document.getElementById('prevShlokaBtn') as HTMLButtonElement;
+  const nextShlokaBtn = document.getElementById('nextShlokaBtn') as HTMLButtonElement;
+  const langBtn = document.getElementById('langBtn') as HTMLButtonElement;
+  const langMenu = document.getElementById('langMenu')!;
+  const langBtnLabel = document.getElementById('langBtnLabel')!;
+  const langOpts = [...document.querySelectorAll<HTMLElement>('.lang-opt')];
+  const toastEl = document.getElementById('toast')!;
+  const playHeroBtn = document.getElementById('playHeroBtn') as HTMLButtonElement;
+  const seekBar = document.getElementById('seekBar')!;
+  const seekFill = document.getElementById('seekFill') as HTMLElement;
+  const seekThumb = document.getElementById('seekThumb') as HTMLElement;
+  const curTimeEl = document.getElementById('curTimeEl')!;
+  const durTimeEl = document.getElementById('durTimeEl')!;
+  const muteBtn = document.getElementById('muteBtn') as HTMLButtonElement;
+  const waveCanvasEl = document.getElementById('waveCanvas') as HTMLCanvasElement;
+  const miniProgressEl = document.getElementById('miniProgress') as HTMLElement;
+  const miniInfoEl = document.getElementById('miniInfo')!;
+  const miniExpandChip = document.getElementById('miniExpandChip');
+  const immersiveOpenBtn = document.getElementById('immersiveOpenBtn') as HTMLButtonElement;
+  const immOverlay = document.getElementById('immOverlay')!;
+  const immAmbient = document.getElementById('immAmbient')!;
+  const immArtA = document.getElementById('immArtA') as HTMLImageElement;
+  const immArtB = document.getElementById('immArtB') as HTMLImageElement;
+  const immCloseBtn = document.getElementById('immCloseBtn') as HTMLButtonElement;
+  const immTopKicker = document.getElementById('immTopKicker')!;
+  const immTopSub = document.getElementById('immTopSub')!;
+  const immScriptBtn = document.getElementById('immScriptBtn') as HTMLButtonElement;
+  const immSwipeZone = document.getElementById('immSwipeZone')!;
+  const immFloatSpeaker = document.getElementById('immFloatSpeaker')!;
+  const immFloatLine = document.getElementById('immFloatLine')!;
+  const immFloatSa = document.getElementById('immFloatSa')!;
+  const immThumb = document.getElementById('immThumb') as HTMLImageElement;
+  const immTitle = document.getElementById('immTitle')!;
+  const immSub = document.getElementById('immSub')!;
+  const immSpeedBtn = document.getElementById('immSpeedBtn') as HTMLButtonElement;
+  const immSeekBar = document.getElementById('immSeekBar')!;
+  const immSeekFill = document.getElementById('immSeekFill') as HTMLElement;
+  const immSeekThumb = document.getElementById('immSeekThumb') as HTMLElement;
+  const immCurTime = document.getElementById('immCurTime')!;
+  const immDurTime = document.getElementById('immDurTime')!;
+  const immLoopBtn = document.getElementById('immLoopBtn') as HTMLButtonElement;
+  const immPrevBtn = document.getElementById('immPrevBtn') as HTMLButtonElement;
+  const immPlayBtn = document.getElementById('immPlayBtn') as HTMLButtonElement;
+  const immNextBtn = document.getElementById('immNextBtn') as HTMLButtonElement;
+  const immListToggleBtn = document.getElementById('immListToggleBtn') as HTMLButtonElement;
+  const immLyricsCard = document.getElementById('immLyricsCard')!;
+  const immLyricsToggle = document.getElementById('immLyricsToggle') as HTMLButtonElement;
+  const immLyricsBody = document.getElementById('immLyricsBody')!;
+  const immLyricsLabel = document.getElementById('immLyricsLabel')!;
+  const immLyricsStep = document.getElementById('immLyricsStep')!;
+  const immLyricsChev = document.getElementById('immLyricsChev')!;
+  const immFullShloka = document.getElementById('immFullShloka')!;
+  const immFullSa = document.getElementById('immFullSa')!;
+  const immHintBar = document.getElementById('immHintBar')!;
+  const meaningToggleBtn = document.getElementById('meaningToggleBtn') as HTMLButtonElement;
+  const shlokaMeaningBox = document.getElementById('shlokaMeaningBox')!;
+  const shlokaMeaningSrc = document.getElementById('shlokaMeaningSrc')!;
+  const shlokaMeaningNote = document.getElementById('shlokaMeaningNote')!;
+  const shlokaMeaningText = document.getElementById('shlokaMeaningText')!;
+  const immTabBar = document.getElementById('immTabBar')!;
+  const immTabShloka = document.getElementById('immTabShloka') as HTMLButtonElement;
+  const immTabMeaning = document.getElementById('immTabMeaning') as HTMLButtonElement;
+  const immTabChapter = document.getElementById('immTabChapter') as HTMLButtonElement;
+  const immLyricsPane = document.getElementById('immLyricsPane')!;
+  const immMeaningPane = document.getElementById('immMeaningPane')!;
+  const immChapterPane = document.getElementById('immChapterPane')!;
+  const immMeaningSrc = document.getElementById('immMeaningSrc')!;
+  const immMeaningNote = document.getElementById('immMeaningNote')!;
+  const immMeaningText = document.getElementById('immMeaningText')!;
+  const shlokaMeaningLang = document.getElementById('shlokaMeaningLang')!;
+  const immMeaningLang = document.getElementById('immMeaningLang')!;
+  const mlangBtns = [...document.querySelectorAll<HTMLButtonElement>('.mlang-btn')];
+  const immChSub = document.getElementById('immChSub')!;
+  const immChMeanBtn = document.getElementById('immChMeanBtn') as HTMLButtonElement;
+  const immChList = document.getElementById('immChList')!;
+  const chModeListenBtn = document.getElementById('chModeListenBtn') as HTMLButtonElement;
+  const chModeReadBtn = document.getElementById('chModeReadBtn') as HTMLButtonElement;
+  const readerToolbar = document.getElementById('readerToolbar')!;
+  const rscriptBtns = [...document.querySelectorAll<HTMLButtonElement>('.rscript-btn')];
+  const rmoptBtns = [...document.querySelectorAll<HTMLButtonElement>('.rmopt-btn')];
+  const rtMeanGroup = document.getElementById('rtMeanGroup')!;
+  const readerChBtn = document.getElementById('readerChBtn') as HTMLButtonElement;
+  const readerChMenu = document.getElementById('readerChMenu')!;
+  const rtFontDownBtn = document.getElementById('rtFontDownBtn') as HTMLButtonElement;
+  const rtFontUpBtn = document.getElementById('rtFontUpBtn') as HTMLButtonElement;
+  const rtFontVal = document.getElementById('rtFontVal')!;
+  const rtPrintBtn = document.getElementById('rtPrintBtn') as HTMLButtonElement;
+  const topChBtn = document.getElementById('topChBtn') as HTMLButtonElement;
+  const topChMenu = document.getElementById('topChMenu')!;
+  const themeBtn = document.getElementById('themeBtn') as HTMLButtonElement;
+  const shlokaSaveBtn = document.getElementById('shlokaSaveBtn') as HTMLButtonElement;
+  const shlokaShareBtn = document.getElementById('shlokaShareBtn') as HTMLButtonElement;
+  const shlokaCardBtn = document.getElementById('shlokaCardBtn') as HTMLButtonElement | null;
+  const shlokaNoteBtn = document.getElementById('shlokaNoteBtn') as HTMLButtonElement | null;
+  const shlokaNoteBox = document.getElementById('shlokaNoteBox');
+  const shlokaNoteInput = document.getElementById('shlokaNoteInput') as HTMLTextAreaElement | null;
+  const shlokaNoteSaveBtn = document.getElementById('shlokaNoteSaveBtn') as HTMLButtonElement | null;
+  const immSaveBtn = document.getElementById('immSaveBtn') as HTMLButtonElement;
+  const immShareBtn = document.getElementById('immShareBtn') as HTMLButtonElement;
+  const immCardBtn = document.getElementById('immCardBtn') as HTMLButtonElement | null;
+  const sleepBtn = document.getElementById('sleepBtn') as HTMLButtonElement;
+  const bookChapterNav = document.getElementById('bookChapterNav')!;
+  const bookPrevBtn = document.getElementById('bookPrevBtn') as HTMLAnchorElement;
+  const bookTopBtn = document.getElementById('bookTopBtn') as HTMLButtonElement;
+  const bookNextBtn = document.getElementById('bookNextBtn') as HTMLAnchorElement;
+
+  // New Learning & Memorization UI elements
+  const wbwToggleBtn = document.getElementById('wbwToggleBtn') as HTMLButtonElement | null;
+  const shlokaWbwBox = document.getElementById('shlokaWbwBox');
+  const shlokaWbwTitle = document.getElementById('shlokaWbwTitle');
+  const shlokaWbwGrid = document.getElementById('shlokaWbwGrid');
+  const quizToggleBtn = document.getElementById('quizToggleBtn') as HTMLButtonElement | null;
+  const quizBanner = document.getElementById('quizBanner');
+  const quizHintText = document.getElementById('quizHintText');
+  const quizRevealAllBtn = document.getElementById('quizRevealAllBtn') as HTMLButtonElement | null;
+  const rtWbwBtn = document.getElementById('rtWbwBtn') as HTMLButtonElement | null;
+  const repBtns = [...document.querySelectorAll<HTMLButtonElement>('.rep-choice')];
+  const repLineBtn = document.getElementById('repLineBtn') as HTMLButtonElement | null;
+  const autoChBtn = document.getElementById('autoChBtn') as HTMLButtonElement | null;
+  const repBadge = document.getElementById('repBadge');
+
+  let uiMode: UiMode = getSavedUiMode();
+  let uiLang: UiLang = MODES[uiMode].ui;
+  let displayScript: DisplayScript = MODES[uiMode].script;
+  let lastSingleScript: 'te' | 'en' = displayScript === 'en' ? 'en' : 'te';
+  let meaningLang: MeaningLang = uiMode === 'en-en' ? 'en' : 'te';
+  let showMeaning = getSavedShowMeaning();
+  let showWbw = getSavedShowWbw();
+  let showReadMeanings = getSavedReadMeanings();
+  let showImmChMeanings = getSavedImmChMeanings();
+  let readScale = getSavedReadScale();
+  let bookReadMode = document.body.classList.contains('book-read-mode');
+
+  let repeatCount: RepeatCount = getRepeatCount();
+  let repeatUnit: RepeatUnit = getRepeatUnit();
+  let repeatIteration = 1;
+  let activeLineCursor = 0; // when repeatUnit === 'line'
+  let autoNextCh = getAutoNextChapter();
+  let quizMode = false;
+  let noteEditorOpen = false;
+  let wasPlayingBeforeRead = false;
+
+  let index = 0;
+  let focus = true;
+  let revision = 0;
+  let currentClip: string | null = null;
+  let clipBaseOffset = 0; // clip start offset relative to section.time
+  let rangeStartRel = 0;
+  let rangeEndRel = 0;
+  let usingDirectRangeFallback = false;
+  let decodedChapter: Promise<AudioBuffer> | null = null;
+  const decodedCache = new Map<string, Promise<AudioBuffer>>();
+  let isActivatingPlay = false;
+  let toastTimer = 0;
+  let pendingAnimDir = 0;
+
+  let immSheetTab: 'shloka' | 'meaning' | 'chapter' = 'shloka';
+  let immActiveLayer: 'A' | 'B' = 'A';
+  let immCurrentArtSrc = '';
+  const immPreloadSet = new Set<string>();
+  let immChapterItems: HTMLButtonElement[] = [];
+
+  const phraseTimelinesCache = new Map<string, TimedWord[]>();
+  const rows: VerseRowRef[] = [];
+  let currentWordEls: Array<{
+    word: TimedWord;
+    cardEl: HTMLSpanElement;
+    miniEl: HTMLSpanElement;
+    immFEl: HTMLSpanElement | null;
+    immFullEl: HTMLSpanElement | null;
+  }> = [];
+  let wbwChipEls: HTMLButtonElement[] = [];
+  let immFloatLinesMap = new Map<number, HTMLDivElement>();
+
+  const HAS_ART = () => Boolean(CHAPTER_INFO.art && CHAPTER_INFO.art.length);
+  const HAS_MEANING = () => Boolean(CHAPTER_INFO.meanings && CHAPTER_INFO.meanings.some((m) => m && (m.te || m.en)));
+  const HAS_WBW = () => Boolean(chapter.words && chapter.words.length);
+
+  const t = <K extends keyof (typeof I18N_BASE)['en']>(key: K) => I18N_BASE[uiLang][key] || I18N_BASE.en[key];
+
+  function secTitle(sec: Section): string {
+    const lbl = sec.label || '';
+    if (uiLang === 'en') return lbl;
+    if (lbl === 'Opening invocation and title') return 'ప్రారంభ ధ్యాన శ్లోక శిరోనామము';
+    if (lbl === 'Opening title') return 'ప్రారంభ శిరోనామము';
+    if (lbl === 'Closing recitation') return 'ముగింపు పఠనం';
+    if (lbl === 'Dhyana Shlokas Title') return 'ధ్యాన శ్లోక ప్రారంభం';
+    if (lbl === 'Gita Mahatmyam Closing') return 'గీతా మాహాత్మ్యము ముగింపు';
+    if (lbl.endsWith('Introduction')) return `${CHAPTER_INFO.num}వ అధ్యాయం పరిచయం`;
+    if (lbl.endsWith('Closing')) return `${CHAPTER_INFO.num}వ అధ్యాయం ముగింపు`;
+    if (/^Sri Gita Arati/i.test(lbl)) return 'శ్రీ గీతా హారతి';
+    if (/^Sri Gitasaram/i.test(lbl)) return 'శ్రీ గీతాసారం';
+    return lbl
+      .replace(/^Shloka\s+/, 'శ్లోకం ')
+      .replace(/^Prayer\s+/, 'ధ్యాన శ్లోకం ')
+      .replace(/^Verse\s+/, 'శ్లోకం ')
+      .replace(/^Mahatmyam\s+/, 'మాహాత్మ్యం ');
+  }
+
+  function showToast(msg: string): void {
+    toastEl.innerHTML = ICONS.check + ' <span></span>';
+    toastEl.querySelector('span')!.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function applyTheme(dark: boolean, persist = true): void {
+    if (dark) document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    const mc = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (mc) mc.content = dark ? '#171311' : '#562b38';
+    if (themeBtn) {
+      themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
+      themeBtn.setAttribute('aria-pressed', String(dark));
+      const lbl = t(dark ? 'themeLight' : 'themeDark');
+      themeBtn.title = lbl;
+      themeBtn.setAttribute('aria-label', lbl);
+    }
+    if (persist) setSavedTheme(dark ? 'dark' : 'light');
+  }
+
+  function sectionRef(i: number): string {
+    const sec = sections[i] || sections[0];
+    const m = CHAPTER_INFO.meanings?.[i];
+    if (m?.ref) return m.ref;
+    if (CHAPTER_INFO.num >= 1 && CHAPTER_INFO.num <= 18 && /^(Shloka|Verse)\s+/.test(sec?.label || '')) {
+      return CHAPTER_INFO.num + '.' + sec.label.replace(/^(Shloka|Verse)\s+/, '');
+    }
+    return sec?.label || String(i + 1);
+  }
+
+  function makeBookmarkObject(i: number): BookmarkEntry {
+    const sec = sections[i];
+    const m = CHAPTER_INFO.meanings?.[i] || {};
+    const gTe = groupSectionLines(sec, 'te');
+    const gEn = groupSectionLines(sec, 'en');
+    return {
+      key: `${CHAPTER_INFO.num}:${i}`,
+      ch: CHAPTER_INFO.num,
+      idx: i,
+      file: chapter.file,
+      ref: sectionRef(i),
+      label: sec.label,
+      chName: uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn,
+      te: (gTe.speaker ? gTe.speaker + ' ' : '') + gTe.lines.join(' '),
+      en: (gEn.speaker ? gEn.speaker + ' ' : '') + gEn.lines.join(' '),
+      mTe: m.te || '',
+      mEn: m.en || '',
+    };
+  }
+
+  function syncBookmarkUI(): void {
+    const key = `${CHAPTER_INFO.num}:${index}`;
+    const bms = getBookmarks();
+    const bm = bms.find((b) => b && b.key === key);
+    const saved = Boolean(bm);
+    for (const btn of [shlokaSaveBtn, immSaveBtn]) {
+      if (!btn) continue;
+      btn.innerHTML = saved ? ICONS.bmFill : ICONS.bm;
+      btn.setAttribute('aria-pressed', String(saved));
+      btn.title = t('saveLabel');
+      btn.setAttribute('aria-label', t('saveLabel'));
+    }
+    for (const btn of [shlokaShareBtn, immShareBtn]) {
+      if (!btn) continue;
+      btn.innerHTML = ICONS.share;
+      btn.title = t('shareLabel');
+      btn.setAttribute('aria-label', t('shareLabel'));
+    }
+    for (const btn of [shlokaCardBtn, immCardBtn]) {
+      if (!btn) continue;
+      btn.innerHTML = ICONS.image;
+      btn.title = t('cardBtn');
+      btn.setAttribute('aria-label', t('cardBtn'));
+    }
+    if (shlokaNoteBtn) {
+      shlokaNoteBtn.innerHTML = ICONS.note;
+      shlokaNoteBtn.setAttribute('aria-pressed', String(noteEditorOpen || Boolean(bm?.note)));
+      shlokaNoteBtn.title = t('noteBtn');
+      shlokaNoteBtn.setAttribute('aria-label', t('noteBtn'));
+    }
+    if (shlokaNoteInput && !noteEditorOpen) {
+      shlokaNoteInput.value = bm?.note || '';
+    }
+  }
+
+  function toggleCurrentBookmark(): void {
+    if (!sections[index]) return;
+    const key = `${CHAPTER_INFO.num}:${index}`;
+    const list = getBookmarks();
+    const pos = list.findIndex((b) => b && b.key === key);
+    if (pos >= 0) {
+      list.splice(pos, 1);
+      writeBookmarks(list);
+      syncBookmarkUI();
+      showToast(t('removedTip'));
+    } else {
+      list.unshift(makeBookmarkObject(index));
+      writeBookmarks(list);
+      syncBookmarkUI();
+      showToast(t('savedTip'));
+    }
+  }
+
+  function resolveMeaningEntry(i: number) {
+    const m = CHAPTER_INFO.meanings?.[i];
+    if (!m || (!m.te && !m.en)) return null;
+    const hasTe = Boolean(m.te);
+    const hasEn = Boolean(m.en);
+    const activeLang: MeaningLang = meaningLang === 'en' && hasEn ? 'en' : hasTe ? 'te' : 'en';
+    return {
+      lang: activeLang,
+      text: activeLang === 'en' ? m.en || '' : m.te || '',
+      ref: m.ref || '',
+      note: formatMeaningNote(m.note || '', activeLang),
+      hasBoth: hasTe && hasEn,
+    };
+  }
+
+  async function shareCurrentVerse(): Promise<void> {
+    const sec = sections[index];
+    if (!sec) return;
+    const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
+    const g = groupSectionLines(sec, sk);
+    const vText = (g.speaker ? g.speaker + '\n' : '') + g.lines.join('\n');
+    const me = resolveMeaningEntry(index);
+    const shareUrl = new URL(`${chapter.file}?shloka=${index}`, location.href).href;
+    const title = `${uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn} (${sectionRef(index)})`;
+    const text = [title, vText, me ? me.text : '', shareUrl].filter(Boolean).join('\n\n');
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {}
+    showToast(t('copiedTip'));
+  }
+
+  function shareCurrentCardPng(): void {
+    const sec = sections[index];
+    if (!sec) return;
+    const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
+    const g = groupSectionLines(sec, sk);
+    const me = resolveMeaningEntry(index);
+    void exportOrShareVerseCard(
+      {
+        artUrl: sectionArtSrc(index),
+        refLabel: sectionRef(index),
+        chapterTitle: uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn,
+        speaker: g.speaker || undefined,
+        lines: g.lines.length ? g.lines : [sec.label],
+        meaningText: me?.text || '',
+        isTeluguText: sk === 'te',
+        isTeluguMeaning: (me?.lang || meaningLang) === 'te',
+      },
+      `gita-${chapter.slug}-${index}`,
+      showToast,
+      { shared: t('cardShared'), downloaded: t('cardDownloaded'), failed: t('cardFailed') },
+    );
+  }
+
+  function saveLastPos(): void {
+    persistLastPos({
+      ch: CHAPTER_INFO.num,
+      file: chapter.file,
+      idx: index,
+      ref: sectionRef(index),
+      mode: bookReadMode ? 'read' : 'listen',
+      ts: Date.now(),
+    });
+  }
+
+  // Sleep Timer
+  let sleepMode: 0 | 'ch' | 15 | 30 = 0;
+  let sleepDeadline = 0;
+  let sleepTicker = 0;
+  function resetSleepTimer(): void {
+    sleepMode = 0;
+    sleepDeadline = 0;
+    clearInterval(sleepTicker);
+    sleepTicker = 0;
+    syncSleepUI();
+  }
+  function syncSleepUI(): void {
+    if (!sleepBtn) return;
+    const active = sleepMode !== 0;
+    sleepBtn.setAttribute('aria-pressed', String(active));
+    let lbl = t('sleepOff');
+    if (sleepMode === 'ch') lbl = t('sleepEndCh');
+    else if (typeof sleepMode === 'number' && sleepMode > 0) {
+      const remSec = Math.max(0, Math.ceil((sleepDeadline - Date.now()) / 1000));
+      const mm = Math.floor(remSec / 60);
+      const ss = String(remSec % 60).padStart(2, '0');
+      lbl = remSec > 0 ? (uiLang === 'te' ? `టైమర్: ${mm}:${ss}` : `Sleep: ${mm}:${ss}`) : t('sleepMins')(sleepMode);
+    }
+    sleepBtn.innerHTML = ICONS.sleep + ' <span>' + lbl + '</span>';
+  }
+  function cycleSleepTimer(): void {
+    const order: Array<0 | 'ch' | 15 | 30> = [0, 'ch', 15, 30];
+    sleepMode = order[(order.indexOf(sleepMode) + 1) % order.length];
+    clearInterval(sleepTicker);
+    sleepTicker = 0;
+    sleepDeadline = 0;
+    if (sleepMode === 'ch') {
+      if (focus) loopBtn.click();
+    } else if (typeof sleepMode === 'number' && sleepMode > 0) {
+      sleepDeadline = Date.now() + sleepMode * 60000;
+      sleepTicker = window.setInterval(() => {
+        if (Date.now() >= sleepDeadline) {
+          player.pause();
+          resetSleepTimer();
+          showToast(t('sleepDone'));
+          return;
+        }
+        syncSleepUI();
+      }, 1000);
+    }
+    syncSleepUI();
+  }
+
+  function sectionArtSrc(i: number): string {
+    if (!HAS_ART()) return './icons/gita-medallion.png';
+    return CHAPTER_INFO.art[i] || CHAPTER_INFO.art[0] || './icons/gita-medallion.png';
+  }
+
+  let mediaSessionBound = false;
+  function syncMediaSession(): void {
+    if (!('mediaSession' in navigator)) return;
+    const sec = sections[index];
+    if (!sec) return;
+    try {
+      const artSrc = new URL(sectionArtSrc(index), location.href).href;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: secTitle(sec),
+        artist: uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn,
+        album: `${t('brandTitle')} · ${uiLang === 'te' ? CHAPTER_INFO.cbNumTe : CHAPTER_INFO.cbNumEn}`,
+        artwork: [
+          { src: artSrc, sizes: '512x512', type: 'image/jpeg' },
+          { src: new URL('./icons/icon-192.png', location.href).href, sizes: '192x192', type: 'image/png' },
+        ],
+      });
+      navigator.mediaSession.playbackState = !player.paused && !player.ended ? 'playing' : 'paused';
+      if (!mediaSessionBound) {
+        mediaSessionBound = true;
+        navigator.mediaSession.setActionHandler('play', () => {
+          if (player.paused) toggleActivePlayback();
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (!player.paused) player.pause();
+        });
+        navigator.mediaSession.setActionHandler('previoustrack', () => stepShloka(-1));
+        navigator.mediaSession.setActionHandler('nexttrack', () => void goNextOrChapter());
+        navigator.mediaSession.setActionHandler('seekto', (d) => {
+          if (d && typeof d.seekTime === 'number') seekToOffset(d.seekTime);
+        });
+      }
+      const dur = Math.max(0.2, sec.end - sec.time);
+      const pos = Math.max(0, Math.min(dur, getElapsedOffset()));
+      if (typeof navigator.mediaSession.setPositionState === 'function') {
+        navigator.mediaSession.setPositionState({ duration: dur, playbackRate: player.playbackRate || 1, position: pos });
+      }
+    } catch {}
+  }
+
+  function getWordTimings(secIdx: number, scriptKey: 'te' | 'en' | 'sa'): TimedWord[] {
+    const key = `${chapter.slug}:${secIdx}:${scriptKey}`;
+    const hit = phraseTimelinesCache.get(key);
+    if (hit) return hit;
+    const res = computeWordTimings(sections[secIdx], waveLevels, scriptKey);
+    phraseTimelinesCache.set(key, res);
+    return res;
+  }
+
+  function getElapsedOffset(): number {
+    const sec = sections[index];
+    if (!sec) return 0;
+    if (focus && !usingDirectRangeFallback) {
+      return clipBaseOffset + (player.currentTime || 0);
+    }
+    return Math.max(0, (player.currentTime || 0) - sec.time);
+  }
+
+  // Distinct line groups `[tStart, tEnd]` within current section for A-B Line Loop mode
+  function getLineRanges(secIdx: number): Array<{ line: number; start: number; end: number }> {
+    const words = getWordTimings(secIdx, 'te');
+    const byLine = new Map<number, { start: number; end: number }>();
+    for (const w of words) {
+      if (w.isPunct || w.line < 0) continue;
+      const cur = byLine.get(w.line);
+      if (!cur) byLine.set(w.line, { start: w.tStart, end: w.tEnd });
+      else {
+        cur.start = Math.min(cur.start, w.tStart);
+        cur.end = Math.max(cur.end, w.tEnd);
+      }
+    }
+    return Array.from(byLine.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([line, r]) => ({ line, start: Math.max(0, r.start - 0.08), end: r.end + 0.14 }));
+  }
+
+  function syncPlayerTransport(): void {
+    const sec = sections[index];
+    if (!sec) return;
+    const dur = Math.max(0.2, sec.end - sec.time);
+    const elapsed = Math.max(0, Math.min(dur, getElapsedOffset()));
+    const pct = Math.max(0, Math.min(100, (elapsed / dur) * 100));
+    const curStr = formatTime(elapsed);
+    const durStr = formatTime(dur);
+    seekFill.style.width = pct.toFixed(2) + '%';
+    seekThumb.style.left = pct.toFixed(2) + '%';
+    seekBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    curTimeEl.textContent = curStr;
+    durTimeEl.textContent = durStr;
+    miniProgressEl.style.width = pct.toFixed(2) + '%';
+    immSeekFill.style.width = pct.toFixed(2) + '%';
+    immSeekThumb.style.left = pct.toFixed(2) + '%';
+    immSeekBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    immCurTime.textContent = curStr;
+    immDurTime.textContent = durStr;
+  }
+
+  function seekToOffset(offsetSec: number): void {
+    const sec = sections[index];
+    if (!sec) return;
+    const clamped = Math.max(0, Math.min(offsetSec, sec.end - sec.time - 0.05));
+    if (!player.src && !currentClip) {
+      void activate(index, true, clamped);
+      return;
+    }
+    if (focus && !usingDirectRangeFallback) {
+      if (clamped < rangeStartRel || clamped > rangeEndRel) {
+        // User tapped outside active line clip -> switch to full-section range seamlessly
+        clipBaseOffset = 0;
+        rangeStartRel = 0;
+        rangeEndRel = sec.end - sec.time;
+        void activate(index, true, clamped, true);
+        return;
+      }
+      player.currentTime = Math.max(0, clamped - clipBaseOffset);
+    } else {
+      player.currentTime = sec.time + clamped;
+    }
+    if (player.paused) player.play().catch(() => {});
+    syncWordAlignment();
+  }
+
+  function toggleActivePlayback(): void {
+    if (!player.src && !currentClip) {
+      void activate(index, true, 0);
+      return;
+    }
+    if (player.paused || player.ended) {
+      player.play().catch((err: Error) => {
+        statusEl.textContent = err.name === 'NotAllowedError' ? t('statusPressPlay') : t('statusErrResume');
+      });
+    } else {
+      player.pause();
+    }
+  }
+
+  function bindScrubTarget(el: HTMLElement | null): void {
+    if (!el) return;
+    let dragging = false;
+    const scrubAt = (clientX: number) => {
+      const rect = el.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      const sec = sections[index];
+      seekToOffset(frac * Math.max(0.2, sec.end - sec.time));
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {}
+      scrubAt(e.clientX);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (dragging) scrubAt(e.clientX);
+    });
+    const endDrag = () => {
+      dragging = false;
+    };
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+  }
+  bindScrubTarget(seekBar);
+  bindScrubTarget(waveCanvasEl);
+  bindScrubTarget(immSeekBar);
+
+  seekBar.addEventListener('keydown', (e) => {
+    const sec = sections[index];
+    const dur = Math.max(0.2, sec.end - sec.time);
+    const cur = getElapsedOffset();
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      seekToOffset(cur + Math.min(3, dur * 0.1));
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      seekToOffset(cur - Math.min(3, dur * 0.1));
+    }
+  });
+
+  playHeroBtn.onclick = toggleActivePlayback;
+  muteBtn.onclick = () => {
+    player.muted = !player.muted;
+    muteBtn.setAttribute('aria-pressed', String(player.muted));
+    muteBtn.innerHTML = player.muted ? ICONS.volOff : ICONS.volOn;
+  };
+
+  function drawWaveform(): void {
+    if (!waveCanvasEl) return;
+    const ctx = waveCanvasEl.getContext('2d');
+    if (!ctx || !waveLevels.length) return;
+    const w = waveCanvasEl.clientWidth || 440;
+    const h = waveCanvasEl.clientHeight || 50;
+    const sc = Math.min(window.devicePixelRatio || 1, 2);
+    waveCanvasEl.width = Math.round(w * sc);
+    waveCanvasEl.height = Math.round(h * sc);
+    ctx.setTransform(sc, 0, 0, sc, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const sec = sections[index];
+    if (!sec) return;
+    const i0 = Math.floor(sec.time * 100);
+    const i1 = Math.min(waveLevels.length - 1, Math.ceil(sec.end * 100));
+    const bars = Math.max(24, Math.floor(w / 4));
+    const span = Math.max(1, i1 - i0);
+    const dur = Math.max(0.2, sec.end - sec.time);
+    const playedFrac = Math.max(0, Math.min(1, getElapsedOffset() / dur));
+    const isDark = document.documentElement.dataset.theme === 'dark';
+
+    for (let b = 0; b < bars; b++) {
+      const k = Math.min(waveLevels.length - 1, i0 + Math.floor((b / bars) * span));
+      const amp = Math.max(0.08, (waveLevels[k] || 0) / 255);
+      const bh = amp * (h - 8);
+      const x = (b / bars) * w;
+      const bw = Math.max(2, w / bars - 1.5);
+      const played = b / bars <= playedFrac;
+      ctx.fillStyle = played
+        ? isDark
+          ? '#e59247'
+          : '#733c4e'
+        : isDark
+          ? 'rgba(239,230,215,0.22)'
+          : 'rgba(115,60,78,0.2)';
+      ctx.fillRect(x, (h - bh) / 2, bw, bh);
+    }
+  }
+
+  function renderVerseGridRows(): void {
+    list.replaceChildren();
+    rows.length = 0;
+    sections.forEach((section, i) => {
+      const row = document.createElement('div');
+      row.className = 'verse';
+      row.innerHTML =
+        '<button type="button" class="verse-main">' +
+        '<span class="num"></span>' +
+        '<span class="vtext"><span class="vtitle"></span><span class="vsub"></span></span>' +
+        '</button>' +
+        '<span class="vtime"></span>' +
+        '<button type="button" class="verse-play"></button>' +
+        '<div class="vread-body" hidden></div>';
+
+      const mainBtn = row.querySelector<HTMLButtonElement>('.verse-main')!;
+      const playBtn = row.querySelector<HTMLButtonElement>('.verse-play')!;
+      const numEl = row.querySelector<HTMLElement>('.num')!;
+      const numLabel = String(i).padStart(2, '0');
+      const vtitleEl = row.querySelector<HTMLElement>('.vtitle')!;
+      const vsubEl = row.querySelector<HTMLElement>('.vsub')!;
+      const vtimeEl = row.querySelector<HTMLElement>('.vtime')!;
+      const vreadBody = row.querySelector<HTMLDivElement>('.vread-body')!;
+
+      vtimeEl.textContent = formatTime(section.time);
+      mainBtn.onclick = () => {
+        if (bookReadMode) return;
+        const auto = !player.paused || focus;
+        void activate(i, auto, 0);
+      };
+      playBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (bookReadMode) return;
+        if (i === index) toggleActivePlayback();
+        else void activate(i, true, 0);
+      };
+
+      list.appendChild(row);
+      rows.push({ row, mainBtn, playBtn, numEl, numLabel, vtitleEl, vsubEl, vtimeEl, vreadBody });
+    });
+  }
+
+  function syncMemorizationUI(): void {
+    for (const b of repBtns) {
+      const val = parseInt(b.dataset.rep || '1', 10);
+      b.setAttribute('aria-pressed', String(val === repeatCount));
+    }
+    if (repLineBtn) {
+      repLineBtn.setAttribute('aria-pressed', String(repeatUnit === 'line'));
+      repLineBtn.textContent = t('lineLoopLabel');
+    }
+    if (autoChBtn) {
+      autoChBtn.setAttribute('aria-pressed', String(autoNextCh));
+      autoChBtn.textContent = t('autoChLabel');
+    }
+    if (repBadge) {
+      if (repeatCount > 1 && focus) {
+        repBadge.textContent =
+          repeatUnit === 'line'
+            ? `${repeatIteration}/${repeatCount} · L${activeLineCursor + 1}`
+            : `${repeatIteration}/${repeatCount}`;
+      } else {
+        repBadge.textContent = '';
+      }
+    }
+  }
+
+  function renderReadView(): void {
+    const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
+    const isBoth = displayScript === 'both';
+    list.classList.toggle('read-mode', bookReadMode);
+    for (const b of rscriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
+    for (const b of rmoptBtns) {
+      const target = showReadMeanings ? meaningLang : 'off';
+      b.setAttribute('aria-pressed', String(b.dataset.mopt === target));
+    }
+    if (rtMeanGroup) rtMeanGroup.hidden = !HAS_MEANING();
+    if (rtWbwBtn) {
+      rtWbwBtn.setAttribute('aria-pressed', String(showWbw));
+      rtWbwBtn.hidden = !HAS_WBW();
+      rtWbwBtn.textContent = t('wbwPill');
+    }
+
+    rows.forEach(({ vreadBody }, i) => {
+      vreadBody.hidden = !bookReadMode;
+      if (!bookReadMode) return;
+      const sec = sections[i];
+      const g = groupSectionLines(sec, sk);
+      const frag = document.createDocumentFragment();
+
+      if (g.speaker) {
+        const sp = document.createElement('div');
+        sp.className = 'vread-speaker' + (sk === 'en' ? ' roman' : sk === 'sa' ? ' deva' : '');
+        sp.textContent = g.speaker;
+        frag.append(sp);
+      }
+
+      const linesWrap = document.createElement('div');
+      linesWrap.className = 'vread-lines' + (sk === 'en' ? ' roman' : sk === 'sa' ? ' deva' : '');
+      for (const l of g.lines) {
+        const d = document.createElement('div');
+        d.className = 'vread-line';
+        d.textContent = l;
+        linesWrap.append(d);
+      }
+      frag.append(linesWrap);
+
+      if (isBoth && g.saLines.length) {
+        const saWrap = document.createElement('div');
+        saWrap.className = 'vread-sa';
+        for (const sl of g.saLines) {
+          const d = document.createElement('div');
+          d.textContent = sl;
+          saWrap.append(d);
+        }
+        frag.append(saWrap);
+      }
+
+      if (showReadMeanings && HAS_MEANING()) {
+        const m = CHAPTER_INFO.meanings?.[i];
+        const useEn = meaningLang === 'en' ? Boolean(m?.en) : !m?.te && Boolean(m?.en);
+        const mTxt = useEn ? m?.en : m?.te;
+        if (mTxt) {
+          const mBox = document.createElement('div');
+          mBox.className = 'vread-meaning';
+          mBox.innerHTML = `<span class="vread-meaning-lbl">${t(useEn ? 'meanPrefixEn' : 'meanPrefixTe')}</span><span class="vread-meaning-text${useEn ? ' en' : ''}"></span>`;
+          mBox.querySelector('.vread-meaning-text')!.textContent = mTxt;
+          frag.append(mBox);
+        }
+      }
+
+      // Word-by-Word inside Book Read Mode when toggled ON
+      const tuples = chapter.words?.[i];
+      if (showWbw && Array.isArray(tuples) && tuples.length) {
+        const wBox = document.createElement('div');
+        wBox.className = 'wbw-panel';
+        const wGrid = document.createElement('div');
+        wGrid.className = 'wbw-grid';
+        renderWbwChips(wGrid, tuples, meaningLang, sk);
+        wBox.append(wGrid);
+        frag.append(wBox);
+      }
+
+      // Clean action bar in Read Book Mode: Play Audio in Listen Mode / Save Card PNG
+      const acts = document.createElement('div');
+      acts.className = 'vread-acts';
+      const pBtn = document.createElement('button');
+      pBtn.type = 'button';
+      pBtn.className = 'rv-act';
+      pBtn.innerHTML = ICONS.playSm + ' <span>' + t('actPlay') + '</span>';
+      pBtn.onclick = () => {
+        setBookReadMode(false);
+        void activate(i, true, 0);
+      };
+      const cBtn = document.createElement('button');
+      cBtn.type = 'button';
+      cBtn.className = 'rv-act';
+      cBtn.innerHTML = ICONS.image + ' <span>' + t('cardBtn') + '</span>';
+      cBtn.onclick = () => {
+        const m = CHAPTER_INFO.meanings?.[i];
+        const mTxt = (meaningLang === 'en' ? m?.en || m?.te : m?.te || m?.en) || '';
+        void exportOrShareVerseCard(
+          {
+            artUrl: sectionArtSrc(i),
+            refLabel: sectionRef(i),
+            chapterTitle: uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn,
+            speaker: g.speaker || undefined,
+            lines: g.lines,
+            meaningText: mTxt,
+            isTeluguText: sk === 'te',
+            isTeluguMeaning: meaningLang === 'te',
+          },
+          `gita-${chapter.slug}-${i}`,
+          showToast,
+          { shared: t('cardShared'), downloaded: t('cardDownloaded'), failed: t('cardFailed') },
+        );
+      };
+      acts.append(pBtn, cBtn);
+      frag.append(acts);
+
+      vreadBody.replaceChildren(frag);
+    });
+  }
+
+  function refreshVerseRows(): void {
+    const pk = displayScript === 'en' || displayScript === 'sa' ? displayScript : lastSingleScript === 'en' ? 'en' : 'te';
+    rows.forEach(({ vtitleEl, vsubEl }, i) => {
+      const sec = sections[i];
+      vtitleEl.textContent = secTitle(sec);
+      const subParts = (sec.phrases || [])
+        .map((ph) => (pk === 'sa' ? ph.sa : pk === 'en' ? ph.en : ph.te) || ph.te || '')
+        .filter(Boolean);
+      vsubEl.textContent = subParts.join(' ');
+      vsubEl.classList.toggle('roman', pk === 'en');
+      vsubEl.classList.toggle('deva', pk === 'sa');
+    });
+    renderReadView();
+    if (immSheetTab === 'chapter') renderImmChapterList();
+  }
+
+  function syncMeaningContent(): void {
+    if (!HAS_MEANING()) return;
+    const m = CHAPTER_INFO.meanings[index] || {};
+    const hasTe = Boolean(m.te);
+    const hasEn = Boolean(m.en);
+    const activeLang: MeaningLang = meaningLang === 'en' && hasEn ? 'en' : hasTe ? 'te' : hasEn ? 'en' : 'te';
+    const mText = activeLang === 'en' ? m.en || '' : m.te || '';
+    const baseSrc = t(activeLang === 'en' ? 'meaningSrcEn' : 'meaningSrcTe');
+    const srcText = m.ref ? `${baseSrc} · ${m.ref}` : baseSrc;
+    const noteStr = formatMeaningNote(m.note || '', activeLang);
+    shlokaMeaningSrc.textContent = srcText;
+    shlokaMeaningNote.textContent = noteStr;
+    shlokaMeaningText.textContent = mText;
+    shlokaMeaningText.classList.toggle('en', activeLang === 'en');
+    immMeaningSrc.textContent = srcText;
+    immMeaningNote.textContent = noteStr;
+    immMeaningText.textContent = mText;
+    immMeaningText.classList.toggle('en', activeLang === 'en');
+    const hasBoth = hasTe && hasEn;
+    shlokaMeaningLang.hidden = !hasBoth;
+    immMeaningLang.hidden = !hasBoth;
+    for (const b of mlangBtns) {
+      b.setAttribute('aria-pressed', String(b.dataset.mlang === activeLang));
+    }
+    if (immSheetTab === 'meaning') immLyricsBody.scrollTop = 0;
+  }
+
+  function syncMeaningVisibility(): void {
+    const m = CHAPTER_INFO.meanings?.[index];
+    const canShow = HAS_MEANING() && Boolean(m && (m.te || m.en));
+    meaningToggleBtn.hidden = !canShow;
+    meaningToggleBtn.innerHTML = ICONS.book + ' <span>' + t('meaningPill') + '</span><span class="mchev">' + ICONS.chevU + '</span>';
+    meaningToggleBtn.setAttribute('aria-pressed', String(showMeaning && canShow));
+    meaningToggleBtn.setAttribute('aria-expanded', String(showMeaning && canShow));
+    shlokaMeaningBox.hidden = !(showMeaning && canShow);
+  }
+
+  function syncWbwDrawer(): void {
+    const tuples = chapter.words?.[index];
+    const canShow = Array.isArray(tuples) && tuples.length > 0;
+    if (wbwToggleBtn) {
+      wbwToggleBtn.hidden = !canShow;
+      wbwToggleBtn.innerHTML = ICONS.words + ' <span>' + t('wbwPill') + '</span>';
+      wbwToggleBtn.setAttribute('aria-pressed', String(showWbw && canShow));
+    }
+    if (!shlokaWbwBox || !shlokaWbwGrid) return;
+    shlokaWbwBox.hidden = !(showWbw && canShow);
+    wbwChipEls = [];
+    if (showWbw && canShow && tuples) {
+      if (shlokaWbwTitle) shlokaWbwTitle.textContent = t('wbwTitle');
+      const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
+      const timed = getWordTimings(index, sk);
+      wbwChipEls = renderWbwChips(shlokaWbwGrid, tuples, meaningLang, sk, timed, (tSec) => seekToOffset(tSec));
+    } else {
+      shlokaWbwGrid.replaceChildren();
+    }
+  }
+
+  function updateImmersiveArt(i: number): void {
+    if (!HAS_ART()) return;
+    const src = sectionArtSrc(i);
+    immThumb.src = src;
+    immAmbient.style.backgroundImage = `url("${src}")`;
+    if (src !== immCurrentArtSrc) {
+      immCurrentArtSrc = src;
+      const incoming = immActiveLayer === 'A' ? immArtB : immArtA;
+      const outgoing = immActiveLayer === 'A' ? immArtA : immArtB;
+      incoming.onerror = () => {
+        incoming.src = './icons/gita-medallion.png';
+      };
+      incoming.src = src;
+      incoming.classList.add('show');
+      outgoing.classList.remove('show');
+      immActiveLayer = immActiveLayer === 'A' ? 'B' : 'A';
+    }
+    for (const offset of [1, -1, 2]) {
+      const ni = i + offset;
+      if (ni >= 0 && ni < sections.length) {
+        const psrc = sectionArtSrc(ni);
+        if (!immPreloadSet.has(psrc)) {
+          immPreloadSet.add(psrc);
+          const im = new Image();
+          im.src = psrc;
+        }
+      }
+    }
+  }
+
+  function renderImmChapterList(): void {
+    if (!immChList) return;
+    const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
+    const hasMean = HAS_MEANING();
+    immChSub.textContent = t('immTabAllLabel');
+    if (immChMeanBtn) {
+      immChMeanBtn.hidden = !hasMean;
+      immChMeanBtn.setAttribute('aria-pressed', String(showImmChMeanings));
+      immChMeanBtn.textContent = t('immChMeanBtn');
+    }
+    const frag = document.createDocumentFragment();
+    immChapterItems = sections.map((sec, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'imm-ch-item' + (i === index ? ' active' : '');
+
+      const top = document.createElement('div');
+      top.className = 'imm-ch-item-top';
+      const title = document.createElement('span');
+      title.className = 'imm-ch-item-title';
+      title.textContent = `${String(i).padStart(2, '0')} · ${secTitle(sec)}`;
+      const time = document.createElement('span');
+      time.className = 'imm-ch-item-time';
+      time.textContent = formatTime(sec.time);
+      top.append(title, time);
+      btn.append(top);
+
+      const g = groupSectionLines(sec, sk);
+      if (g.speaker) {
+        const sp = document.createElement('div');
+        sp.className = 'imm-ch-speaker' + (sk === 'en' ? ' roman' : sk === 'sa' ? ' deva' : '');
+        sp.textContent = g.speaker;
+        btn.append(sp);
+      }
+
+      const linesWrap = document.createElement('div');
+      linesWrap.className = 'imm-ch-lines' + (sk === 'en' ? ' roman' : sk === 'sa' ? ' deva' : '');
+      for (const lineText of g.lines) {
+        const d = document.createElement('div');
+        d.className = 'imm-ch-line';
+        d.textContent = lineText;
+        linesWrap.append(d);
+      }
+      btn.append(linesWrap);
+
+      if (displayScript === 'both' && g.saLines.length) {
+        const saDiv = document.createElement('div');
+        saDiv.className = 'imm-ch-sa';
+        saDiv.textContent = g.saLines.join(' ');
+        btn.append(saDiv);
+      }
+
+      if (showImmChMeanings && hasMean) {
+        const m = CHAPTER_INFO.meanings?.[i];
+        const useEn = meaningLang === 'en' ? Boolean(m?.en) : !m?.te && Boolean(m?.en);
+        const mTxt = useEn ? m?.en : m?.te;
+        if (mTxt) {
+          const mDiv = document.createElement('div');
+          mDiv.className = 'imm-ch-meaning' + (useEn ? ' en' : '');
+          mDiv.textContent = mTxt;
+          btn.append(mDiv);
+        }
+      }
+
+      btn.onclick = () => {
+        void activate(i, true, 0);
+        if (window.innerWidth < 860) {
+          setImmSheetTab('shloka');
+          toggleImmLyrics(false);
+        }
+      };
+      frag.append(btn);
+      return btn;
+    });
+    immChList.replaceChildren(frag);
+  }
+
+  function syncImmChapterActive(): void {
+    immChapterItems.forEach((btn, i) => btn.classList.toggle('active', i === index));
+  }
+
+  function setImmSheetTab(tab: 'shloka' | 'meaning' | 'chapter'): void {
+    if (tab === 'meaning' && !HAS_MEANING()) tab = 'shloka';
+    immSheetTab = tab;
+    const isMeaning = tab === 'meaning';
+    const isChapter = tab === 'chapter';
+    immTabShloka.setAttribute('aria-selected', String(tab === 'shloka'));
+    immTabMeaning.setAttribute('aria-selected', String(isMeaning));
+    immTabChapter.setAttribute('aria-selected', String(isChapter));
+    immLyricsPane.hidden = tab !== 'shloka';
+    immMeaningPane.hidden = !isMeaning;
+    immChapterPane.hidden = !isChapter;
+    if (isChapter) {
+      renderImmChapterList();
+      requestAnimationFrame(() => immChapterItems[index]?.scrollIntoView({ block: 'nearest' }));
+    } else {
+      immLyricsBody.scrollTop = 0;
+    }
+    syncImmListButtonState();
+  }
+
+  function syncImmListButtonState(): void {
+    const isChapterOpen = immSheetTab === 'chapter' && immLyricsCard.classList.contains('expanded');
+    immListToggleBtn.setAttribute('aria-pressed', String(isChapterOpen));
+  }
+
+  function toggleImmLyrics(forceExpand?: boolean): void {
+    const exp =
+      typeof forceExpand === 'boolean'
+        ? (immLyricsCard.classList.toggle('expanded', forceExpand), forceExpand)
+        : immLyricsCard.classList.toggle('expanded');
+    immLyricsToggle.setAttribute('aria-expanded', String(exp));
+    syncImmListButtonState();
+  }
+
+  function renderShloka(section: Section, animDir = 0): void {
+    const mainKey = resolveActiveScriptKey(displayScript, lastSingleScript);
+    const showBoth = displayScript === 'both';
+    const words = getWordTimings(index, mainKey);
+
+    shlokaSpeakerEl.classList.toggle('deva', mainKey === 'sa');
+    shlokaSpeakerEl.classList.toggle('roman', mainKey === 'en');
+    shlokaSpeakerEl.replaceChildren();
+    shlokaLinesEl.classList.toggle('deva', mainKey === 'sa');
+    shlokaLinesEl.classList.toggle('roman', mainKey === 'en');
+    shlokaLinesEl.classList.remove('anim-next', 'anim-prev');
+    if (animDir) {
+      void shlokaLinesEl.offsetWidth;
+      shlokaLinesEl.classList.add(animDir > 0 ? 'anim-next' : 'anim-prev');
+    }
+    shlokaLinesEl.replaceChildren();
+    miniTrack.classList.toggle('deva', mainKey === 'sa');
+    miniTrack.classList.toggle('roman', mainKey === 'en');
+    miniTrack.replaceChildren();
+    miniTrack.style.transform = 'translate3d(0,0,0)';
+
+    immFloatSpeaker.classList.toggle('deva', mainKey === 'sa');
+    immFloatSpeaker.classList.toggle('roman', mainKey === 'en');
+    immFloatSpeaker.replaceChildren();
+    immFloatLine.replaceChildren();
+    immFullShloka.classList.toggle('deva', mainKey === 'sa');
+    immFullShloka.classList.toggle('roman', mainKey === 'en');
+    immFullShloka.replaceChildren();
+
+    immFloatLinesMap = new Map();
+    currentWordEls = [];
+
+    const lineContainers = new Map<number, HTMLDivElement>();
+    const immFullLineContainers = new Map<number, HTMLDivElement>();
+    let lastLine: number | null = null;
+
+    for (const w of words) {
+      const cardEl = document.createElement('span');
+      if (!w.isPunct) {
+        cardEl.className = 'sword upcoming';
+        cardEl.title = t('wordTitle');
+        cardEl.onclick = (ev) => {
+          const parentLine = cardEl.closest('.shloka-line');
+          if (parentLine?.classList.contains('masked') && !parentLine.classList.contains('revealed')) {
+            ev.stopPropagation();
+            parentLine.classList.add('revealed');
+            return;
+          }
+          seekToOffset(w.tStart);
+        };
+      }
+      cardEl.textContent = w.text;
+
+      let immFEl: HTMLSpanElement | null = null;
+      let immFullEl: HTMLSpanElement | null = null;
+      if (HAS_ART()) {
+        immFEl = document.createElement('span');
+        immFullEl = document.createElement('span');
+        immFEl.textContent = w.text;
+        immFullEl.textContent = w.text;
+        if (!w.isPunct) {
+          immFEl.className = 'iword';
+          immFEl.onclick = () => seekToOffset(w.tStart);
+          immFullEl.className = 'iword';
+          immFullEl.onclick = () => seekToOffset(w.tStart);
+        }
+      }
+
+      if (w.line === -1) {
+        if (shlokaSpeakerEl.childNodes.length) shlokaSpeakerEl.append(' ');
+        shlokaSpeakerEl.append(cardEl);
+        if (HAS_ART()) {
+          if (immFloatSpeaker.childNodes.length) immFloatSpeaker.append(' ');
+          if (immFEl) immFloatSpeaker.append(immFEl);
+          let sp = immFullLineContainers.get(-1);
+          if (!sp) {
+            sp = document.createElement('div');
+            sp.className = 'imm-full-line';
+            sp.style.color = '#f0c67a';
+            sp.style.fontSize = '0.84em';
+            sp.style.fontWeight = '600';
+            immFullLineContainers.set(-1, sp);
+            immFullShloka.append(sp);
+          }
+          if (immFullEl) sp.append(immFullEl);
+        }
+      } else {
+        let lc = lineContainers.get(w.line);
+        if (!lc) {
+          lc = document.createElement('div');
+          lc.className = 'shloka-line' + (quizMode ? ' masked' : '');
+          if (quizMode) {
+            lc.onclick = () => lc!.classList.toggle('revealed');
+          }
+          lineContainers.set(w.line, lc);
+          shlokaLinesEl.append(lc);
+        }
+        lc.append(cardEl);
+
+        if (HAS_ART()) {
+          let fl = immFloatLinesMap.get(w.line);
+          if (!fl) {
+            fl = document.createElement('div');
+            fl.className = 'imm-line-group' + (mainKey === 'sa' ? ' deva' : mainKey === 'en' ? ' roman' : '');
+            immFloatLinesMap.set(w.line, fl);
+            immFloatLine.append(fl);
+          }
+          if (immFEl) fl.append(immFEl);
+
+          let ffl = immFullLineContainers.get(w.line);
+          if (!ffl) {
+            ffl = document.createElement('div');
+            ffl.className = 'imm-full-line';
+            immFullLineContainers.set(w.line, ffl);
+            immFullShloka.append(ffl);
+          }
+          if (immFullEl) ffl.append(immFullEl);
+        }
+      }
+
+      if (lastLine !== null && w.line !== lastLine && lastLine === -1) {
+        const sep = document.createElement('span');
+        sep.className = 'mword sep';
+        sep.textContent = '·';
+        miniTrack.append(sep);
+      }
+      lastLine = w.line;
+
+      const miniEl = document.createElement('span');
+      miniEl.className = w.isPunct ? 'mword sep' : 'mword';
+      miniEl.textContent = w.text;
+      if (!w.isPunct) {
+        miniEl.title = t('wordTitle');
+        miniEl.onclick = () => seekToOffset(w.tStart);
+      }
+      miniTrack.append(miniEl);
+
+      if (!w.isPunct) {
+        currentWordEls.push({ word: w, cardEl, miniEl, immFEl, immFullEl });
+      }
+    }
+
+    shlokaSaSubEl.replaceChildren();
+    shlokaSaSubEl.hidden = !showBoth;
+    immFloatSa.replaceChildren();
+    immFloatSa.hidden = !showBoth;
+    immFullSa.replaceChildren();
+    immFullSa.hidden = !showBoth;
+    if (showBoth) {
+      const byLine = new Map<number, string[]>();
+      for (const ph of section.phrases || []) {
+        const arr = byLine.get(ph.line) || [];
+        arr.push(ph.sa);
+        byLine.set(ph.line, arr);
+      }
+      for (const [ln, arr] of byLine.entries()) {
+        const txt = ln === -1 ? arr.join(' ') + ':' : arr.join(' ');
+        const d = document.createElement('div');
+        d.textContent = txt;
+        shlokaSaSubEl.append(d);
+        if (HAS_ART()) {
+          const d2 = document.createElement('div');
+          d2.textContent = txt;
+          immFullSa.append(d2);
+        }
+      }
+    }
+
+    if (quizToggleBtn) {
+      quizToggleBtn.setAttribute('aria-pressed', String(quizMode));
+      quizToggleBtn.innerHTML = ICONS.eye + ' <span>' + t('quizBtn') + '</span>';
+    }
+    if (quizBanner) {
+      quizBanner.hidden = !quizMode;
+      if (quizHintText) quizHintText.textContent = t('quizHint');
+      if (quizRevealAllBtn) quizRevealAllBtn.textContent = t('quizRevealAll');
+    }
+
+    updateImmersiveArt(index);
+    syncMeaningContent();
+    syncMeaningVisibility();
+    syncWbwDrawer();
+    syncPlaybackUI();
+    syncWordAlignment();
+  }
+
+  function syncWordAlignment(): void {
+    syncPlayerTransport();
+    drawWaveform();
+    if (!currentWordEls.length) return;
+    const elapsed = getElapsedOffset();
+    const activeRun = !player.paused || elapsed > 0.15;
+
+    let activeIdx = -1;
+    if (activeRun) {
+      for (let k = 0; k < currentWordEls.length; k++) {
+        const { tStart, tEnd } = currentWordEls[k].word;
+        if (elapsed >= tStart && elapsed <= tEnd) {
+          activeIdx = k;
+          break;
+        }
+        if (elapsed > tEnd) activeIdx = k;
+      }
+    }
+
+    for (let k = 0; k < currentWordEls.length; k++) {
+      const { cardEl, miniEl, immFEl, immFullEl } = currentWordEls[k];
+      const isActive = activeRun && k === activeIdx;
+      const isPast = activeRun && k < activeIdx;
+      cardEl.classList.toggle('active', isActive);
+      cardEl.classList.toggle('past', isPast);
+      cardEl.classList.toggle('upcoming', !isActive && !isPast);
+      miniEl.classList.toggle('active', isActive);
+      miniEl.classList.toggle('past', isPast);
+      immFEl?.classList.toggle('active', isActive);
+      immFEl?.classList.toggle('past', isPast);
+      immFullEl?.classList.toggle('active', isActive);
+      immFullEl?.classList.toggle('past', isPast);
+    }
+
+    if (wbwChipEls.length && currentWordEls.length) {
+      const mapped =
+        activeIdx >= 0
+          ? Math.min(wbwChipEls.length - 1, Math.round((activeIdx / Math.max(1, currentWordEls.length - 1)) * (wbwChipEls.length - 1)))
+          : -1;
+      wbwChipEls.forEach((chip, ci) => chip.classList.toggle('active', activeRun && ci === mapped));
+    }
+
+    if (HAS_ART() && immFloatLinesMap.size) {
+      let targetLine: number | null = null;
+      if (activeIdx >= 0 && currentWordEls[activeIdx].word.line >= 0) {
+        targetLine = currentWordEls[activeIdx].word.line;
+      } else {
+        for (const ln of immFloatLinesMap.keys()) {
+          if (ln >= 0) {
+            targetLine = ln;
+            break;
+          }
+        }
+      }
+      for (const [ln, el] of immFloatLinesMap.entries()) {
+        el.classList.toggle('is-active-line', ln === targetLine);
+      }
+      if (!immFloatSa.hidden && targetLine !== null) {
+        immFloatSa.textContent = (sections[index].phrases || [])
+          .filter((p) => p.line === targetLine)
+          .map((p) => p.sa)
+          .join(' ');
+      }
+    }
+
+    const viewW = miniLine.clientWidth;
+    const trackW = miniTrack.scrollWidth;
+    if (viewW > 0 && trackW > viewW) {
+      let targetX = 0;
+      if (activeIdx >= 0) {
+        const item = currentWordEls[activeIdx];
+        const w = item.word;
+        const frac = Math.max(0, Math.min(1, (elapsed - w.tStart) / Math.max(0.08, w.tEnd - w.tStart)));
+        const anchor = item.miniEl.offsetLeft + item.miniEl.offsetWidth * (0.2 + 0.6 * frac);
+        targetX = anchor - viewW * 0.42;
+      }
+      const maxScroll = Math.max(0, trackW - viewW);
+      miniTrack.style.transform = `translate3d(${-Math.max(0, Math.min(maxScroll, targetX)).toFixed(1)}px, 0, 0)`;
+    } else {
+      miniTrack.style.transform = 'translate3d(0, 0, 0)';
+    }
+  }
+
+  let wordRaf = 0;
+  function wordLoop(): void {
+    cancelAnimationFrame(wordRaf);
+    syncWordAlignment();
+    if (!player.paused && !player.ended && !document.hidden) {
+      wordRaf = requestAnimationFrame(wordLoop);
+    }
+  }
+
+  function syncPlaybackUI(): void {
+    const playing = !player.paused && !player.ended;
+    const sec = sections[index];
+    if (!sec) return;
+    const secLbl = secTitle(sec);
+    const offset = getElapsedOffset();
+    const pausedMid = player.paused && !player.ended && offset > 0.35 && offset < sec.end - sec.time - 0.25;
+    const atStart = index === 0;
+    const atEnd = index === sections.length - 1;
+
+    soundCard.classList.toggle('playing', playing);
+    playHeroBtn.innerHTML = playing ? ICONS.pause : ICONS.play;
+    playHeroBtn.setAttribute('aria-label', playing ? t('actPause') : t('actPlay'));
+    playHeroBtn.setAttribute('aria-pressed', String(playing));
+    muteBtn.innerHTML = player.muted ? ICONS.volOff : ICONS.volOn;
+    muteBtn.setAttribute('aria-pressed', String(player.muted));
+
+    rows.forEach(({ row, playBtn, numEl, numLabel }, n) => {
+      const isSel = n === index;
+      const isPlay = isSel && playing;
+      const isPausedMid = isSel && pausedMid;
+      const rowLbl = secTitle(sections[n]);
+      row.classList.toggle('selected', isSel);
+      row.classList.toggle('playing', isPlay);
+      row.classList.toggle('paused-mid', isPausedMid);
+      numEl.innerHTML = isPlay ? ICONS.eqBars : numLabel;
+      playBtn.innerHTML = isPlay ? ICONS.pauseSm : ICONS.playSm;
+      playBtn.setAttribute('aria-pressed', String(isPlay));
+      if (isPlay) {
+        playBtn.setAttribute('aria-label', `${t('actPause')} ${rowLbl}`);
+        playBtn.title = t('actPause');
+      } else if (isPausedMid) {
+        playBtn.setAttribute('aria-label', `${t('actContinue')} ${rowLbl}`);
+        playBtn.title = t('actContinue');
+      } else {
+        playBtn.setAttribute('aria-label', `${t('actPlay')} ${rowLbl}`);
+        playBtn.title = t('actPlay');
+      }
+    });
+
+    prevShlokaBtn.disabled = atStart;
+    prevShlokaBtn.title = t('prevShlokaTitle');
+    prevShlokaBtn.setAttribute('aria-label', t('prevShlokaTitle'));
+    nextShlokaBtn.disabled = atEnd;
+    nextShlokaBtn.title = t('nextShlokaTitle');
+    nextShlokaBtn.setAttribute('aria-label', t('nextShlokaTitle'));
+
+    document.getElementById('trackTitle')!.textContent = secLbl;
+    document.getElementById('stepCount')!.textContent = `${index + 1} / ${sections.length}`;
+    nextBtn.disabled = false;
+    nextBtn.innerHTML = (atEnd ? (uiLang === 'te' ? CHAPTER_INFO.nextBtnTe : CHAPTER_INFO.nextBtnEn) : t('nextVerse')) + ICONS.nextArrow;
+    miniTitle.textContent = secLbl;
+    miniState.textContent = playing ? t('statePlaying') : pausedMid ? t('statePaused') : '';
+    miniPlayBtn.innerHTML = playing ? t('miniPauseHtml') : pausedMid ? t('miniContinueHtml') : t('miniPlayHtml');
+    miniPrevBtn.disabled = atStart;
+    miniPrevBtn.innerHTML = ICONS.chevL;
+    miniRestartBtn.innerHTML = ICONS.replay;
+    miniNextBtn.disabled = false;
+    miniNextBtn.innerHTML = atEnd
+      ? `${ICONS.chevR} <span>${uiLang === 'te' ? CHAPTER_INFO.miniNextChTe : CHAPTER_INFO.miniNextChEn}</span>`
+      : t('miniNextHtml');
+    miniTopBtn.innerHTML = t('miniTopHtml');
+
+    if (HAS_ART()) {
+      const stepStr = `${index + 1} / ${sections.length}`;
+      immTopKicker.textContent = uiLang === 'te' ? CHAPTER_INFO.cbNumTe : CHAPTER_INFO.cbNumEn;
+      immTopSub.textContent = `${uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn} · ${stepStr}`;
+      immTitle.textContent = secLbl;
+      immSub.textContent = `${uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn} · ${stepStr}`;
+      immLyricsStep.textContent = stepStr;
+      immPlayBtn.innerHTML = playing
+        ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>'
+        : '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8v14.4a1 1 0 0 0 1.5.86l11.5-7.2a1 1 0 0 0 0-1.72L8 3.94a1 1 0 0 0-1.5.86Z"/></svg>';
+      immPrevBtn.disabled = atStart;
+      immPrevBtn.innerHTML = ICONS.prevTrack;
+      immNextBtn.innerHTML = ICONS.nextTrack;
+      immLoopBtn.innerHTML = ICONS.loop;
+      immLoopBtn.setAttribute('aria-pressed', String(focus));
+      immSpeedBtn.textContent = `${Number(player.playbackRate || 1)}×`;
+      immScriptBtn.textContent =
+        (displayScript === 'te' ? 'తెలుగు' : displayScript === 'en' ? 'English' : displayScript === 'sa' ? 'संस्कृतम्' : t('bothBtn')) + ' ↻';
+      if (immSheetTab === 'chapter') syncImmChapterActive();
+    }
+    syncMemorizationUI();
+    syncPlayerTransport();
+  }
+
+  function select(i: number): void {
+    index = Math.max(0, Math.min(sections.length - 1, i));
+    rows.forEach(({ mainBtn }, n) => mainBtn.setAttribute('aria-current', String(n === index)));
+    document.getElementById('trackTitle')!.textContent = secTitle(sections[index]);
+    document.getElementById('trackSub')!.textContent = '';
+    const dir = pendingAnimDir;
+    pendingAnimDir = 0;
+    renderShloka(sections[index], dir);
+    saveLastPos();
+    syncBookmarkUI();
+    syncMediaSession();
+    practice.onSectionChange(index);
+  }
+  window.select = select;
+
+  async function decodeRecording(url = chapterURL): Promise<AudioBuffer> {
+    if (decodedCache.has(url)) return decodedCache.get(url)!;
+    const p = (async () => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const AC = window.OfflineAudioContext || (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+      const context = new AC(2, 1, 24000);
+      return context.decodeAudioData(await response.arrayBuffer());
+    })();
+    decodedCache.set(url, p);
+    try {
+      return await p;
+    } catch (e) {
+      decodedCache.delete(url);
+      throw e;
+    }
+  }
+
+  async function activate(i: number, autoplay: boolean, offset: number, preserveRep = false): Promise<void> {
+    const request = ++revision;
+    if (!preserveRep) {
+      repeatIteration = 1;
+      activeLineCursor = 0;
+    }
+    isActivatingPlay = Boolean(autoplay);
+    player.pause();
+    select(i);
+    const sec = sections[index];
+    const secDur = Math.max(0.2, sec.end - sec.time);
+
+    // Determine active [rangeStartRel, rangeEndRel] (whole shloka or active line)
+    let rStart = 0;
+    let rEnd = secDur;
+    if (focus && repeatUnit === 'line') {
+      const lr = getLineRanges(index);
+      if (lr.length) {
+        const activeR = lr[Math.min(activeLineCursor, lr.length - 1)];
+        rStart = activeR.start;
+        rEnd = activeR.end;
+      }
+    }
+    rangeStartRel = rStart;
+    rangeEndRel = rEnd;
+    clipBaseOffset = rStart;
+    const position = Math.max(0, Math.min(offset, secDur - 0.001));
+
+    try {
+      let clip: string | null = null;
+      usingDirectRangeFallback = false;
+      if (focus) {
+        statusEl.textContent = t('statusPreparing');
+        try {
+          decodedChapter = decodeRecording(chapterURL);
+          const buffer = await decodedChapter;
+          if (request !== revision) return;
+          clip = makeClip(buffer, sec.time + rStart, sec.time + rEnd);
+        } catch {
+          // Graceful fallback (e.g. local file:// Explorer view where fetch() is CORS-restricted)
+          if (request !== revision) return;
+          usingDirectRangeFallback = true;
+          clipBaseOffset = 0;
+        }
+      }
+      const oldClip = currentClip;
+      currentClip = clip;
+      // Native loop ONLY when focus && repeatCount === 1 && not using file:// direct range fallback
+      player.loop = focus && !usingDirectRangeFallback && repeatCount === 1;
+      const targetSrc = clip || chapterURL;
+      if (clip || player.getAttribute('src') !== chapterURL) {
+        player.src = targetSrc;
+      }
+      if (oldClip) URL.revokeObjectURL(oldClip);
+
+      if (focus && !usingDirectRangeFallback) {
+        player.currentTime = Math.max(0, Math.min(rEnd - rStart - 0.05, position - rStart));
+      } else {
+        player.currentTime = sec.time + (focus && repeatUnit === 'line' && offset === 0 ? rStart : position);
+      }
+
+      statusEl.textContent = t(focus ? 'statusFocus' : 'statusCont');
+      if (autoplay && request === revision && !bookReadMode) await player.play();
+    } catch (err) {
+      if (request === revision) {
+        statusEl.textContent = (err as Error).name === 'NotAllowedError' ? t('statusPressPlay') : t('statusErrLoad');
+      }
+    } finally {
+      if (request === revision) isActivatingPlay = false;
+      syncPlaybackUI();
+      syncWordAlignment();
+    }
+  }
+
+  function handleRangeCycleComplete(): void {
+    const lr = repeatUnit === 'line' ? getLineRanges(index) : [];
+    if (repeatIteration < repeatCount) {
+      repeatIteration++;
+      syncMemorizationUI();
+      if (usingDirectRangeFallback) {
+        player.currentTime = sections[index].time + rangeStartRel;
+      } else {
+        player.currentTime = 0;
+      }
+      player.play().catch(() => {});
+      return;
+    }
+
+    if (repeatUnit === 'line' && activeLineCursor + 1 < lr.length) {
+      activeLineCursor++;
+      repeatIteration = 1;
+      void activate(index, true, lr[activeLineCursor].start, true);
+      return;
+    }
+
+    // Completed all repetitions for this shloka (or repeatCount === 1 fallback)
+    if (repeatCount > 1) {
+      if (index + 1 < sections.length) {
+        pendingAnimDir = 1;
+        void activate(index + 1, true, 0);
+      } else if (autoNextCh) {
+        void goNextChapter(true);
+      }
+      return;
+    }
+
+    if (usingDirectRangeFallback) {
+      // Infinite single-shloka focus loop under file://
+      player.currentTime = sections[index].time + rangeStartRel;
+      player.play().catch(() => {});
+    }
+  }
+
+  async function goNextChapter(autoplayNext = true): Promise<void> {
+    const nextHref = CHAPTER_INFO.nextHref || 'index.html';
+    if (location.protocol === 'file:' || nextHref === 'index.html') {
+      if (autoplayNext && nextHref !== 'index.html') {
+        try {
+          sessionStorage.setItem('gita_autoplay_next', '1');
+        } catch {}
+      }
+      window.location.href = nextHref;
+      return;
+    }
+
+    // Seamless Single-Audio-Element SPA Handoff on http:/https: (preserves mobile/lockscreen playback!)
+    try {
+      const res = await fetch(nextHref);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const dataEl = doc.getElementById('gita-chapter-data');
+      if (!dataEl?.textContent) throw new Error('Missing chapter payload');
+      const nextChapter = JSON.parse(dataEl.textContent) as ChapterData;
+
+      chapter = nextChapter;
+      sections = chapter.sections;
+      CHAPTER_INFO = chapter.info;
+      waveLevels = decodeWaveInk(chapter.waveInk);
+      chapterURL = chapter.audio;
+      decodedChapter = null;
+      phraseTimelinesCache.clear();
+      immCurrentArtSrc = '';
+      renderVerseGridRows();
+      populateMenus();
+      history.pushState({ file: chapter.file }, '', nextHref);
+      applyUIMode(uiMode, false);
+      await activate(0, autoplayNext, 0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      if (autoplayNext) {
+        try {
+          sessionStorage.setItem('gita_autoplay_next', '1');
+        } catch {}
+      }
+      window.location.href = nextHref;
+    }
+  }
+
+  function goNextOrChapter(): void {
+    if (index + 1 < sections.length) void activate(index + 1, true, 0);
+    else void goNextChapter(!player.paused || autoNextCh);
+  }
+
+  function stepShloka(delta: number, forcePlay: boolean | null = null): void {
+    const nextIdx = index + delta;
+    if (nextIdx < 0) {
+      statusEl.textContent = uiLang === 'te' ? CHAPTER_INFO.toastStartTe : CHAPTER_INFO.toastStartEn;
+      return;
+    }
+    if (nextIdx >= sections.length) {
+      statusEl.textContent = uiLang === 'te' ? CHAPTER_INFO.toastEndTe : CHAPTER_INFO.toastEndEn;
+      return;
+    }
+    const keepPlaying = forcePlay !== null ? forcePlay : !player.paused && !player.ended;
+    pendingAnimDir = delta;
+    void activate(nextIdx, keepPlaying, 0);
+  }
+
+  function populateMenus(): void {
+    const buildMenu = (menuEl: HTMLElement, cls: string, forReader: boolean) => {
+      menuEl.replaceChildren();
+      ALL_CHAPTERS.forEach((ch, idx) => {
+        if (idx === 1 || idx === 19) {
+          const sep = document.createElement('div');
+          sep.className = 'top-ch-sep';
+          menuEl.appendChild(sep);
+        }
+        const a = document.createElement('a');
+        a.className = cls;
+        a.href = forReader ? `${ch.file}?view=read` : ch.file;
+        a.setAttribute('role', 'menuitem');
+        a.setAttribute('aria-current', String(ch.n === CHAPTER_INFO.num));
+        const tag = ch.n === 0 ? '★' : ch.n === 19 ? '✦' : String(ch.n).padStart(2, '0');
+        a.innerHTML = `<b>${tag}</b><span>${uiLang === 'te' ? ch.teTitle : ch.enTitle}</span>`;
+        menuEl.appendChild(a);
+      });
+      if (!forReader) {
+        const sep = document.createElement('div');
+        sep.className = 'top-ch-sep';
+        menuEl.appendChild(sep);
+        const homeA = document.createElement('a');
+        homeA.className = cls;
+        homeA.href = 'index.html';
+        homeA.setAttribute('role', 'menuitem');
+        homeA.innerHTML = `<b>⌂</b><span>${t('navHome')}</span>`;
+        const fullA = document.createElement('a');
+        fullA.className = cls;
+        fullA.href = 'reader.html';
+        fullA.setAttribute('role', 'menuitem');
+        fullA.innerHTML = `<b>☰</b><span>${t('navFullBook')}</span>`;
+        menuEl.append(homeA, fullA);
+      }
+    };
+
+    buildMenu(topChMenu, 'top-ch-opt', false);
+    buildMenu(readerChMenu, 'rt-pick-opt', true);
+
+    const chip =
+      CHAPTER_INFO.num === 0
+        ? uiLang === 'te'
+          ? 'ధ్యానం'
+          : 'Dhyana'
+        : CHAPTER_INFO.num === 19
+          ? uiLang === 'te'
+            ? 'మాహాత్మ్యం'
+            : 'Mahatmyam'
+          : uiLang === 'te'
+            ? `అ. ${CHAPTER_INFO.num}`
+            : `Ch ${CHAPTER_INFO.num}`;
+    topChBtn.innerHTML = '<span>' + chip + '</span> ' + ICONS.chevD;
+
+    const rLabel =
+      CHAPTER_INFO.num === 0
+        ? uiLang === 'te'
+          ? CHAPTER_INFO.cbNameTe
+          : 'Dhyana Shlokas'
+        : CHAPTER_INFO.num === 19
+          ? uiLang === 'te'
+            ? CHAPTER_INFO.cbNameTe
+            : 'Gita Mahatmyam'
+          : uiLang === 'te'
+            ? `${CHAPTER_INFO.num}. ${CHAPTER_INFO.cbNameTe}`
+            : `Ch ${CHAPTER_INFO.num} · ${CHAPTER_INFO.cbNameEn}`;
+    readerChBtn.innerHTML = '<span>' + rLabel + '</span> ' + ICONS.chevD;
+
+    // Book Prev/Next chapter footer buttons
+    const curPos = ALL_CHAPTERS.findIndex((c) => c.n === CHAPTER_INFO.num);
+    if (curPos > 0) {
+      const pCh = ALL_CHAPTERS[curPos - 1];
+      bookPrevBtn.hidden = false;
+      bookPrevBtn.href = `${pCh.file}?view=read`;
+      bookPrevBtn.innerHTML = ICONS.chevL + ' <span>' + (uiLang === 'te' ? pCh.teTitle : pCh.enTitle) + '</span>';
+    } else {
+      bookPrevBtn.hidden = true;
+    }
+    if (curPos >= 0 && curPos + 1 < ALL_CHAPTERS.length) {
+      const nCh = ALL_CHAPTERS[curPos + 1];
+      bookNextBtn.href = bookReadMode ? `${nCh.file}?view=read` : nCh.file;
+      bookNextBtn.innerHTML = '<span>' + (uiLang === 'te' ? nCh.teTitle : nCh.enTitle) + '</span> ' + ICONS.chevR;
+    } else {
+      bookNextBtn.href = 'index.html';
+      bookNextBtn.innerHTML = '<span>' + t('bookLibraryLabel') + '</span> ' + ICONS.chevR;
+    }
+    bookTopBtn.innerHTML = ICONS.up + ' <span>' + t('bookTopLabel') + '</span>';
+    rtPrintBtn.innerHTML = ICONS.print + ' <span>' + t('printPdf') + '</span>';
+  }
+
+  function setScriptButtonsUI(): void {
+    for (const b of scriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
+    for (const b of rscriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
+  }
+
+  function setReadScale(s: number, persist = true): void {
+    readScale = Math.max(0.8, Math.min(1.45, Math.round(s * 20) / 20));
+    document.documentElement.style.setProperty('--read-scale', readScale.toFixed(2));
+    rtFontVal.textContent = Math.round(readScale * 100) + '%';
+    if (persist) setSavedReadScale(readScale);
+  }
+
+  function setBookReadMode(enabled: boolean): void {
+    const wasMode = bookReadMode;
+    bookReadMode = Boolean(enabled);
+    document.body.classList.toggle('book-read-mode', bookReadMode);
+    if (bookReadMode && !wasMode) {
+      wasPlayingBeforeRead = !player.paused && !player.ended;
+      if (wasPlayingBeforeRead) player.pause();
+    }
+    chModeListenBtn.setAttribute('aria-pressed', String(!bookReadMode));
+    chModeReadBtn.setAttribute('aria-pressed', String(bookReadMode));
+    readerToolbar.hidden = !bookReadMode;
+    bookChapterNav.hidden = false;
+    document.getElementById('listHeading')!.textContent = t(bookReadMode ? 'listHeadingRead' : 'listHeading');
+    document.getElementById('listSub')!.textContent = t(bookReadMode ? 'listSubRead' : 'listSub');
+    renderReadView();
+    updateMiniBarVisibility();
+    populateMenus();
+    saveLastPos();
+    if (!bookReadMode && wasMode && wasPlayingBeforeRead) {
+      wasPlayingBeforeRead = false;
+      toggleActivePlayback();
+      requestAnimationFrame(updateMiniBarVisibility);
+    }
+  }
+
+  function applyUIMode(mode: UiMode, persist = true): void {
+    if (!MODES[mode]) mode = 'en-te';
+    uiMode = mode;
+    uiLang = MODES[mode].ui;
+    displayScript = MODES[mode].script;
+    lastSingleScript = displayScript === 'en' ? 'en' : 'te';
+    meaningLang = mode === 'en-en' ? 'en' : 'te';
+    if (persist) setSavedUiMode(mode);
+
+    document.documentElement.lang = uiLang === 'te' ? 'te' : 'en';
+    document.title = uiLang === 'te' ? CHAPTER_INFO.docTitleTe : CHAPTER_INFO.docTitleEn;
+    document.getElementById('brandTitle')!.textContent = t('brandTitle');
+    document.getElementById('brandSub')!.textContent = uiLang === 'te' ? CHAPTER_INFO.brandSubTe : CHAPTER_INFO.brandSubEn;
+    document.getElementById('topNote')!.textContent = t('topNote');
+    const backEl = document.getElementById('backLink')!;
+    backEl.innerHTML = ICONS.back + ' <span>' + (window.innerWidth <= 600 ? t('backLinkShort') : t('backLink')) + '</span>';
+    langBtnLabel.textContent = MODES[mode].pill;
+    document.getElementById('langMenuHead')!.textContent = t('langMenuHead');
+    for (const el of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
+      const k = el.getAttribute('data-i18n') as keyof (typeof I18N_BASE)['en'];
+      const val = k ? I18N_BASE[uiLang][k] : '';
+      if (typeof val === 'string') el.textContent = val;
+    }
+    for (const opt of langOpts) opt.setAttribute('aria-checked', String(opt.dataset.mode === mode));
+
+    document.getElementById('cbNum')!.textContent = uiLang === 'te' ? CHAPTER_INFO.cbNumTe : CHAPTER_INFO.cbNumEn;
+    document.getElementById('cbName')!.textContent = uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn;
+    document.getElementById('heroTitle')!.innerHTML = uiLang === 'te' ? CHAPTER_INFO.heroHtmlTe : CHAPTER_INFO.heroHtmlEn;
+    document.getElementById('heroDesc')!.textContent = uiLang === 'te' ? CHAPTER_INFO.heroDescTe : CHAPTER_INFO.heroDescEn;
+    document.getElementById('heroVerses')!.innerHTML =
+      ICONS.book + ' <b>' + (uiLang === 'te' ? CHAPTER_INFO.versesTextTe : CHAPTER_INFO.versesTextEn) + '</b>';
+    document.getElementById('heroDur')!.innerHTML =
+      ICONS.clock + ' ' + (uiLang === 'te' ? CHAPTER_INFO.durTextTe : CHAPTER_INFO.durTextEn);
+    document.getElementById('cardKicker')!.textContent = uiLang === 'te' ? CHAPTER_INFO.kickerTe : CHAPTER_INFO.kickerEn;
+    document.getElementById('scriptBothBtn')!.textContent = t('bothBtn');
+    const rBoth = document.getElementById('rScriptBothBtn');
+    if (rBoth) rBoth.textContent = t('bothBtn');
+    document.getElementById('shlokaHint')!.innerHTML = t('shlokaHintHtml');
+    document.getElementById('speedLabel')!.textContent = t('speedLabel');
+    const memLbl = document.getElementById('repeatLabel');
+    if (memLbl) memLbl.textContent = t('repeatLabel');
+    loopBtn.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
+    statusEl.textContent = focus ? t('statusFocus') : t('statusCont');
+
+    document.getElementById('practiceKicker')!.textContent = t('practiceKicker');
+    document.getElementById('practiceHint')!.textContent = t('practiceHint');
+    document.getElementById('uploadLabelText')!.textContent = t('uploadLabel');
+    document.getElementById('mCadenceLbl')!.textContent = t('mCadence');
+    document.getElementById('mAcousticLbl')!.textContent = t('mAcoustic');
+    document.getElementById('mMelodyLbl')!.textContent = t('mMelody');
+    document.getElementById('legRef')!.innerHTML = '<i style="background:#36473c"></i>' + t('legRef');
+    document.getElementById('legUsr')!.innerHTML = '<i style="background:#bf6b28"></i>' + t('legUsr');
+    document.getElementById('legPitch')!.innerHTML = '<i style="background:#733c4e"></i>' + t('legPitch');
+    document.getElementById('playRefBtn')!.innerHTML = t('playRefHtml');
+    document.getElementById('playMineBtn')!.innerHTML = t('playMineHtml');
+    document.getElementById('playBothBtn')!.innerHTML = t('playBothHtml');
+    practice.updateLanguage(uiLang);
+
+    chModeListenBtn.textContent = t('modeListenBtn');
+    chModeReadBtn.textContent = t('modeReadBtn');
+    document.getElementById('listHeading')!.textContent = t(bookReadMode ? 'listHeadingRead' : 'listHeading');
+    document.getElementById('listSub')!.textContent = t(bookReadMode ? 'listSubRead' : 'listSub');
+    document.getElementById('listYogaTag')!.textContent =
+      uiLang === 'te' ? CHAPTER_INFO.brandSubTe : CHAPTER_INFO.brandSubEn;
+    document.getElementById('footerLeft')!.textContent =
+      uiLang === 'te' ? CHAPTER_INFO.footerTe : CHAPTER_INFO.footerEn;
+    document.getElementById('footerRight')!.textContent = t('footerRight');
+
+    immersiveOpenBtn.hidden = !HAS_ART();
+    immersiveOpenBtn.innerHTML = window.innerWidth <= 600 ? t('artViewShortHtml') : t('artViewHtml');
+    miniBar.classList.toggle('has-art', HAS_ART());
+    if (miniExpandChip) miniExpandChip.textContent = HAS_ART() ? t('miniExpandText') : '';
+    if (!immCloseBtn.innerHTML) immCloseBtn.innerHTML = ICONS.chevD;
+    if (!immListToggleBtn.innerHTML) immListToggleBtn.innerHTML = ICONS.lyrics;
+    if (!immLyricsChev.innerHTML) immLyricsChev.innerHTML = ICONS.chevU;
+    immLyricsLabel.textContent = t('immLyricsLabel');
+    immHintBar.textContent = t('immHint');
+    immTabBar.hidden = false;
+    immLyricsLabel.hidden = true;
+    immTabShloka.textContent = t('immTabShloka');
+    immTabMeaning.hidden = !HAS_MEANING();
+    immTabMeaning.textContent = t('immTabMeaning');
+    immTabChapter.textContent = t('immTabAll');
+    immTabChapter.setAttribute('aria-label', t('immTabAllLabel'));
+    immTabChapter.title = t('immTabAllLabel');
+
+    document.getElementById('rtScriptLbl')!.textContent = t('rtScriptLbl');
+    document.getElementById('rtMeanLbl')!.textContent = t('rtMeanLbl');
+    document.getElementById('rtMOffBtn')!.textContent = t('rtMOffBtn');
+    if (shlokaNoteInput) shlokaNoteInput.placeholder = t('notePlaceholder');
+    if (shlokaNoteSaveBtn) shlokaNoteSaveBtn.textContent = t('noteSave');
+
+    populateMenus();
+    setScriptButtonsUI();
+    refreshVerseRows();
+    applyTheme(document.documentElement.dataset.theme === 'dark', false);
+    syncSleepUI();
+    syncBookmarkUI();
+    renderShloka(sections[index]);
+    syncMediaSession();
+  }
+  window.applyUIMode = applyUIMode;
+
+  function updateMiniBarVisibility(): void {
+    if (!shlokaBox || bookReadMode) {
+      miniBar.classList.remove('visible');
+      return;
+    }
+    const playing = !player.paused && !player.ended;
+    const rect = shlokaBox.getBoundingClientRect();
+    const scrolledPastTop = rect.bottom < 12;
+    const offBottomWhilePlaying = playing && rect.top > window.innerHeight - 24;
+    const show = scrolledPastTop || offBottomWhilePlaying;
+    miniBar.classList.toggle('visible', show);
+    if (show) syncWordAlignment();
+  }
+  window.updateMiniBarVisibility = updateMiniBarVisibility;
+
+  function openImmersive(): void {
+    if (!HAS_ART()) return;
+    updateImmersiveArt(index);
+    syncPlaybackUI();
+    syncWordAlignment();
+    setImmSheetTab('shloka');
+    toggleImmLyrics(false);
+    immOverlay.hidden = false;
+    immOverlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('imm-open');
+    void immOverlay.offsetWidth;
+    immOverlay.classList.add('open');
+  }
+
+  function closeImmersive(): void {
+    immOverlay.classList.remove('open');
+    immOverlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('imm-open');
+    window.setTimeout(() => {
+      if (!immOverlay.classList.contains('open')) immOverlay.hidden = true;
+    }, 240);
+  }
+
+  function closeAllMenus(): void {
+    langMenu.classList.remove('open');
+    langBtn.setAttribute('aria-expanded', 'false');
+    topChMenu.classList.remove('open');
+    topChBtn.setAttribute('aria-expanded', 'false');
+    readerChMenu.classList.remove('open');
+    readerChBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  // Practice Studio instance
+  const practice: PracticeController = initPracticeStudio({
+    player,
+    getSection: () => sections[index],
+    getDecodedChapter: () => {
+      decodedChapter ??= decodeRecording(chapterURL);
+      return decodedChapter;
+    },
+    getUiLang: () => uiLang,
+    getLabels: () => ({
+      recIdle: t('recIdle'),
+      recStop: t('recStop'),
+      practiceReady: t('practiceReady'),
+    }),
+    formatTime,
+  });
+
+  // Wire UI Events
+  for (const btn of scriptBtns) {
+    btn.onclick = () => {
+      displayScript = (btn.dataset.script || 'te') as DisplayScript;
+      if (displayScript === 'te' || displayScript === 'en') lastSingleScript = displayScript;
+      setScriptButtonsUI();
+      refreshVerseRows();
+      renderShloka(sections[index]);
+    };
+  }
+  for (const btn of rscriptBtns) {
+    btn.onclick = () => {
+      displayScript = (btn.dataset.script || 'te') as DisplayScript;
+      if (displayScript === 'te' || displayScript === 'en') lastSingleScript = displayScript;
+      setScriptButtonsUI();
+      refreshVerseRows();
+      renderShloka(sections[index]);
+    };
+  }
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.speed-choice')) {
+    btn.onclick = () => {
+      const val = parseFloat(btn.value || '1');
+      player.defaultPlaybackRate = val;
+      player.playbackRate = val;
+      for (const sb of document.querySelectorAll<HTMLButtonElement>('.speed-choice')) {
+        sb.setAttribute('aria-pressed', String(sb === btn));
+      }
+      syncPlaybackUI();
+    };
+  }
+  for (const b of repBtns) {
+    b.onclick = () => {
+      const val = (parseInt(b.dataset.rep || '1', 10) || 1) as RepeatCount;
+      repeatCount = val;
+      setRepeatCount(val);
+      if (val > 1 && !focus) {
+        focus = true;
+        loopBtn.setAttribute('aria-pressed', 'true');
+        loopBtn.innerHTML = t('loopOnHtml');
+      }
+      const playing = !player.paused;
+      void activate(index, playing, getElapsedOffset());
+    };
+  }
+  if (repLineBtn) {
+    repLineBtn.onclick = () => {
+      repeatUnit = repeatUnit === 'line' ? 'shloka' : 'line';
+      setRepeatUnit(repeatUnit);
+      activeLineCursor = 0;
+      if (repeatUnit === 'line' && !focus) {
+        focus = true;
+        loopBtn.setAttribute('aria-pressed', 'true');
+        loopBtn.innerHTML = t('loopOnHtml');
+      }
+      const playing = !player.paused;
+      void activate(index, playing, 0);
+    };
+  }
+  if (autoChBtn) {
+    autoChBtn.onclick = () => {
+      autoNextCh = !autoNextCh;
+      setAutoNextChapter(autoNextCh);
+      syncMemorizationUI();
+      showToast(t(autoNextCh ? 'autoNextOnTip' : 'autoNextOffTip'));
+    };
+  }
+
+  meaningToggleBtn.onclick = () => {
+    const m = CHAPTER_INFO.meanings?.[index];
+    if (!HAS_MEANING() || !(m && (m.te || m.en))) return;
+    showMeaning = !showMeaning;
+    setSavedShowMeaning(showMeaning);
+    syncMeaningVisibility();
+  };
+  if (wbwToggleBtn) {
+    wbwToggleBtn.onclick = () => {
+      showWbw = !showWbw;
+      setSavedShowWbw(showWbw);
+      syncWbwDrawer();
+    };
+  }
+  if (rtWbwBtn) {
+    rtWbwBtn.onclick = () => {
+      showWbw = !showWbw;
+      setSavedShowWbw(showWbw);
+      renderReadView();
+      syncWbwDrawer();
+    };
+  }
+  if (quizToggleBtn) {
+    quizToggleBtn.onclick = () => {
+      quizMode = !quizMode;
+      renderShloka(sections[index]);
+    };
+  }
+  if (quizRevealAllBtn) {
+    quizRevealAllBtn.onclick = () => {
+      for (const ln of shlokaLinesEl.querySelectorAll('.shloka-line.masked')) {
+        ln.classList.add('revealed');
+      }
+    };
+  }
+
+  for (const b of mlangBtns) {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      meaningLang = b.dataset.mlang === 'en' ? 'en' : 'te';
+      syncMeaningContent();
+      syncMeaningVisibility();
+      syncWbwDrawer();
+      if (bookReadMode && showReadMeanings) renderReadView();
+      if (immSheetTab === 'chapter' && showImmChMeanings) renderImmChapterList();
+    };
+  }
+  chModeListenBtn.onclick = () => setBookReadMode(false);
+  chModeReadBtn.onclick = () => setBookReadMode(true);
+  for (const b of rmoptBtns) {
+    b.onclick = () => {
+      const opt = b.dataset.mopt;
+      if (opt === 'off') {
+        showReadMeanings = false;
+        setSavedReadMeanings(false);
+      } else {
+        meaningLang = opt === 'en' ? 'en' : 'te';
+        showReadMeanings = true;
+        setSavedReadMeanings(true);
+        syncMeaningContent();
+        syncMeaningVisibility();
+      }
+      renderReadView();
+    };
+  }
+
+  topChBtn.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = topChMenu.classList.toggle('open');
+    topChBtn.setAttribute('aria-expanded', String(isOpen));
+    langMenu.classList.remove('open');
+    langBtn.setAttribute('aria-expanded', 'false');
+    readerChMenu.classList.remove('open');
+    readerChBtn.setAttribute('aria-expanded', 'false');
+  };
+  readerChBtn.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = readerChMenu.classList.toggle('open');
+    readerChBtn.setAttribute('aria-expanded', String(isOpen));
+    langMenu.classList.remove('open');
+    langBtn.setAttribute('aria-expanded', 'false');
+    topChMenu.classList.remove('open');
+    topChBtn.setAttribute('aria-expanded', 'false');
+  };
+  themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme !== 'dark', true);
+  shlokaSaveBtn.onclick = toggleCurrentBookmark;
+  immSaveBtn.onclick = toggleCurrentBookmark;
+  shlokaShareBtn.onclick = () => void shareCurrentVerse();
+  immShareBtn.onclick = () => void shareCurrentVerse();
+  if (shlokaCardBtn) shlokaCardBtn.onclick = shareCurrentCardPng;
+  if (immCardBtn) immCardBtn.onclick = shareCurrentCardPng;
+  if (shlokaNoteBtn && shlokaNoteBox && shlokaNoteInput && shlokaNoteSaveBtn) {
+    shlokaNoteBtn.onclick = () => {
+      noteEditorOpen = !noteEditorOpen;
+      shlokaNoteBox.hidden = !noteEditorOpen;
+      if (noteEditorOpen) {
+        const key = `${CHAPTER_INFO.num}:${index}`;
+        const bm = getBookmarks().find((b) => b && b.key === key);
+        shlokaNoteInput.value = bm?.note || '';
+        shlokaNoteInput.focus();
+      }
+      syncBookmarkUI();
+    };
+    shlokaNoteSaveBtn.onclick = () => {
+      upsertBookmarkWithNote(makeBookmarkObject(index), shlokaNoteInput.value);
+      noteEditorOpen = false;
+      shlokaNoteBox.hidden = true;
+      syncBookmarkUI();
+      showToast(t('noteSaved'));
+    };
+  }
+  sleepBtn.onclick = cycleSleepTimer;
+
+  langBtn.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = langMenu.classList.toggle('open');
+    langBtn.setAttribute('aria-expanded', String(isOpen));
+    topChMenu.classList.remove('open');
+    topChBtn.setAttribute('aria-expanded', 'false');
+    readerChMenu.classList.remove('open');
+    readerChBtn.setAttribute('aria-expanded', 'false');
+  };
+  for (const opt of langOpts) {
+    opt.onclick = (e) => {
+      e.stopPropagation();
+      const chosen = (opt.dataset.mode || 'en-te') as UiMode;
+      applyUIMode(chosen, true);
+      closeAllMenus();
+      showToast(t('toastSaved')(MODES[chosen].pill));
+    };
+  }
+
+  document.addEventListener('click', (e) => {
+    const tgt = e.target as Node | null;
+    if (
+      tgt &&
+      !langMenu.contains(tgt) &&
+      tgt !== langBtn &&
+      !topChMenu.contains(tgt) &&
+      !topChBtn.contains(tgt) &&
+      !readerChMenu.contains(tgt) &&
+      !readerChBtn.contains(tgt)
+    ) {
+      closeAllMenus();
+    }
+  });
+
+  rtFontDownBtn.onclick = () => setReadScale(readScale - 0.1);
+  rtFontUpBtn.onclick = () => setReadScale(readScale + 0.1);
+  rtPrintBtn.onclick = () => window.print();
+  bookTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  prevShlokaBtn.onclick = () => stepShloka(-1);
+  nextShlokaBtn.onclick = () => stepShloka(1);
+  miniPrevBtn.onclick = () => stepShloka(-1);
+  miniNextBtn.onclick = goNextOrChapter;
+  miniPlayBtn.onclick = toggleActivePlayback;
+  miniRestartBtn.onclick = () => void activate(index, true, 0);
+  miniTopBtn.onclick = () => soundCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  nextBtn.onclick = goNextOrChapter;
+  loopBtn.onclick = () => {
+    const offset = getElapsedOffset();
+    const playing = !player.paused;
+    focus = !focus;
+    loopBtn.setAttribute('aria-pressed', String(focus));
+    loopBtn.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
+    void activate(index, playing, offset);
+  };
+
+  immersiveOpenBtn.onclick = openImmersive;
+  miniInfoEl.onclick = () => {
+    if (HAS_ART()) openImmersive();
+  };
+  immCloseBtn.onclick = closeImmersive;
+  immPlayBtn.onclick = toggleActivePlayback;
+  immPrevBtn.onclick = () => stepShloka(-1);
+  immNextBtn.onclick = goNextOrChapter;
+  immLoopBtn.onclick = () => loopBtn.click();
+  immLyricsToggle.onclick = () => toggleImmLyrics();
+  immListToggleBtn.onclick = () => {
+    const isChapterOpen = immSheetTab === 'chapter' && immLyricsCard.classList.contains('expanded');
+    if (isChapterOpen) {
+      setImmSheetTab('shloka');
+      toggleImmLyrics(false);
+    } else {
+      setImmSheetTab('chapter');
+      toggleImmLyrics(true);
+    }
+  };
+  immTabShloka.onclick = () => setImmSheetTab('shloka');
+  immTabMeaning.onclick = () => {
+    setImmSheetTab('meaning');
+    toggleImmLyrics(true);
+  };
+  immTabChapter.onclick = () => {
+    setImmSheetTab('chapter');
+    toggleImmLyrics(true);
+  };
+  immChMeanBtn.onclick = () => {
+    showImmChMeanings = !showImmChMeanings;
+    setSavedImmChMeanings(showImmChMeanings);
+    renderImmChapterList();
+  };
+  immSpeedBtn.onclick = () => {
+    const rates = [0.75, 1, 1.25];
+    const cur = Number(player.playbackRate || 1);
+    const nxt = rates[(rates.findIndex((r) => Math.abs(r - cur) < 0.05) + 1) % rates.length];
+    player.defaultPlaybackRate = nxt;
+    player.playbackRate = nxt;
+    syncPlaybackUI();
+  };
+  immScriptBtn.onclick = () => {
+    const order: DisplayScript[] = ['te', 'en', 'sa', 'both'];
+    const nxt = order[(order.indexOf(displayScript) + 1) % order.length];
+    document.querySelector<HTMLButtonElement>(`.script-btn[data-script="${nxt}"]`)?.click();
+  };
+
+  // Swipe gestures on Shloka card & Immersive zone
+  let swipeTouch: { x: number; y: number; t: number } | null = null;
+  shlokaBox.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1 || (e.target as HTMLElement).closest('button, .script-toggle, .meaning-box, .wbw-panel, .note-box')) {
+        swipeTouch = null;
+        return;
+      }
+      swipeTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    },
+    { passive: true },
+  );
+  shlokaBox.addEventListener(
+    'touchend',
+    (e) => {
+      if (!swipeTouch || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - swipeTouch.x;
+      const dy = e.changedTouches[0].clientY - swipeTouch.y;
+      const dt = Date.now() - swipeTouch.t;
+      swipeTouch = null;
+      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.55 && dt < 750) stepShloka(dx < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
+  shlokaBox.addEventListener('touchcancel', () => { swipeTouch = null; }, { passive: true });
+  shlokaBox.addEventListener('dblclick', (e) => {
+    if ((e.target as HTMLElement).closest('.sword, .mword, button, .script-toggle, .meaning-box, .wbw-panel, .note-box')) return;
+    const rect = shlokaBox.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+    if (relX < 0.35) stepShloka(-1);
+    else if (relX > 0.65) stepShloka(1);
+  });
+
+  let immSwipe: { x: number; y: number; t: number } | null = null;
+  immSwipeZone.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1 || (e.target as HTMLElement).closest('button, .imm-seek')) {
+        immSwipe = null;
+        return;
+      }
+      immSwipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    },
+    { passive: true },
+  );
+  immSwipeZone.addEventListener(
+    'touchend',
+    (e) => {
+      if (!immSwipe || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - immSwipe.x;
+      const dy = e.changedTouches[0].clientY - immSwipe.y;
+      const dt = Date.now() - immSwipe.t;
+      immSwipe = null;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 750) stepShloka(dx < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllMenus();
+      if (immOverlay.classList.contains('open')) closeImmersive();
+      return;
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (document.activeElement?.tagName || '').toUpperCase();
+    if (/INPUT|TEXTAREA|SELECT|AUDIO/.test(tag)) return;
+    if (e.key === ' ' && immOverlay.classList.contains('open')) {
+      e.preventDefault();
+      toggleActivePlayback();
+      return;
+    }
+    if (e.key === 'ArrowLeft') stepShloka(-1);
+    else if (e.key === 'ArrowRight') stepShloka(1);
+  });
+
+  // Scroll + Playback listeners
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(updateMiniBarVisibility, { threshold: [0, 0.1] }).observe(shlokaBox);
+  }
+  window.addEventListener('scroll', updateMiniBarVisibility, { passive: true });
+  for (const ev of ['play', 'pause', 'ended']) player.addEventListener(ev, updateMiniBarVisibility);
+  for (const ev of ['play', 'pause', 'ended', 'seeked', 'loadedmetadata', 'ratechange']) {
+    player.addEventListener(ev, () => {
+      syncPlaybackUI();
+      syncMediaSession();
+      wordLoop();
+    });
+  }
+
+  let rangeCooldownUntil = 0;
+  player.addEventListener('timeupdate', () => {
+    if (!focus && !player.seeking && player.readyState >= 1) {
+      let i = 0;
+      while (i + 1 < sections.length && sections[i + 1].time <= player.currentTime) i++;
+      if (i !== index) select(i);
+    } else if (focus && usingDirectRangeFallback && !player.paused && !player.seeking && !isActivatingPlay) {
+      const targetEnd = sections[index].time + rangeEndRel;
+      if (Date.now() > rangeCooldownUntil && player.currentTime >= targetEnd - 0.04) {
+        rangeCooldownUntil = Date.now() + 250;
+        handleRangeCycleComplete();
+      }
+    }
+    syncWordAlignment();
+  });
+
+  player.addEventListener('ended', () => {
+    if (focus && (repeatCount > 1 || repeatUnit === 'line' || usingDirectRangeFallback)) {
+      handleRangeCycleComplete();
+      return;
+    }
+    if (!focus) {
+      statusEl.textContent = uiLang === 'te' ? CHAPTER_INFO.statusEndTe : CHAPTER_INFO.statusEndEn;
+      if (sleepMode === 'ch') {
+        resetSleepTimer();
+        showToast(t('sleepDone'));
+        return;
+      }
+      if (autoNextCh && CHAPTER_INFO.nextHref && CHAPTER_INFO.nextHref !== 'index.html') {
+        void goNextChapter(true);
+        return;
+      }
+    }
+    syncPlaybackUI();
+    syncMediaSession();
+    syncWordAlignment();
+  });
+
+  document.addEventListener('visibilitychange', wordLoop);
+  window.addEventListener('pageshow', () => {
+    applyTheme(getSavedTheme() === 'dark', false);
+    syncBookmarkUI();
+  });
+  window.addEventListener('resize', () => {
+    const backEl = document.getElementById('backLink');
+    if (backEl) backEl.innerHTML = ICONS.back + ' <span>' + (window.innerWidth <= 600 ? t('backLinkShort') : t('backLink')) + '</span>';
+    if (HAS_ART()) immersiveOpenBtn.innerHTML = window.innerWidth <= 600 ? t('artViewShortHtml') : t('artViewHtml');
+    syncWordAlignment();
+  });
+
+  // Boot
+  renderVerseGridRows();
+  setReadScale(readScale, false);
+  applyUIMode(uiMode, false);
+  setBookReadMode(bookReadMode);
+
+  const initIdx = (() => {
+    try {
+      const p = new URLSearchParams(location.search).get('shloka');
+      if (p !== null && Number.isFinite(parseInt(p, 10))) {
+        return Math.max(0, Math.min(sections.length - 1, parseInt(p, 10)));
+      }
+    } catch {}
+    return 0;
+  })();
+
+  let shouldAutoplayOnLoad = false;
+  try {
+    if (sessionStorage.getItem('gita_autoplay_next') === '1') {
+      sessionStorage.removeItem('gita_autoplay_next');
+      shouldAutoplayOnLoad = true;
+    }
+  } catch {}
+
+  void activate(initIdx, shouldAutoplayOnLoad, 0);
+  if (bookReadMode && initIdx > 0 && rows[initIdx]) {
+    requestAnimationFrame(() => rows[initIdx].row.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }));
+  }
+  requestAnimationFrame(updateMiniBarVisibility);
+
+  if ((location.protocol === 'http:' || location.protocol === 'https:') && 'serviceWorker' in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      try {
+        if (sessionStorage.getItem('gita_sw_reloaded') === CACHE_NAME) return;
+        sessionStorage.setItem('gita_sw_reloaded', CACHE_NAME);
+      } catch {}
+      if (player.paused && !currentClip) location.reload();
+      else showToast(uiLang === 'te' ? 'కొత్త వెర్షన్ సిద్ధంగా ఉంది — తదుపరిసారి రీలోడ్ అవుతుంది' : 'Updated — reload anytime for new version');
+    });
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((r) => r.update()).catch(() => {});
+  }
+}
+
+initChapterPage();
