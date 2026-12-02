@@ -103,15 +103,15 @@ const I18N_BASE = {
     prevShlokaTitle: 'Previous shloka',
     nextShlokaTitle: 'Next shloka',
     practiceKicker: 'Practice & Verify (Offline)',
-    practiceHint: 'Compare rhythm, melody & vocal shape',
+    practiceHint: 'Compare meter, syllable clarity & flow',
     recIdle: ICONS.mic + ' <span>Record my chant</span>',
     recStop: ICONS.stopSq + ' <span>Stop &amp; Verify</span>',
     uploadLabel: 'or test audio file',
     practiceReady:
-      'Listen to the shloka, then record yourself reciting it to verify pacing, melody contour, and phonetic alignment.',
-    mCadence: 'Cadence & Rhythm',
-    mAcoustic: 'Phonetic Shape',
-    mMelody: 'Swara / Melody',
+      'Listen to the shloka, then record yourself reciting it to verify Chandas pacing, syllable clarity, and steady tone.',
+    mCadence: 'Chandas & Pacing',
+    mAcoustic: 'Syllable Clarity',
+    mMelody: 'Swara & Flow',
     legRef: 'Teacher energy',
     legUsr: 'Your aligned energy',
     legPitch: 'Pitch contour diff',
@@ -219,14 +219,14 @@ const I18N_BASE = {
     prevShlokaTitle: 'ముందు శ్లోకం',
     nextShlokaTitle: 'తరువాతి శ్లోకం',
     practiceKicker: 'సాధన & పరిశీలన (ఆఫ్‌లైన్)',
-    practiceHint: 'లయ, ఉచ్చారణ & స్వర సారూప్యత',
+    practiceHint: 'ఛందస్సు, అక్షర స్పష్టత & స్వర ప్రవాహం',
     recIdle: ICONS.mic + ' <span>నా పఠనం రికార్డ్ చేయి</span>',
     recStop: ICONS.stopSq + ' <span>ఆపి సరిచూడు</span>',
     uploadLabel: 'లేదా ఆడియో ఫైల్‌తో పరీక్షించండి',
-    practiceReady: 'ముందుగా శ్లోకాన్ని విని, తరువాత మీరు పఠించి రికార్డ్ చేసి ఉచ్చారణ & లయను సరిచూసుకోండి.',
-    mCadence: 'లయ & గతి',
-    mAcoustic: 'ధ్వని ఆకృతి',
-    mMelody: 'స్వర గమనం',
+    practiceReady: 'ముందుగా శ్లోకాన్ని విని, తరువాత మీరు పఠించి రికార్డ్ చేసి ఛందస్సు & అక్షర స్పష్టతను సరిచూసుకోండి.',
+    mCadence: 'ఛందస్సు & గతి',
+    mAcoustic: 'అక్షర స్పష్టత',
+    mMelody: 'స్వర ప్రవాహం',
     legRef: 'గురువు ధ్వని',
     legUsr: 'మీ సరిపోలిన ధ్వని',
     legPitch: 'స్వర భేదం',
@@ -2509,6 +2509,24 @@ export function initChapterPage(): void {
       decodedChapter ??= decodeRecording(chapterURL);
       return decodedChapter;
     },
+    getActiveRange: () => {
+      const sec = sections[index];
+      if (repeatUnit === 'line') {
+        const lr = getLineRanges(index);
+        if (lr.length) {
+          const lineIdx = Math.min(activeLineCursor, lr.length - 1);
+          const r = lr[lineIdx];
+          return { startSec: sec.time + r.start, endSec: sec.time + r.end, label: `${sec.label} · Line ${lineIdx + 1}`, isLine: true };
+        }
+      }
+      return { startSec: sec.time, endSec: sec.end, label: sec.label, isLine: false };
+    },
+    getVerseOnlyStart: () => {
+      const sec = sections[index];
+      if (!sec || !(sec.phrases || []).some((p) => p.line === -1)) return null;
+      const lr = getLineRanges(index);
+      return lr.length ? sec.time + lr[0].start : null;
+    },
     getUiLang: () => uiLang,
     getLabels: () => ({
       recIdle: t('recIdle'),
@@ -2896,30 +2914,52 @@ export function initChapterPage(): void {
     else if (relX > 0.65) stepShloka(1);
   });
 
-  let immSwipe: { x: number; y: number; t: number } | null = null;
-  immSwipeZone.addEventListener(
+  let immSwipe: { x: number; y: number; t: number; via: 'touch' | 'ptr'; id?: number } | null = null;
+  const finishImmSwipe = (endX: number, endY: number) => {
+    if (!immSwipe) return;
+    const dx = endX - immSwipe.x;
+    const dy = endY - immSwipe.y;
+    const dt = Date.now() - immSwipe.t;
+    immSwipe = null;
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.35 && dt < 900) {
+      stepShloka(dx < 0 ? 1 : -1);
+    }
+  };
+  immOverlay.addEventListener(
     'touchstart',
     (e) => {
-      if (e.touches.length !== 1 || (e.target as HTMLElement).closest('button, .imm-seek')) {
+      if (e.touches.length !== 1 || (e.target as HTMLElement).closest('button, a, input, .imm-seek, .imm-tab-bar, .mlang-toggle')) {
         immSwipe = null;
         return;
       }
-      immSwipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+      immSwipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), via: 'touch' };
     },
     { passive: true },
   );
-  immSwipeZone.addEventListener(
+  window.addEventListener(
     'touchend',
     (e) => {
-      if (!immSwipe || !e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - immSwipe.x;
-      const dy = e.changedTouches[0].clientY - immSwipe.y;
-      const dt = Date.now() - immSwipe.t;
-      immSwipe = null;
-      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 750) stepShloka(dx < 0 ? 1 : -1);
+      if (!immSwipe || immSwipe.via !== 'touch' || !e.changedTouches.length) return;
+      finishImmSwipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
     },
     { passive: true },
   );
+  window.addEventListener('touchcancel', () => {
+    if (immSwipe?.via === 'touch') immSwipe = null;
+  }, { passive: true });
+  immOverlay.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button !== 0 || (e.target as HTMLElement).closest('button, a, input, .imm-seek, .imm-tab-bar, .mlang-toggle')) {
+      return;
+    }
+    immSwipe = { x: e.clientX, y: e.clientY, t: Date.now(), via: 'ptr', id: e.pointerId };
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (!immSwipe || immSwipe.via !== 'ptr' || (immSwipe.id !== undefined && e.pointerId !== immSwipe.id)) return;
+    finishImmSwipe(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointercancel', () => {
+    if (immSwipe?.via === 'ptr') immSwipe = null;
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

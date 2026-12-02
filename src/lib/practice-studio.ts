@@ -11,6 +11,8 @@ export function initPracticeStudio(opts: {
   player: HTMLAudioElement;
   getSection: () => Section;
   getDecodedChapter: () => Promise<AudioBuffer>;
+  getActiveRange?: () => { startSec: number; endSec: number; label: string; isLine: boolean };
+  getVerseOnlyStart?: () => number | null;
   getUiLang: () => 'en' | 'te';
   getLabels: () => {
     recIdle: string;
@@ -201,8 +203,8 @@ export function initPracticeStudio(opts: {
 
   const hzToMel = (hz: number) => 2595 * Math.log10(1 + hz / 700);
   const melToHz = (mel: number) => 700 * (Math.pow(10, mel / 2595) - 1);
-  const melMin = hzToMel(80);
-  const melMax = hzToMel(7600);
+  const melMin = hzToMel(150);
+  const melMax = hzToMel(4800);
   const melPts = Array.from({ length: N_MEL + 2 }, (_, m) => melToHz(melMin + ((melMax - melMin) * m) / (N_MEL + 1)));
   const binPts = melPts.map((hz) => Math.floor(((FFT_N + 1) * hz) / SR));
   const melFilters = Array.from({ length: N_MEL }, (_, m) => {
@@ -318,21 +320,42 @@ export function initPracticeStudio(opts: {
     const eStd = Math.sqrt(eVar / nFrames) || 1;
     const normEnergy = new Float32Array(nFrames);
     const eRange = Math.max(1e-4, eMax - eMin);
+    const activeFrames: number[] = [];
     for (let f = 0; f < nFrames; f++) {
       normEnergy[f] = (energies[f] - eMin) / eRange;
+      if (normEnergy[f] > 0.25) activeFrames.push(f);
       const prevE = energies[Math.max(0, f - 1)];
       const nextE = energies[Math.min(nFrames - 1, f + 1)];
       mfccs[f][N_MFCC] = ((nextE - prevE) / (2 * eStd)) * 0.65;
     }
 
+    // Channel normalize (CMVN) strictly across active speech frames so silence doesn't distort voice stats
+    const cmvnFrames = activeFrames.length > 10 ? activeFrames : Array.from({ length: nFrames }, (_, idx) => idx);
     for (let k = 0; k < N_MFCC; k++) {
       let mean = 0;
-      for (let f = 0; f < nFrames; f++) mean += mfccs[f][k];
-      mean /= nFrames;
+      for (const f of cmvnFrames) mean += mfccs[f][k];
+      mean /= cmvnFrames.length;
       let v = 0;
-      for (let f = 0; f < nFrames; f++) v += (mfccs[f][k] - mean) ** 2;
-      const std = Math.sqrt(v / nFrames) || 1;
+      for (const f of cmvnFrames) v += (mfccs[f][k] - mean) ** 2;
+      const std = Math.sqrt(v / cmvnFrames.length) || 1;
       for (let f = 0; f < nFrames; f++) mfccs[f][k] = (mfccs[f][k] - mean) / std;
+    }
+
+    // Triangular 3-frame smoothing + unit-normalization for cosine spectral shape alignment
+    const cosineVecs: Float32Array[] = new Array(nFrames);
+    for (let f = 0; f < nFrames; f++) {
+      const vec = new Float32Array(N_MFCC + 1);
+      const f0 = Math.max(0, f - 1);
+      const f1 = Math.min(nFrames - 1, f + 1);
+      for (let k = 0; k < N_MFCC; k++) {
+        vec[k] = (mfccs[f0][k] + 2 * mfccs[f][k] + mfccs[f1][k]) / 4;
+      }
+      vec[N_MFCC] = mfccs[f][N_MFCC];
+      let norm = 0;
+      for (let k = 0; k < vec.length; k++) norm += vec[k] * vec[k];
+      norm = Math.sqrt(norm) || 1;
+      for (let k = 0; k < vec.length; k++) vec[k] /= norm;
+      cosineVecs[f] = vec;
     }
 
     const voicedSt: number[] = [];
@@ -365,24 +388,21 @@ export function initPracticeStudio(opts: {
       smoothPitch[f] = nbrs[Math.floor(nbrs.length / 2)];
     }
 
-    return { mfccs, normEnergy, pitchSt: smoothPitch, durationSec: samples.length / SR };
+    return { mfccs: cosineVecs, normEnergy, pitchSt: smoothPitch, durationSec: samples.length / SR };
   }
 
   function dtwAlign(refVecs: Float32Array[], userVecs: Float32Array[]) {
     const N = refVecs.length;
     const M = userVecs.length;
-    const band = Math.max(Math.abs(N - M) + 15, Math.ceil(Math.max(N, M) * 0.34));
+    const band = Math.max(Math.abs(N - M) + 20, Math.ceil(Math.max(N, M) * 0.42));
     const INF = 1e12;
     const cost = Array.from({ length: N }, () => new Float64Array(M).fill(INF));
     const ptr = Array.from({ length: N }, () => new Uint8Array(M));
 
     const dist = (a: Float32Array, b: Float32Array) => {
       let s = 0;
-      for (let k = 0; k < a.length; k++) {
-        const d = a[k] - b[k];
-        s += d * d;
-      }
-      return Math.sqrt(s);
+      for (let k = 0; k < a.length; k++) s += a[k] * b[k];
+      return Math.max(0, 1 - s);
     };
 
     cost[0][0] = dist(refVecs[0], userVecs[0]);
@@ -466,6 +486,8 @@ export function initPracticeStudio(opts: {
     const M = userFeat.mfccs.length;
 
     let sumDist = 0;
+    let activeCosSum = 0;
+    let activeCosCnt = 0;
     let sumWarpErr = 0;
     const refE: number[] = [];
     const usrE: number[] = [];
@@ -474,19 +496,24 @@ export function initPracticeStudio(opts: {
     let pitchAbsErr = 0;
     let pitchPairs = 0;
 
-    const padaStats = Array.from({ length: 4 }, () => ({ sumD: 0, cnt: 0, eR: [] as number[], eU: [] as number[] }));
+    const padaStats = Array.from({ length: 4 }, () => ({ sumCos: 0, cnt: 0, eR: [] as number[], eU: [] as number[] }));
     const alignedEnergy = new Float32Array(N);
     const alignedPitch = new Float32Array(N).fill(NaN);
     const alignedCounts = new Uint16Array(N);
 
     for (const step of path) {
       sumDist += step.d;
+      const cosVal = 1 - step.d;
       const expJ = (step.i / Math.max(1, N - 1)) * (M - 1);
       sumWarpErr += Math.abs(step.j - expJ) / Math.max(1, M);
       const rEv = refFeat.normEnergy[step.i];
       const uEv = userFeat.normEnergy[step.j];
       refE.push(rEv);
       usrE.push(uEv);
+      if (rEv > 0.25 && uEv > 0.25) {
+        activeCosSum += cosVal;
+        activeCosCnt++;
+      }
 
       alignedEnergy[step.i] += uEv;
       alignedCounts[step.i] += 1;
@@ -502,8 +529,10 @@ export function initPracticeStudio(opts: {
       }
 
       const q = Math.min(3, Math.floor((4 * step.i) / N));
-      padaStats[q].sumD += step.d;
-      padaStats[q].cnt += 1;
+      if (rEv > 0.22 || uEv > 0.22) {
+        padaStats[q].sumCos += cosVal;
+        padaStats[q].cnt += 1;
+      }
       padaStats[q].eR.push(rEv);
       padaStats[q].eU.push(uEv);
     }
@@ -512,58 +541,79 @@ export function initPracticeStudio(opts: {
       if (alignedCounts[i] > 0) alignedEnergy[i] /= alignedCounts[i];
     }
 
-    const meanDist = sumDist / path.length;
-    const durRatio = userFeat.durationSec / Math.max(0.1, refFeat.durationSec);
-    const durPenalty = clamp(Math.abs(1 - durRatio) * 100, 0, 60);
-    const energyCorr = clamp(pearsonCorr(refE, usrE), 0, 1);
-    const meanWarpDev = sumWarpErr / path.length;
+    // Linearly-resampled envelope correlation measures Chandas/pause meter without letting DTW over-warp wrong words
+    const linRefE: number[] = [];
+    const linUsrE: number[] = [];
+    for (let i = 0; i < N; i++) {
+      linRefE.push(refFeat.normEnergy[i]);
+      const jLin = Math.min(M - 1, Math.round((i / Math.max(1, N - 1)) * (M - 1)));
+      linUsrE.push(userFeat.normEnergy[jLin]);
+    }
+    const linECorr = clamp(pearsonCorr(linRefE, linUsrE), 0, 1);
+    const dtwECorr = clamp(pearsonCorr(refE, usrE), 0, 1);
+    const activeCos = activeCosCnt > 0 ? activeCosSum / activeCosCnt : 1 - sumDist / path.length;
 
-    const acousticScore = Math.round(clamp(100 * (1 - (meanDist - 2.15) / 2.65), 12, 99));
+    const durRatio = userFeat.durationSec / Math.max(0.1, refFeat.durationSec);
+    // Teachers accept steady slower/faster chanting within [0.72, 1.35]; only penalize skipping/extreme rush
+    const durExcess = durRatio < 0.72 ? 0.72 - durRatio : durRatio > 1.35 ? durRatio - 1.35 : 0;
+    const durPenalty = clamp(durExcess * 95, 0, 55);
+    const meanWarpDev = sumWarpErr / path.length;
+    const warpPenalty = clamp(Math.max(0, meanWarpDev - 0.05) * 260, 0, 35);
+
     const rhythmScore = Math.round(
-      clamp(0.55 * (energyCorr * 100) + 0.25 * (100 - durPenalty * 1.4) + 0.2 * clamp(100 * (1 - meanWarpDev * 3.0), 0, 100), 15, 99),
+      clamp(0.58 * (linECorr * 100) + 0.42 * (dtwECorr * 100) - durPenalty - warpPenalty * 0.5, 15, 99),
     );
+    const cosPct = clamp(100 * (0.42 + activeCos * 0.72), 20, 99);
+    const envPct = dtwECorr * 100;
+    const meterGate = linECorr >= 0.62 ? 1 : 0.65 + (linECorr / 0.62) * 0.35;
+    const acousticScore = Math.round(clamp((0.55 * cosPct + 0.45 * envPct) * meterGate, 18, 99));
 
     let melodyScore = 0;
     const hasMelody = pitchPairs >= 12;
     if (hasMelody) {
       const mae = pitchAbsErr / pitchPairs;
-      const pCorr = clamp((pearsonCorr(refP, usrP) + 0.2) / 1.2, 0, 1);
-      const maeScore = clamp(100 * (1 - (mae - 0.7) / 4.2), 10, 99);
-      melodyScore = Math.round(clamp(0.65 * maeScore + 0.35 * (pCorr * 100), 15, 99));
+      const pCorr = clamp((pearsonCorr(refP, usrP) + 0.25) / 1.25, 0, 1);
+      const maeScore = clamp(100 * (1 - Math.max(0, mae - 1.6) / 4.5), 25, 99);
+      melodyScore = Math.round(clamp(0.60 * maeScore + 0.40 * (pCorr * 100), 25, 99));
     } else {
       melodyScore = rhythmScore;
     }
 
-    const overall = Math.round(0.42 * acousticScore + 0.36 * rhythmScore + 0.22 * melodyScore);
+    const overall = Math.round(0.45 * rhythmScore + 0.43 * acousticScore + 0.12 * melodyScore);
 
     const padas = padaStats.map((ps, idx) => {
-      if (!ps.cnt) return { label: `Pada ${idx + 1}`, score: 50, state: 'warn' };
-      const d = ps.sumD / ps.cnt;
+      if (!ps.cnt && ps.eR.length < 3) return { label: `Pada ${idx + 1}`, score: 50, state: 'warn' };
+      const c = ps.cnt ? ps.sumCos / ps.cnt : 0.3;
       const ec = clamp(pearsonCorr(ps.eR, ps.eU), 0, 1);
-      const sc = Math.round(clamp(0.65 * (100 * (1 - (d - 2.15) / 2.65)) + 0.35 * (ec * 100), 15, 99));
+      const cPct = clamp(100 * (0.42 + c * 0.72), 20, 99);
+      const sc = Math.round(clamp((0.48 * cPct + 0.52 * (ec * 100)) * meterGate, 18, 99));
       const state = sc >= 75 ? 'good' : sc >= 55 ? 'warn' : 'low';
       return { label: `Pada ${idx + 1}`, score: sc, state };
     });
 
     const tips: string[] = [];
     const pctTempo = Math.round((durRatio - 1) * 100);
-    if (Math.abs(pctTempo) <= 8) {
-      tips.push(`Pacing matched the teacher well (${userFeat.durationSec.toFixed(1)}s vs ${refFeat.durationSec.toFixed(1)}s).`);
-    } else if (pctTempo < -8) {
-      tips.push(`Chanted ~${Math.abs(pctTempo)}% faster than the teacher (${userFeat.durationSec.toFixed(1)}s vs ${refFeat.durationSec.toFixed(1)}s) — try lengthening long vowels (దీర్ఘాక్షరాలు).`);
+    if (durRatio >= 0.75 && durRatio <= 1.32) {
+      tips.push(
+        Math.abs(pctTempo) <= 10
+          ? `Pacing matched the teacher well (${userFeat.durationSec.toFixed(1)}s vs ${refFeat.durationSec.toFixed(1)}s).`
+          : `Steady Chandas pacing at your own comfortable speed (${userFeat.durationSec.toFixed(1)}s vs ${refFeat.durationSec.toFixed(1)}s).`,
+      );
+    } else if (durRatio < 0.75) {
+      tips.push(`Chanted ~${Math.abs(pctTempo)}% faster than the teacher (${userFeat.durationSec.toFixed(1)}s vs ${refFeat.durationSec.toFixed(1)}s) — hold long vowels (దీర్ఘాక్షరాలు) and line pauses clearly.`);
     } else {
-      tips.push(`Chanted ~${pctTempo}% slower than the teacher (${userFeat.durationSec.toFixed(1)}s vs ${refFeat.durationSec.toFixed(1)}s).`);
+      tips.push(`Chanted ~${pctTempo}% slower than the teacher (${userFeat.durationSec.toFixed(1)}s vs ${refFeat.durationSec.toFixed(1)}s) — check for extra long pauses.`);
     }
 
     const weakest = padas.reduce((min, p) => (p.score < min.score ? p : min), padas[0]);
     if (weakest.score < 72) {
       tips.push(`${weakest.label} had the largest drift (${weakest.score}%) — replay the loop and focus on that quarter.`);
     } else {
-      tips.push('All four quarters (padas) stayed well aligned with the recitation.');
+      tips.push('All four sections stayed well aligned in meter and pronunciation clarity.');
     }
 
     if (hasMelody && melodyScore < 65) {
-      tips.push('Intonation contour varied noticeably from the teacher; try matching the rise and fall at line endings.');
+      tips.push('Tone contour drifted noticeably; try keeping a steady voice and matching the cadence at line endings.');
     }
 
     return {
@@ -711,8 +761,9 @@ export function initPracticeStudio(opts: {
     try {
       const chBuf = await opts.getDecodedChapter();
       const sec = opts.getSection();
-      const refRaw = resampleMono(chBuf, sec.time, sec.end);
-      const { trimmed: refTrimmed } = trimSilence(refRaw);
+      const activeRange = opts.getActiveRange ? opts.getActiveRange() : { startSec: sec.time, endSec: sec.end, label: sec.label, isLine: false };
+      let refRaw = resampleMono(chBuf, activeRange.startSec, activeRange.endSec);
+      let { trimmed: refTrimmed } = trimSilence(refRaw);
 
       let user16 = rawSamples;
       if (rawRate !== SR) {
@@ -735,27 +786,45 @@ export function initPracticeStudio(opts: {
         return;
       }
 
+      let res = compareChants(refTrimmed, userTrimmed);
+      // If section has a speaker prefix (e.g. 'Sri Bhagavan uvaca') and student skipped it, match verse body cleanly
+      if (!activeRange.isLine && opts.getVerseOnlyStart) {
+        const vStart = opts.getVerseOnlyStart();
+        if (vStart !== null && vStart > activeRange.startSec + 0.5 && vStart < activeRange.endSec - 0.8) {
+          const vRaw = resampleMono(chBuf, vStart, activeRange.endSec);
+          const { trimmed: vTrimmed } = trimSilence(vRaw);
+          if (vTrimmed.length > SR * 0.6) {
+            const vRes = compareChants(vTrimmed, userTrimmed);
+            if (vRes.overall > res.overall) {
+              res = vRes;
+              refTrimmed = vTrimmed;
+            }
+          }
+        }
+      }
+
       if (userAudioUrl) URL.revokeObjectURL(userAudioUrl);
       userAudioUrl = URL.createObjectURL(encodeWavBlob(userTrimmed));
       if (refClipUrl) URL.revokeObjectURL(refClipUrl);
       refClipUrl = URL.createObjectURL(encodeWavBlob(refTrimmed));
 
-      const res = compareChants(refTrimmed, userTrimmed);
       lastResult = res;
 
       if (overallScoreEl) {
         overallScoreEl.textContent = res.overall + '%';
-        overallScoreEl.className = 'score-num ' + (res.overall >= 76 ? '' : res.overall >= 56 ? 'mid' : 'low');
+        overallScoreEl.className = 'score-num ' + (res.overall >= 76 ? '' : res.overall >= 58 ? 'mid' : 'low');
       }
       if (scoreVerdictEl) {
         scoreVerdictEl.textContent =
-          res.overall >= 82
-            ? 'Excellent alignment!'
-            : res.overall >= 68
-              ? 'Good — minor refinement'
-              : res.overall >= 50
-                ? 'Fair — practice pacing & pauses'
-                : 'Low match — listen & retry';
+          res.overall >= 90
+            ? 'Excellent chanting!'
+            : res.overall >= 78
+              ? 'Well chanted! Good clarity & meter'
+              : res.overall >= 62
+                ? 'Good — minor refinement'
+                : res.overall >= 48
+                  ? 'Fair — practice pacing & pauses'
+                  : 'Low match — listen & retry';
       }
       if (tempoSummaryEl) tempoSummaryEl.textContent = `You: ${res.userDur.toFixed(1)}s · Teacher: ${res.refDur.toFixed(1)}s`;
       if (rhythmScoreEl) rhythmScoreEl.textContent = res.rhythmScore + '%';
@@ -783,9 +852,16 @@ export function initPracticeStudio(opts: {
 
       verifyPanel!.classList.add('show');
       drawComparison(res);
-      setMsg(`Verified ${sec.label}. Use "Teacher → Mine" below to hear both side by side.`);
+      setMsg(`Verified ${activeRange.label}. Use "Teacher → Mine" below to hear both side by side.`);
     } catch (err) {
-      setMsg('Verification failed: ' + ((err as Error)?.message || String(err)), true);
+      const rawMsg = (err as Error)?.message || String(err);
+      const hint =
+        location.protocol === 'file:'
+          ? 'Browser security blocks reading chapter audio on local file:// pages. Open the live site (https://) or serve over http://localhost to verify chanting.'
+          : !navigator.onLine && /fetch|network|load/i.test(rawMsg)
+            ? 'You are offline and this chapter audio is not cached yet. Open or save chapters offline while connected, then retry.'
+            : 'Verification failed: ' + rawMsg;
+      setMsg(hint, true);
     }
   }
 
@@ -795,7 +871,7 @@ export function initPracticeStudio(opts: {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       const fileHint =
         location.protocol === 'file:'
-          ? 'Microphone recording is blocked on file:// URLs in this browser. Serve the folder over http://localhost (or use "or test audio file").'
+          ? 'Microphone recording is blocked on file:// URLs in this browser. Open the live site (https://) or serve the folder over http://localhost.'
           : 'Microphone API is unavailable in this browser.';
       setMsg(fileHint, true);
       return;
