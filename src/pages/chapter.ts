@@ -1043,6 +1043,7 @@ export function initChapterPage(): void {
   function bindScrubTarget(el: HTMLElement | null): void {
     if (!el) return;
     let dragging = false;
+    let touchState: { id: number; x: number; y: number; active: boolean; cancelled: boolean } | null = null;
     const scrubAt = (clientX: number) => {
       const rect = el.getBoundingClientRect();
       const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
@@ -1050,21 +1051,58 @@ export function initChapterPage(): void {
       seekToOffset(frac * Math.max(0.2, sec.end - sec.time));
     };
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      dragging = true;
-      try {
-        el.setPointerCapture(e.pointerId);
-      } catch {}
-      scrubAt(e.clientX);
+      if (e.pointerType === 'mouse') {
+        if (e.button !== 0) return;
+        dragging = true;
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {}
+        scrubAt(e.clientX);
+        return;
+      }
+      // On touch/pen, defer seek so vertical scrolling doesn't accidentally jump audio
+      touchState = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, cancelled: false };
     });
     el.addEventListener('pointermove', (e) => {
-      if (dragging) scrubAt(e.clientX);
+      if (dragging && e.pointerType === 'mouse') {
+        scrubAt(e.clientX);
+        return;
+      }
+      if (!touchState || e.pointerId !== touchState.id || touchState.cancelled) return;
+      const dx = Math.abs(e.clientX - touchState.x);
+      const dy = Math.abs(e.clientY - touchState.y);
+      if (!touchState.active) {
+        if (dy > 8 && dy > dx) {
+          touchState.cancelled = true;
+          return;
+        }
+        if (dx > 8 && dx > dy * 1.3) {
+          touchState.active = true;
+          try {
+            el.setPointerCapture(e.pointerId);
+          } catch {}
+          scrubAt(e.clientX);
+        }
+      } else {
+        scrubAt(e.clientX);
+      }
     });
-    const endDrag = () => {
-      dragging = false;
+    const endPointer = (e: PointerEvent, isCancel: boolean) => {
+      if (e.pointerType === 'mouse') {
+        dragging = false;
+        return;
+      }
+      if (!touchState || e.pointerId !== touchState.id) return;
+      const st = touchState;
+      touchState = null;
+      if (!isCancel && !st.cancelled && !st.active) {
+        const dx = Math.abs(e.clientX - st.x);
+        const dy = Math.abs(e.clientY - st.y);
+        if (dx < 8 && dy < 8) scrubAt(e.clientX);
+      }
     };
-    el.addEventListener('pointerup', endDrag);
-    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('pointerup', (e) => endPointer(e, false));
+    el.addEventListener('pointercancel', (e) => endPointer(e, true));
   }
   bindScrubTarget(seekBar);
   bindScrubTarget(immSeekBar);
