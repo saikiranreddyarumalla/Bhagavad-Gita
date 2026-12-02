@@ -85,61 +85,109 @@ export function computeWordTimings(
   const valleys: Array<{ mid: number; start: number; end: number; score: number }> = [];
 
   if (i1 > i0 + 60) {
+    // Adaptive quiet threshold per section (handles quiet Ch 1-18 and higher-floor Dhyana / Mahatmyam audio)
+    const sample = Array.from(levels.slice(i0, i1 + 1)).sort((a, b) => a - b);
+    const p5 = sample[Math.floor(sample.length * 0.05)] || 0;
+    const p90 = sample[Math.floor(sample.length * 0.90)] || 200;
+    const quietThr = Math.max(15, Math.min(54, Math.round(p5 + Math.max(8, (p90 - p5) * 0.08))));
+
     let f = i0;
-    while (f < i1 && levels[f] < 14) f++;
+    while (f < i1 && levels[f] < quietThr + 4) f++;
     if (f < i1) sStart = Math.max(0, (f - i0) / 100);
     let l = i1;
-    while (l > f && levels[l] < 14) l--;
+    while (l > f && levels[l] < quietThr + 4) l--;
     if (l > f) sEnd = Math.min(dur, (l - i0 + 5) / 100);
 
+    const rawRuns: Array<{ rs: number; rk: number }> = [];
     let runStart = -1;
-    for (let k = i0 + 30; k <= i1 - 30; k++) {
-      if (levels[k] < 16) {
+    for (let k = f + 25; k <= l - 25; k++) {
+      if (levels[k] <= quietThr) {
         if (runStart < 0) runStart = k;
       } else {
-        if (runStart >= 0 && k - runStart >= 10) {
-          valleys.push({
-            mid: ((runStart + k) / 2 - i0) / 100,
-            start: (runStart - i0) / 100,
-            end: (k - i0) / 100,
-            score: k - runStart,
-          });
+        if (runStart >= 0 && k - runStart >= 6) {
+          if (rawRuns.length && runStart - rawRuns[rawRuns.length - 1].rk <= 4) {
+            rawRuns[rawRuns.length - 1].rk = k;
+          } else {
+            rawRuns.push({ rs: runStart, rk: k });
+          }
         }
         runStart = -1;
       }
     }
-  }
-
-  const needSplits = Math.max(0, phrases.length - 1);
-  let chosenValleys: typeof valleys = [];
-  if (valleys.length === needSplits) {
-    chosenValleys = valleys;
-  } else if (valleys.length > needSplits && needSplits > 0) {
-    chosenValleys = [...valleys]
-      .sort((a, b) => b.score - a.score)
-      .slice(0, needSplits)
-      .sort((a, b) => a.mid - b.mid);
-  }
-
-  const spans: Array<[number, number]> = [];
-  if (chosenValleys.length === needSplits && needSplits > 0) {
-    let curStart = sStart;
-    for (let p = 0; p < needSplits; p++) {
-      const v = chosenValleys[p];
-      spans.push([curStart, Math.max(curStart + 0.25, v.start)]);
-      curStart = Math.min(sEnd - 0.25, v.end);
+    for (const { rs, rk } of rawRuns) {
+      let sum = 0;
+      for (let q = rs; q < rk; q++) sum += levels[q];
+      const avg = sum / (rk - rs);
+      const depth = Math.max(1, quietThr - avg);
+      valleys.push({
+        mid: ((rs + rk) / 2 - i0) / 100,
+        start: (rs - i0) / 100,
+        end: (rk - i0) / 100,
+        score: (rk - rs) * (1 + depth / 25),
+      });
     }
-    spans.push([curStart, Math.max(curStart + 0.25, sEnd)]);
-  } else {
-    const pWeights = phrases.map((ph) => moraWeight(getPhraseText(ph, scriptKey)));
-    const tot = pWeights.reduce((a, b) => a + b, 0) || 1;
-    let cur = sStart;
-    const activeDur = Math.max(0.4, sEnd - sStart);
-    for (let p = 0; p < phrases.length; p++) {
-      const len = activeDur * (pWeights[p] / tot);
-      spans.push([cur, cur + len]);
+  }
+
+  const pWeights = phrases.map((ph) => moraWeight(getPhraseText(ph, scriptKey)));
+  const tot = pWeights.reduce((a, b) => a + b, 0) || 1;
+  const activeDur = Math.max(0.4, sEnd - sStart);
+  const needSplits = Math.max(0, phrases.length - 1);
+  const cumExp: number[] = [];
+  let accExpW = 0;
+  for (let p = 0; p < needSplits; p++) {
+    accExpW += pWeights[p];
+    cumExp.push(sStart + activeDur * (accExpW / tot));
+  }
+
+  // Monotonic DP matching of expected phrase boundaries to real silence valleys (allows partial matches when minor pauses drop out)
+  const matchedValleys: Array<(typeof valleys)[number] | null> = new Array(needSplits).fill(null);
+  if (needSplits > 0 && valleys.length > 0) {
+    const maxTol = Math.max(2.0, activeDur * 0.28);
+    type DpRes = { score: number; picks: Array<[number, number]> };
+    const memo = new Map<number, DpRes>();
+    const solve = (bi: number, vi: number): DpRes => {
+      if (bi >= needSplits) return { score: 0, picks: [] };
+      const key = bi * 1000 + vi;
+      const hit = memo.get(key);
+      if (hit) return hit;
+      let best = solve(bi + 1, vi);
+      const isLineBoundary = phrases[bi].line !== phrases[bi + 1].line;
+      for (let nv = vi; nv < valleys.length; nv++) {
+        const v = valleys[nv];
+        const dist = Math.abs(v.mid - cumExp[bi]);
+        if (dist > maxTol) continue;
+        const valGain = (isLineBoundary ? 18 : 10) + Math.min(60, v.score) - (dist / maxTol) * 26;
+        if (valGain <= 0) continue;
+        const sub = solve(bi + 1, nv + 1);
+        if (valGain + sub.score > best.score) {
+          best = { score: valGain + sub.score, picks: [[bi, nv], ...sub.picks] };
+        }
+      }
+      memo.set(key, best);
+      return best;
+    };
+    for (const [bi, nv] of solve(0, 0).picks) {
+      matchedValleys[bi] = valleys[nv];
+    }
+  }
+
+  const spans: Array<[number, number]> = new Array(phrases.length);
+  let anchorStartIdx = 0;
+  let anchorStartTime = sStart;
+  for (let bi = 0; bi <= needSplits; bi++) {
+    if (bi < needSplits && !matchedValleys[bi]) continue;
+    const anchorEndTime = bi < needSplits ? matchedValleys[bi]!.start : sEnd;
+    const subWeights = pWeights.slice(anchorStartIdx, bi + 1);
+    const subTot = subWeights.reduce((a, b) => a + b, 0) || 1;
+    const subDur = Math.max(0.25 * (bi + 1 - anchorStartIdx), anchorEndTime - anchorStartTime);
+    let cur = anchorStartTime;
+    for (let p = anchorStartIdx; p <= bi; p++) {
+      const len = subDur * (pWeights[p] / subTot);
+      spans[p] = [cur, cur + len];
       cur += len;
     }
+    anchorStartIdx = bi + 1;
+    anchorStartTime = bi < needSplits ? matchedValleys[bi]!.end : sEnd;
   }
 
   const words: TimedWord[] = [];

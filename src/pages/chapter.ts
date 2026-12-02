@@ -344,6 +344,8 @@ function makeClip(buffer: AudioBuffer, startSec: number, endSec: number): string
   const stride = channels.length * 2;
   const bytes = new ArrayBuffer(44 + frames * stride);
   const view = new DataView(bytes);
+  const fadeIn = Math.min(Math.round(rate * 0.010), Math.floor(frames * 0.15));
+  const fadeOut = Math.min(Math.round(rate * 0.014), Math.floor(frames * 0.15));
   const tag = (off: number, s: string) => {
     for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
   };
@@ -362,8 +364,12 @@ function makeClip(buffer: AudioBuffer, startSec: number, endSec: number): string
   view.setUint32(40, frames * stride, true);
   let off = 44;
   for (let frame = first; frame < last; frame++) {
+    const rel = frame - first;
+    let gain = 1;
+    if (fadeIn > 0 && rel < fadeIn) gain = rel / fadeIn;
+    else if (fadeOut > 0 && frames - 1 - rel < fadeOut) gain = (frames - 1 - rel) / fadeOut;
     for (const ch of channels) {
-      const sample = Math.max(-1, Math.min(1, ch[frame]));
+      const sample = Math.max(-1, Math.min(1, ch[frame] * gain));
       view.setInt16(off, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
       off += 2;
     }
@@ -863,6 +869,8 @@ export function initChapterPage(): void {
 
   // Distinct line groups `[tStart, tEnd]` within current section for A-B Line Loop mode
   function getLineRanges(secIdx: number): Array<{ line: number; start: number; end: number }> {
+    const sec = sections[secIdx];
+    const dur = sec ? Math.max(0.2, sec.end - sec.time) : 999;
     const words = getWordTimings(secIdx, 'te');
     const byLine = new Map<number, { start: number; end: number }>();
     for (const w of words) {
@@ -874,9 +882,102 @@ export function initChapterPage(): void {
         cur.end = Math.max(cur.end, w.tEnd);
       }
     }
-    return Array.from(byLine.entries())
-      .sort((a, b) => a[0] - b[0])
-      .map(([line, r]) => ({ line, start: Math.max(0, r.start - 0.08), end: r.end + 0.14 }));
+    const sorted = Array.from(byLine.entries()).sort((a, b) => a[0] - b[0]);
+    return sorted.map(([line, r], idx) => {
+      const prevEnd = idx > 0 ? sorted[idx - 1][1].end : 0;
+      const nextStart = idx + 1 < sorted.length ? sorted[idx + 1][1].start : dur;
+      const gapPrev = Math.max(0, r.start - prevEnd);
+      const gapNext = Math.max(0, nextStart - r.end);
+      // Cap pre-padding inside the second quarter of any inter-line gap so Line N-1 tail never leaks into Line N
+      const prePad = idx === 0 ? Math.min(0.08, r.start) : Math.min(0.025, gapPrev * 0.25);
+      const postPad = idx === sorted.length - 1 ? 0.14 : Math.min(0.08, Math.max(0.015, gapNext * 0.38));
+      return { line, start: Math.max(0, r.start - prePad), end: Math.min(dur, r.end + postPad) };
+    });
+  }
+
+  // Locate the quietest trough separating two lines inside the decoded PCM buffer and snap cut edges into silence
+  function analyzePcmBoundary(
+    pcm: Float32Array,
+    rate: number,
+    winStartSec: number,
+    winEndSec: number,
+  ): { silStart: number; silEnd: number; silMid: number; minSec: number; hasSilence: boolean } | null {
+    if (winEndSec <= winStartSec + 0.04) return null;
+    const hopSec = 0.005;
+    const halfWin = Math.max(1, Math.round(rate * 0.005));
+    const vals: Array<{ t: number; rms: number }> = [];
+    for (let t = winStartSec; t <= winEndSec; t += hopSec) {
+      const center = Math.round(t * rate);
+      const a = Math.max(0, center - halfWin);
+      const b = Math.min(pcm.length, center + halfWin);
+      if (b <= a) continue;
+      let sum = 0;
+      for (let k = a; k < b; k++) sum += pcm[k] * pcm[k];
+      vals.push({ t, rms: Math.sqrt(sum / (b - a)) });
+    }
+    if (vals.length < 6) return null;
+    const sortedRms = vals.map((v) => v.rms).sort((a, b) => a - b);
+    const minPt = vals.reduce((best, cur) => (cur.rms < best.rms ? cur : best), vals[0]);
+    const p90 = sortedRms[Math.floor(sortedRms.length * 0.90)] || 0.05;
+    const silThr = Math.max(minPt.rms * 2.2, Math.min(0.03, p90 * 0.14), 0.004);
+    let bestRun: { start: number; end: number; len: number } | null = null;
+    let rs = -1;
+    for (let idx = 0; idx <= vals.length; idx++) {
+      if (idx < vals.length && vals[idx].rms <= silThr) {
+        if (rs < 0) rs = idx;
+      } else if (rs >= 0) {
+        const len = idx - rs;
+        if (!bestRun || len > bestRun.len) {
+          bestRun = { start: vals[rs].t, end: vals[idx - 1].t, len };
+        }
+        rs = -1;
+      }
+    }
+    if (!bestRun) return { silStart: minPt.t, silEnd: minPt.t, silMid: minPt.t, minSec: minPt.t, hasSilence: false };
+    return {
+      silStart: bestRun.start,
+      silEnd: bestRun.end,
+      silMid: (bestRun.start + bestRun.end) / 2,
+      minSec: minPt.t,
+      hasSilence: bestRun.len >= 3,
+    };
+  }
+
+  function refineLineClipRange(
+    buffer: AudioBuffer,
+    secTime: number,
+    secDur: number,
+    rStart: number,
+    rEnd: number,
+    prevEnd: number | null,
+    nextStart: number | null,
+  ): { start: number; end: number } {
+    const pcm = buffer.getChannelData(0);
+    const rate = buffer.sampleRate;
+    let cleanStart = rStart;
+    let cleanEnd = rEnd;
+    if (prevEnd !== null) {
+      const w0 = secTime + Math.max(0, prevEnd - 0.14);
+      const w1 = secTime + Math.min(rEnd - 0.25, rStart + 0.18);
+      const b = analyzePcmBoundary(pcm, rate, w0, w1);
+      if (b) {
+        cleanStart = (b.hasSilence ? Math.max(b.silMid, b.silEnd - 0.024) : b.minSec + 0.008) - secTime;
+      }
+    }
+    if (nextStart !== null) {
+      const w0 = secTime + Math.max(rStart + 0.25, rEnd - 0.18);
+      const w1 = secTime + Math.min(secDur, nextStart + 0.14);
+      const b = analyzePcmBoundary(pcm, rate, w0, w1);
+      if (b) {
+        cleanEnd = (b.hasSilence ? Math.min(b.silMid, b.silStart + 0.045) : b.minSec - 0.008) - secTime;
+      }
+    }
+    cleanStart = Math.max(0, Math.min(secDur - 0.35, cleanStart));
+    cleanEnd = Math.min(secDur, Math.max(cleanStart + 0.35, cleanEnd));
+    if (!Number.isFinite(cleanStart) || !Number.isFinite(cleanEnd) || cleanEnd - cleanStart < 0.35) {
+      return { start: rStart, end: rEnd };
+    }
+    return { start: cleanStart, end: cleanEnd };
   }
 
   function syncPlayerTransport(): void {
@@ -1902,18 +2003,23 @@ export function initChapterPage(): void {
     // Determine active [rangeStartRel, rangeEndRel] (whole shloka or active line)
     let rStart = 0;
     let rEnd = secDur;
+    let prevLineEnd: number | null = null;
+    let nextLineStart: number | null = null;
     if (scoped && repeatUnit === 'line') {
       const lr = getLineRanges(index);
       if (lr.length) {
-        const activeR = lr[Math.min(activeLineCursor, lr.length - 1)];
+        const lineIdx = Math.min(activeLineCursor, lr.length - 1);
+        const activeR = lr[lineIdx];
         rStart = activeR.start;
         rEnd = activeR.end;
+        if (lineIdx > 0) prevLineEnd = lr[lineIdx - 1].end;
+        if (lineIdx + 1 < lr.length) nextLineStart = lr[lineIdx + 1].start;
       }
     }
     rangeStartRel = rStart;
     rangeEndRel = rEnd;
     clipBaseOffset = rStart;
-    const position = Math.max(0, Math.min(offset, secDur - 0.001));
+    let position = Math.max(0, Math.min(offset, secDur - 0.001));
 
     try {
       let clip: string | null = null;
@@ -1924,6 +2030,16 @@ export function initChapterPage(): void {
           decodedChapter = decodeRecording(chapterURL);
           const buffer = await decodedChapter;
           if (request !== revision) return;
+          if (repeatUnit === 'line') {
+            const wasAtLineStart = Math.abs(offset - rStart) < 0.05;
+            const refined = refineLineClipRange(buffer, sec.time, secDur, rStart, rEnd, prevLineEnd, nextLineStart);
+            rStart = refined.start;
+            rEnd = refined.end;
+            rangeStartRel = rStart;
+            rangeEndRel = rEnd;
+            clipBaseOffset = rStart;
+            if (wasAtLineStart) position = rStart;
+          }
           clip = makeClip(buffer, sec.time + rStart, sec.time + rEnd);
         } catch {
           // Graceful fallback (e.g. local file:// Explorer view where fetch() is CORS-restricted)
