@@ -133,7 +133,7 @@ body.book-read-mode .mini-bar { display: none !important; }
 .sword.active { color: var(--burgundy); background: #ead8c3; font-weight: 600; }
 .sword.upcoming { color: #78746b; }
 .shloka-sa-sub { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #dcd2c0; font: 400 13.5px/1.6 var(--deva); color: #5d6059; }
-.recitation-wave { display: block; width: 100%; height: 50px; border-block: 1px solid #e5dccf; margin: 12px 0 0; cursor: pointer; touch-action: none; }
+.recitation-wave { display: block; width: 100%; height: 50px; border-block: 1px solid #e5dccf; margin: 12px 0 0; pointer-events: none; touch-action: pan-y; }
 .custom-player { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 9px 12px; background: #f4efe4; border: 1px solid rgba(36, 38, 33, .08); border-radius: 14px; }
 .play-hero { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 0; background: var(--burgundy); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px rgba(115, 60, 78, .28); transition: transform .14s, background .16s, box-shadow .18s; }
 .play-hero:hover { background: #5e2e3e; transform: scale(1.04); }

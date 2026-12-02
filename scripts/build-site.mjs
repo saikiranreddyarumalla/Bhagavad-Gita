@@ -385,7 +385,7 @@ ${HEAD_META}
         </div>
       </div>
 
-      <canvas class="recitation-wave" id="waveCanvas" aria-label="Waveform scrub bar"></canvas>
+      <canvas class="recitation-wave" id="waveCanvas" aria-label="Audio waveform"></canvas>
       <audio id="player" preload="metadata"></audio>
       <div class="custom-player" role="region" aria-label="Audio playback controls">
         <button type="button" class="play-hero" id="playHeroBtn" aria-label="Play"></button>

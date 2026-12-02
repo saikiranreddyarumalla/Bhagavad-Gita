@@ -1067,7 +1067,6 @@ export function initChapterPage(): void {
     el.addEventListener('pointercancel', endDrag);
   }
   bindScrubTarget(seekBar);
-  bindScrubTarget(waveCanvasEl);
   bindScrubTarget(immSeekBar);
 
   seekBar.addEventListener('keydown', (e) => {
