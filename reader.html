@@ -77,7 +77,6 @@
         <span class="font-val" id="fontVal">100%</span>
         <button type="button" class="tbtn" id="fontUpBtn" aria-label="Increase text size">A+</button>
       </div>
-      <button type="button" class="tbtn print-btn wbw-toggle-btn" id="wbwToggleBtn" aria-pressed="false">Word meanings</button>
       <button type="button" class="tbtn print-btn" id="printBtn" aria-label="Save PDF or print"></button>
     </div>
   </div>
@@ -92,11 +91,16 @@
       </div>
     </div>
     <div class="ctrl-group">
-      <span class="ctrl-lbl" id="lblMeaning">Meaning</span>
-      <div class="seg-pill" role="group" aria-label="Meaning language">
+      <span class="ctrl-lbl" id="lblMeaning">Study</span>
+      <div class="study-seg" id="rdrStudySeg" role="group" aria-label="Study detail">
+        <button type="button" class="rdr-study-btn" data-rstudy="meaning" aria-pressed="true"><span>Meaning</span></button>
+        <button type="button" class="rdr-study-btn" id="wbwToggleBtn" data-rstudy="words" aria-pressed="false"><span>Words</span></button>
+        <button type="button" class="rdr-study-btn" data-rstudy="both" aria-pressed="false"><span>Both</span></button>
+        <button type="button" class="rdr-study-btn" data-rstudy="off" aria-pressed="false" id="mOffBtn"><span>Off</span></button>
+      </div>
+      <div class="seg-pill" id="rdrLangPill" role="group" aria-label="Study language">
         <button type="button" class="seg-btn mopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button>
         <button type="button" class="seg-btn mopt-btn" data-mopt="en" aria-pressed="false">English</button>
-        <button type="button" class="seg-btn mopt-btn" data-mopt="off" aria-pressed="false" id="mOffBtn">Off</button>
       </div>
     </div>
   </div>

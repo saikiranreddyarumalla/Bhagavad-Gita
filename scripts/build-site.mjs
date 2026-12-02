@@ -237,7 +237,6 @@ ${HEAD_META}
         <span class="font-val" id="fontVal">100%</span>
         <button type="button" class="tbtn" id="fontUpBtn" aria-label="Increase text size">A+</button>
       </div>
-      <button type="button" class="tbtn print-btn wbw-toggle-btn" id="wbwToggleBtn" aria-pressed="false">Word meanings</button>
       <button type="button" class="tbtn print-btn" id="printBtn" aria-label="Save PDF or print"></button>
     </div>
   </div>
@@ -252,11 +251,16 @@ ${HEAD_META}
       </div>
     </div>
     <div class="ctrl-group">
-      <span class="ctrl-lbl" id="lblMeaning">Meaning</span>
-      <div class="seg-pill" role="group" aria-label="Meaning language">
+      <span class="ctrl-lbl" id="lblMeaning">Study</span>
+      <div class="study-seg" id="rdrStudySeg" role="group" aria-label="Study detail">
+        <button type="button" class="rdr-study-btn" data-rstudy="meaning" aria-pressed="true"><span>Meaning</span></button>
+        <button type="button" class="rdr-study-btn" id="wbwToggleBtn" data-rstudy="words" aria-pressed="false"><span>Words</span></button>
+        <button type="button" class="rdr-study-btn" data-rstudy="both" aria-pressed="false"><span>Both</span></button>
+        <button type="button" class="rdr-study-btn" data-rstudy="off" aria-pressed="false" id="mOffBtn"><span>Off</span></button>
+      </div>
+      <div class="seg-pill" id="rdrLangPill" role="group" aria-label="Study language">
         <button type="button" class="seg-btn mopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button>
         <button type="button" class="seg-btn mopt-btn" data-mopt="en" aria-pressed="false">English</button>
-        <button type="button" class="seg-btn mopt-btn" data-mopt="off" aria-pressed="false" id="mOffBtn">Off</button>
       </div>
     </div>
   </div>
@@ -354,20 +358,22 @@ ${HEAD_META}
           <div class="shloka-foot-right">
             <button type="button" class="shloka-act-btn" id="shlokaSaveBtn" aria-pressed="false" aria-label="Save shloka"></button>
             <button type="button" class="shloka-act-btn" id="shlokaNoteBtn" aria-pressed="false" aria-label="Personal note"></button>
-            <button type="button" class="shloka-act-btn" id="shlokaCardBtn" aria-label="Verse card PNG"></button>
             <button type="button" class="shloka-act-btn" id="shlokaShareBtn" aria-label="Share shloka"></button>
             <button type="button" class="meaning-pill" id="quizToggleBtn" aria-pressed="false">Quiz</button>
-            <button type="button" class="meaning-pill" id="wbwToggleBtn" aria-pressed="false" hidden>Words</button>
-            <button type="button" class="meaning-pill" id="meaningToggleBtn" aria-expanded="false" aria-pressed="false" hidden></button>
+            <div class="study-seg" id="studySeg" role="group" aria-label="Study meaning and words">
+              <button type="button" id="meaningToggleBtn" data-study="meaning" aria-expanded="false" aria-pressed="false" hidden><span>Meaning</span></button>
+              <button type="button" id="wbwToggleBtn" data-study="words" aria-pressed="false" hidden><span>Words</span></button>
+              <button type="button" id="studyBothBtn" data-study="both" aria-pressed="false" hidden><span>Both</span></button>
+            </div>
           </div>
-        </div>
-        <div class="wbw-panel" id="shlokaWbwBox" hidden>
-          <div class="wbw-head"><span class="wbw-title" id="shlokaWbwTitle">Pada-Artha</span></div>
-          <div class="wbw-grid" id="shlokaWbwGrid"></div>
         </div>
         <div class="meaning-box" id="shlokaMeaningBox" hidden>
           <div class="meaning-meta"><span class="meaning-src" id="shlokaMeaningSrc"></span><div class="meaning-meta-right"><span class="meaning-note" id="shlokaMeaningNote"></span><div class="mlang-toggle" id="shlokaMeaningLang" role="group" aria-label="Meaning language"><button type="button" class="mlang-btn" data-mlang="te" aria-pressed="true">తెలుగు</button><button type="button" class="mlang-btn" data-mlang="en" aria-pressed="false">English</button></div></div></div>
           <div class="meaning-text" id="shlokaMeaningText"></div>
+          <div class="wbw-section" id="shlokaWbwSection" hidden>
+            <div class="wbw-head"><span class="wbw-title" id="shlokaWbwTitle">Pada-Artha</span></div>
+            <div class="wbw-grid" id="shlokaWbwGrid"></div>
+          </div>
         </div>
         <div class="note-box" id="shlokaNoteBox" hidden>
           <textarea class="note-input" id="shlokaNoteInput" placeholder="Write a personal reflection or memorization note…"></textarea>
@@ -476,7 +482,6 @@ ${HEAD_META}
           <span class="rt-font-val" id="rtFontVal">100%</span>
           <button type="button" class="rt-btn" id="rtFontUpBtn" aria-label="Increase text size">A+</button>
         </div>
-        <button type="button" class="rt-btn rt-print-btn rt-wbw-btn" id="rtWbwBtn" aria-pressed="false">Words</button>
         <button type="button" class="rt-btn rt-print-btn" id="rtPrintBtn" aria-label="Save PDF or print"></button>
       </div>
     </div>
@@ -491,11 +496,16 @@ ${HEAD_META}
         </div>
       </div>
       <div class="rt-group" id="rtMeanGroup">
-        <span class="rt-lbl" id="rtMeanLbl">Meaning</span>
-        <div class="script-toggle" role="group" aria-label="Reader meaning">
+        <span class="rt-lbl" id="rtMeanLbl">Study</span>
+        <div class="study-seg" id="rtStudySeg" role="group" aria-label="Study detail">
+          <button type="button" class="rt-study-btn" data-rstudy="meaning" aria-pressed="true"><span>Meaning</span></button>
+          <button type="button" class="rt-study-btn" id="rtWbwBtn" data-rstudy="words" aria-pressed="false"><span>Words</span></button>
+          <button type="button" class="rt-study-btn" data-rstudy="both" aria-pressed="false"><span>Both</span></button>
+          <button type="button" class="rt-study-btn" data-rstudy="off" aria-pressed="false" id="rtMOffBtn"><span>Off</span></button>
+        </div>
+        <div class="script-toggle" id="rtLangPill" role="group" aria-label="Study language">
           <button type="button" class="rmopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button>
           <button type="button" class="rmopt-btn" data-mopt="en" aria-pressed="false">English</button>
-          <button type="button" class="rmopt-btn" data-mopt="off" aria-pressed="false" id="rtMOffBtn">Off</button>
         </div>
       </div>
     </div>
@@ -540,7 +550,6 @@ ${HEAD_META}
         <div class="imm-top-ctx"><span class="imm-top-kicker" id="immTopKicker"></span><span class="imm-top-sub" id="immTopSub"></span></div>
         <div class="imm-top-actions">
           <button type="button" class="imm-ico-btn sm" id="immSaveBtn" aria-pressed="false" aria-label="Save shloka"></button>
-          <button type="button" class="imm-ico-btn sm" id="immCardBtn" aria-label="Verse card PNG"></button>
           <button type="button" class="imm-ico-btn sm" id="immShareBtn" aria-label="Share shloka"></button>
           <button type="button" class="imm-script-pill" id="immScriptBtn" aria-label="Switch script"></button>
         </div>
@@ -587,6 +596,10 @@ ${HEAD_META}
         <div class="imm-pane" id="immMeaningPane" hidden>
           <div class="imm-meaning-meta"><span class="imm-meaning-src" id="immMeaningSrc"></span><div class="meaning-meta-right"><span class="imm-meaning-note" id="immMeaningNote"></span><div class="mlang-toggle" id="immMeaningLang" role="group" aria-label="Meaning language"><button type="button" class="mlang-btn" data-mlang="te" aria-pressed="true">తెలుగు</button><button type="button" class="mlang-btn" data-mlang="en" aria-pressed="false">English</button></div></div></div>
           <div class="imm-meaning-text" id="immMeaningText"></div>
+          <div class="imm-wbw-section" id="immWbwSection" hidden>
+            <div class="imm-wbw-head"><span class="imm-wbw-title" id="immWbwTitle">Pada-Artha · Word meanings</span></div>
+            <div class="wbw-grid" id="immWbwGrid"></div>
+          </div>
         </div>
         <div class="imm-pane" id="immChapterPane" hidden>
           <div class="imm-ch-head"><span class="imm-ch-sub" id="immChSub"></span><button type="button" class="imm-ch-mean-btn" id="immChMeanBtn" aria-pressed="false" hidden>Meanings</button></div>

@@ -9,7 +9,6 @@ import {
   MODES,
   findChapterMeta,
 } from '../lib/chapters-meta';
-import { exportOrShareVerseCard } from '../lib/card-exporter';
 import { ICONS } from '../lib/icons';
 import {
   exportBookmarksPayload,
@@ -72,7 +71,6 @@ const I18N = {
     savedExported: 'Saved library backed up as JSON',
     savedListen: 'Listen',
     savedRead: 'Read',
-    savedCard: 'Card PNG',
     savedNote: 'Note',
     savedEditNote: 'Save Note',
     savedNotePlaceholder: 'Write a personal reflection or memorization note…',
@@ -108,9 +106,6 @@ const I18N = {
     footerRight: 'LISTEN · CHANT · VERIFY',
     toastSaved: (lbl: string) => `Saved default: ${lbl}`,
     openingLabel: (lbl: string) => `Opening ${lbl}…`,
-    cardShared: 'Verse card shared',
-    cardDownloaded: 'Verse card PNG saved',
-    cardFailed: 'Could not create verse card',
   },
   te: {
     docTitle: 'భగవద్గీత · గీతా శ్రవణ & పఠన గ్రంథాలయం',
@@ -142,7 +137,6 @@ const I18N = {
     savedExported: 'సేవ్ చేసిన శ్లోకాలు JSON గా డౌన్‌లోడ్ అయ్యాయి',
     savedListen: 'వినండి',
     savedRead: 'చదవండి',
-    savedCard: 'కార్డు PNG',
     savedNote: 'నోట్',
     savedEditNote: 'సేవ్ చేయి',
     savedNotePlaceholder: 'మీ వ్యక్తిగత వ్యాఖ్య లేదా గుర్తుంచుకోవలసిన అంశం వ్రాయండి…',
@@ -176,9 +170,6 @@ const I18N = {
     footerRight: 'వినండి · పఠించండి · సాధన చేయండి',
     toastSaved: (lbl: string) => `డిఫాల్ట్ సేవ్ అయింది: ${lbl}`,
     openingLabel: (lbl: string) => `${lbl} తెరవబడుతోంది…`,
-    cardShared: 'శ్లోక కార్డు షేర్ అయింది',
-    cardDownloaded: 'శ్లోక కార్డు PNG డౌన్‌లోడ్ అయింది',
-    cardFailed: 'కార్డు తయారు చేయలేకపోయాము',
   },
 };
 
@@ -637,7 +628,6 @@ export function initHomePage(): void {
         '<div class="sdlg-actions">' +
         `<a class="sdlg-act primary" href="${item.file}?shloka=${item.idx}">${ICONS.playSm} ${t('savedListen')}</a>` +
         `<a class="sdlg-act" href="reader.html?ch=${item.ch}&shloka=${item.idx}">${ICONS.book} ${t('savedRead')}</a>` +
-        `<button type="button" class="sdlg-act js-card">${ICONS.image} ${t('savedCard')}</button>` +
         `<button type="button" class="sdlg-act js-note">${ICONS.note} ${t('savedNote')}</button>` +
         `<button type="button" class="sdlg-act js-share">${ICONS.share} ${t('savedShare')}</button>` +
         `<button type="button" class="sdlg-act danger js-del">${t('savedRemove')}</button>` +
@@ -681,26 +671,6 @@ export function initHomePage(): void {
         };
         noteWrap.append(ta, saveNoteBtn);
         ta.focus();
-      };
-
-      const cardBtn = row.querySelector<HTMLButtonElement>('.js-card')!;
-      cardBtn.onclick = () => {
-        const meta = findChapterMeta(item.ch);
-        const lines = (vText || '').split(/\n|(?<=।|॥|\||\|\|)\s+/).filter(Boolean);
-        void exportOrShareVerseCard(
-          {
-            artUrl: `./art/${meta?.slug || 'pool'}/s00.jpg`,
-            refLabel: item.ref || item.label || '',
-            chapterTitle: item.chName || '',
-            lines: lines.length ? lines : [vText || ''],
-            meaningText: mText || '',
-            isTeluguText: !showEnText,
-            isTeluguMeaning: uiLang === 'te',
-          },
-          `gita-${item.ref || item.key}`,
-          showToast,
-          { shared: t('cardShared'), downloaded: t('cardDownloaded'), failed: t('cardFailed') },
-        );
       };
 
       const shareBtn = row.querySelector<HTMLButtonElement>('.js-share')!;

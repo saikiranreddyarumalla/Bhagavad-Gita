@@ -4,6 +4,7 @@ import type {
   LastPos,
   RepeatCount,
   RepeatUnit,
+  StudyMode,
   Theme,
   UiMode,
 } from './types';
@@ -256,6 +257,20 @@ export function getSavedShowWbw(): boolean {
 
 export function setSavedShowWbw(v: boolean): void {
   safeSet(LS_KEYS.showWbw, v ? '1' : '0');
+}
+
+export function getSavedStudyMode(defaultMode: StudyMode = 'off'): StudyMode {
+  const m = getSavedShowMeaning();
+  const w = getSavedShowWbw();
+  if (m && w) return 'both';
+  if (w) return 'words';
+  if (m) return 'meaning';
+  return defaultMode;
+}
+
+export function setSavedStudyMode(mode: StudyMode): void {
+  setSavedShowMeaning(mode === 'meaning' || mode === 'both');
+  setSavedShowWbw(mode === 'words' || mode === 'both');
 }
 
 export function getChapterUrlForMeta(meta: ChapterMeta, idx?: number): string {

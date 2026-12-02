@@ -1,4 +1,3 @@
-import { exportOrShareVerseCard } from '../lib/card-exporter';
 import { MODES, findChapterMeta } from '../lib/chapters-meta';
 import { ICONS } from '../lib/icons';
 import { renderWbwChips } from '../lib/pada-artha';
@@ -47,11 +46,12 @@ const I18N = {
     fullDesc: 'Dhyana Shlokas, Chapters 1–18, and Gita Mahatmyam in continuous reading order with meanings.',
     fullStats: '<b>18</b> Chapters · <b>700</b> Verses',
     lblScript: 'Script',
-    lblMeaning: 'Meaning',
+    lblMeaning: 'Study',
     bothBtn: 'Both',
     mOffBtn: 'Off',
-    wbwBtn: 'Word meanings',
-    wbwTitle: 'Pada-Artha · Word-by-word',
+    meaningBtn: 'Meaning',
+    wbwBtn: 'Words',
+    wbwTitle: 'Pada-Artha · Word meanings',
     meanPrefixTe: 'తాత్పర్యం:',
     meanPrefixEn: 'Meaning:',
     searchPlaceholder: 'Search shloka (e.g. 12.13)…',
@@ -63,12 +63,8 @@ const I18N = {
     savedTip: 'Saved to bookmarks',
     removedTip: 'Removed from bookmarks',
     copiedTip: 'Verse copied to clipboard',
-    cardShared: 'Verse card shared',
-    cardDownloaded: 'Verse card PNG saved',
-    cardFailed: 'Could not create verse card',
     saveLabel: 'Save',
     shareLabel: 'Share',
-    cardLabel: 'Card PNG',
     noteLabel: 'Note',
     saveNoteLabel: 'Save Note',
     noteSaved: 'Personal note saved',
@@ -101,11 +97,12 @@ const I18N = {
     fullDesc: 'ధ్యాన శ్లోకాలు, అష్టాదశాధ్యాయాలు (700 శ్లోకాలు) మరియు గీతా మాహాత్మ్యము తాత్పర్యాలతో ఒకే గ్రంథంగా.',
     fullStats: '<b>18</b> అధ్యాయాలు · <b>700</b> శ్లోకాలు',
     lblScript: 'లిపి',
-    lblMeaning: 'తాత్పర్యం',
+    lblMeaning: 'అధ్యయనం',
     bothBtn: 'రెండూ',
     mOffBtn: 'వద్దు',
+    meaningBtn: 'తాత్పర్యం',
     wbwBtn: 'పదార్థాలు',
-    wbwTitle: 'పదార్థాలు · Word-by-word',
+    wbwTitle: 'పదార్థాలు · Word meanings',
     meanPrefixTe: 'తాత్పర్యం:',
     meanPrefixEn: 'Meaning:',
     searchPlaceholder: 'శ్లోకం వెతకండి (12.13)…',
@@ -117,12 +114,8 @@ const I18N = {
     savedTip: 'బుక్‌మార్క్‌లో సేవ్ అయింది',
     removedTip: 'బుక్‌మార్క్ తొలగించబడింది',
     copiedTip: 'శ్లోకం కాపీ అయింది',
-    cardShared: 'శ్లోక కార్డు షేర్ అయింది',
-    cardDownloaded: 'శ్లోక కార్డు PNG డౌన్‌లోడ్ అయింది',
-    cardFailed: 'కార్డు తయారు చేయలేకపోయాము',
     saveLabel: 'సేవ్',
     shareLabel: 'షేర్',
-    cardLabel: 'కార్డు PNG',
     noteLabel: 'నోట్',
     saveNoteLabel: 'నోట్ సేవ్',
     noteSaved: 'మీ నోట్ సేవ్ అయింది',
@@ -156,8 +149,10 @@ export function initReaderPage(): void {
   let uiLang: UiLang = MODES[uiMode].ui;
   let displayScript: 'te' | 'en' | 'sa' | 'both' = MODES[uiMode].script;
   let lastSingleScript: 'te' | 'en' = displayScript === 'en' ? 'en' : 'te';
-  let meaningOption: 'te' | 'en' | 'off' = readReaderMeanOpt(uiMode);
-  let showWbw: boolean = getSavedShowWbw();
+  const savedMopt = readReaderMeanOpt(uiMode);
+  let meaningLang: 'te' | 'en' = savedMopt === 'off' ? (uiMode === 'en-en' ? 'en' : 'te') : savedMopt;
+  let showMeaning: boolean = savedMopt !== 'off';
+  let showWbw: boolean = savedMopt === 'off' ? false : getSavedShowWbw();
   let readScale: number = Math.max(0.85, Math.min(1.35, getSavedReadScale()));
 
   const urlParams = new URLSearchParams(location.search);
@@ -178,7 +173,7 @@ export function initReaderPage(): void {
   const resumeBookBtn = document.getElementById('resumeBookBtn') as HTMLButtonElement;
   const scriptBtns = [...document.querySelectorAll<HTMLButtonElement>('.rscript-btn')];
   const moptBtns = [...document.querySelectorAll<HTMLButtonElement>('.mopt-btn')];
-  const wbwToggleBtn = document.getElementById('wbwToggleBtn') as HTMLButtonElement | null;
+  const rdrStudyBtns = [...document.querySelectorAll<HTMLButtonElement>('.rdr-study-btn')];
   const chPickBtn = document.getElementById('chPickBtn') as HTMLButtonElement;
   const chPickMenu = document.getElementById('chPickMenu')!;
   const bookSearch = document.getElementById('bookSearch') as HTMLInputElement;
@@ -382,7 +377,7 @@ export function initReaderPage(): void {
     const sk = resolveSk();
     const g = groupPhrases(v, sk);
     const verseText = (g.speaker ? g.speaker + '\n' : '') + g.lines.join('\n');
-    const meaning = (meaningOption === 'en' ? v.mEn || v.mTe : v.mTe || v.mEn) || '';
+    const meaning = (meaningLang === 'en' ? v.mEn || v.mTe : v.mTe || v.mEn) || '';
     const refTitle = `${uiLang === 'te' ? ch.cbNameTe : ch.cbNameEn} (${v.ref || v.label})`;
     const shareUrl = new URL(`${ch.file}?shloka=${idx}`, location.href).href;
     const text = [refTitle, verseText, meaning, shareUrl].filter(Boolean).join('\n\n');
@@ -452,10 +447,25 @@ export function initReaderPage(): void {
 
   function syncToolbarPills(): void {
     for (const b of scriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
-    for (const b of moptBtns) b.setAttribute('aria-pressed', String(b.dataset.mopt === meaningOption));
-    if (wbwToggleBtn) {
-      wbwToggleBtn.setAttribute('aria-pressed', String(showWbw));
-      wbwToggleBtn.textContent = t('wbwBtn');
+    const studyActive = showMeaning || showWbw;
+    for (const b of moptBtns) b.setAttribute('aria-pressed', String(b.dataset.mopt === meaningLang));
+    const langPill = document.getElementById('rdrLangPill');
+    if (langPill) langPill.style.opacity = studyActive ? '1' : '0.55';
+    for (const b of rdrStudyBtns) {
+      const mode = b.dataset.rstudy;
+      if (mode === 'meaning') {
+        b.innerHTML = '<span>' + t('meaningBtn') + '</span>';
+        b.setAttribute('aria-pressed', String(showMeaning && !showWbw));
+      } else if (mode === 'words') {
+        b.innerHTML = '<span>' + t('wbwBtn') + '</span>';
+        b.setAttribute('aria-pressed', String(!showMeaning && showWbw));
+      } else if (mode === 'both') {
+        b.innerHTML = '<span>' + t('bothBtn') + '</span>';
+        b.setAttribute('aria-pressed', String(showMeaning && showWbw));
+      } else if (mode === 'off') {
+        b.innerHTML = '<span>' + t('mOffBtn') + '</span>';
+        b.setAttribute('aria-pressed', String(!showMeaning && !showWbw));
+      }
     }
   }
 
@@ -570,7 +580,6 @@ export function initReaderPage(): void {
     const q = foldSearchText((bookSearch.value || '').trim());
     const sk = resolveSk();
     const isBoth = displayScript === 'both';
-    const showMean = meaningOption !== 'off';
     const bmsByKey = new Map(getBookmarks().map((b) => [b.key, b]));
 
     bookRoot.replaceChildren();
@@ -650,32 +659,6 @@ export function initReaderPage(): void {
         playBtn.innerHTML = ICONS.playSm;
         playBtn.onclick = () => toggleInlinePlay(ch, v, idx, playBtn, entry);
 
-        const cardBtn = document.createElement('button');
-        cardBtn.type = 'button';
-        cardBtn.className = 'rv-act';
-        cardBtn.setAttribute('aria-label', t('cardLabel'));
-        cardBtn.title = t('cardLabel');
-        cardBtn.innerHTML = ICONS.image;
-        cardBtn.onclick = () => {
-          const meta = findChapterMeta(ch.n);
-          const m = meaningOption === 'en' ? v.mEn || v.mTe : v.mTe || v.mEn;
-          void exportOrShareVerseCard(
-            {
-              artUrl: `./art/${meta?.slug || 'pool'}/s00.jpg`,
-              refLabel: v.ref || v.label,
-              chapterTitle: uiLang === 'te' ? ch.cbNameTe : ch.cbNameEn,
-              speaker: g.speaker || undefined,
-              lines: g.lines,
-              meaningText: m || '',
-              isTeluguText: sk === 'te',
-              isTeluguMeaning: meaningOption !== 'en',
-            },
-            `gita-${ch.slug}-${idx}`,
-            showToast,
-            { shared: t('cardShared'), downloaded: t('cardDownloaded'), failed: t('cardFailed') },
-          );
-        };
-
         const noteBtn = document.createElement('button');
         noteBtn.type = 'button';
         noteBtn.className = 'rv-act';
@@ -698,7 +681,7 @@ export function initReaderPage(): void {
         lstLink.title = t('listenLabel');
         lstLink.innerHTML = ICONS.volOn;
 
-        acts.append(bmBtn, playBtn, cardBtn, noteBtn, shBtn, lstLink);
+        acts.append(bmBtn, playBtn, noteBtn, shBtn, lstLink);
         tag.appendChild(acts);
         entry.appendChild(tag);
 
@@ -730,36 +713,35 @@ export function initReaderPage(): void {
           entry.appendChild(saDiv);
         }
 
-        if (showMean) {
-          const preferEn = meaningOption === 'en';
-          const useEn = preferEn ? Boolean(v.mEn) : !v.mTe && Boolean(v.mEn);
-          const mTxt = useEn ? v.mEn : v.mTe;
+        const preferEn = meaningLang === 'en';
+        const useEn = preferEn ? Boolean(v.mEn) : !v.mTe && Boolean(v.mEn);
+        const mTxt = showMeaning ? (useEn ? v.mEn : v.mTe) : '';
+        const tuples = chWords[idx];
+        const hasWbw = showWbw && Array.isArray(tuples) && tuples.length > 0;
+
+        if (mTxt || hasWbw) {
+          const mb = document.createElement('div');
+          mb.className = 'rv-meaning';
           if (mTxt) {
-            const mb = document.createElement('div');
-            mb.className = 'rv-meaning';
             mb.innerHTML = `<span class="rv-meaning-lbl">${t(useEn ? 'meanPrefixEn' : 'meanPrefixTe')}</span><span class="rv-meaning-text${useEn ? ' en' : ''}"></span>`;
             mb.querySelector('.rv-meaning-text')!.textContent = mTxt;
-            entry.appendChild(mb);
           }
-        }
-
-        // Optional Word-by-Word (Pada-Artha) drawer in Reader
-        const tuples = chWords[idx];
-        if (showWbw && Array.isArray(tuples) && tuples.length) {
-          const wbwBox = document.createElement('div');
-          wbwBox.className = 'wbw-panel';
-          const wHead = document.createElement('div');
-          wHead.className = 'wbw-head';
-          const wTitle = document.createElement('span');
-          wTitle.className = 'wbw-title';
-          wTitle.textContent = t('wbwTitle');
-          wHead.appendChild(wTitle);
-          const wGrid = document.createElement('div');
-          wGrid.className = 'wbw-grid';
-          const glossLang: 'te' | 'en' = meaningOption === 'off' ? uiLang : meaningOption;
-          renderWbwChips(wGrid, tuples, glossLang, sk);
-          wbwBox.append(wHead, wGrid);
-          entry.appendChild(wbwBox);
+          if (hasWbw && tuples) {
+            const wSec = document.createElement('div');
+            wSec.className = 'wbw-section' + (mTxt ? '' : ' alone');
+            const wHead = document.createElement('div');
+            wHead.className = 'wbw-head';
+            const wTitle = document.createElement('span');
+            wTitle.className = 'wbw-title';
+            wTitle.textContent = t('wbwTitle');
+            wHead.appendChild(wTitle);
+            const wGrid = document.createElement('div');
+            wGrid.className = 'wbw-grid';
+            renderWbwChips(wGrid, tuples, meaningLang, sk);
+            wSec.append(wHead, wGrid);
+            mb.appendChild(wSec);
+          }
+          entry.appendChild(mb);
         }
 
         const noteHolder = document.createElement('div');
@@ -826,12 +808,12 @@ export function initReaderPage(): void {
     uiLang = MODES[mode].ui;
     displayScript = MODES[mode].script;
     lastSingleScript = displayScript === 'en' ? 'en' : 'te';
-    meaningOption = mode === 'en-en' ? 'en' : 'te';
+    meaningLang = mode === 'en-en' ? 'en' : 'te';
 
     if (persist) {
       setSavedUiMode(mode);
       try {
-        localStorage.setItem('gita_reader_mopt', meaningOption);
+        localStorage.setItem('gita_reader_mopt', !showMeaning && !showWbw ? 'off' : meaningLang);
       } catch {}
     }
 
@@ -849,7 +831,6 @@ export function initReaderPage(): void {
     document.getElementById('lblScript')!.textContent = t('lblScript');
     document.getElementById('lblMeaning')!.textContent = t('lblMeaning');
     document.getElementById('scriptBothBtn')!.textContent = t('bothBtn');
-    document.getElementById('mOffBtn')!.textContent = t('mOffBtn');
     bookSearch.placeholder = t('searchPlaceholder');
     printBtn.innerHTML = ICONS.print + ' <span>' + t('printPdf') + '</span>';
     document.getElementById('footerLeft')!.textContent = t('footerLeft');
@@ -871,18 +852,35 @@ export function initReaderPage(): void {
   }
   for (const b of moptBtns) {
     b.onclick = () => {
-      meaningOption = (b.dataset.mopt || 'te') as typeof meaningOption;
+      meaningLang = (b.dataset.mopt === 'en' ? 'en' : 'te');
+      if (!showMeaning && !showWbw) showMeaning = true;
       try {
-        localStorage.setItem('gita_reader_mopt', meaningOption);
+        localStorage.setItem('gita_reader_mopt', meaningLang);
       } catch {}
       syncToolbarPills();
       renderBook();
     };
   }
-  if (wbwToggleBtn) {
-    wbwToggleBtn.onclick = () => {
-      showWbw = !showWbw;
+  for (const b of rdrStudyBtns) {
+    b.onclick = () => {
+      const mode = b.dataset.rstudy;
+      if (mode === 'off') {
+        showMeaning = false;
+        showWbw = false;
+      } else if (mode === 'meaning') {
+        showMeaning = true;
+        showWbw = false;
+      } else if (mode === 'words') {
+        showMeaning = false;
+        showWbw = true;
+      } else if (mode === 'both') {
+        showMeaning = true;
+        showWbw = true;
+      }
       setSavedShowWbw(showWbw);
+      try {
+        localStorage.setItem('gita_reader_mopt', !showMeaning && !showWbw ? 'off' : meaningLang);
+      } catch {}
       syncToolbarPills();
       renderBook();
     };

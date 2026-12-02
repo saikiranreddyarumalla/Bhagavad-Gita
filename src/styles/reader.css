@@ -113,7 +113,9 @@ html[lang="te"] .cb-title { font-family: var(--telugu), var(--serif); font-size:
 .rv-lines.deva { font-family: var(--deva); font-size: calc(19.5px * var(--read-scale, 1)); line-height: 1.9; }
 .rv-line + .rv-line { margin-top: 2px; }
 .rv-sa { margin-top: 9px; text-align: center; font: 400 calc(15.5px * var(--read-scale, 1))/1.75 var(--deva); color: #656057; }
-.rv-meaning { max-width: 66ch; margin: 13px auto 0; padding: 4px 0 2px 14px; border-left: 2.5px solid rgba(191, 107, 40, .45); }
+.rv-meaning { max-width: 66ch; margin: 13px auto 0; padding: 6px 0 4px 14px; border-left: 2.5px solid rgba(191, 107, 40, .45); }
+.rv-meaning .wbw-section { margin-top: 8px; padding-top: 8px; }
+.rv-meaning .wbw-section.alone { margin-top: 0; padding-top: 2px; border-top: 0; }
 .rv-meaning-lbl { font: 700 11px/1.2 var(--telugu), var(--sans); color: var(--burgundy); margin-right: 6px; letter-spacing: .02em; }
 .rv-meaning-text { font: 400 calc(15.5px * var(--read-scale, 1))/1.82 var(--telugu); color: #3b3c35; }
 .rv-meaning-text.en { font-family: var(--serif); font-size: calc(15.5px * var(--read-scale, 1)); line-height: 1.72; }

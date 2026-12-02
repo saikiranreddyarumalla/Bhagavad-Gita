@@ -1,4 +1,3 @@
-import { exportOrShareVerseCard } from '../lib/card-exporter';
 import { ALL_CHAPTERS, CACHE_NAME, MODES } from '../lib/chapters-meta';
 import { ICONS } from '../lib/icons';
 import { renderWbwChips } from '../lib/pada-artha';
@@ -94,7 +93,7 @@ const I18N_BASE = {
     loopOffHtml: ICONS.loop + ' <span>Focus loop: Off</span>',
     statusPreparing: 'Preparing the selected section…',
     statusFocus: 'Focus loop repeats the selected section.',
-    statusCont: 'Playing continuously through the chapter.',
+    statusCont: 'Plays straight through once and stops at chapter end.',
     statusPressPlay: 'Press play to begin.',
     statusErrLoad: 'Could not load this section. Select it again to retry.',
     statusErrResume: 'Could not resume this section.',
@@ -124,7 +123,7 @@ const I18N_BASE = {
     modeListenBtn: 'Listen & Practice',
     modeReadBtn: 'Read Book',
     rtScriptLbl: 'Script',
-    rtMeanLbl: 'Meaning',
+    rtMeanLbl: 'Study',
     rtMOffBtn: 'Off',
     meanPrefixTe: 'తాత్పర్యం:',
     meanPrefixEn: 'Meaning:',
@@ -160,10 +159,6 @@ const I18N_BASE = {
     notePlaceholder: 'Write a personal reflection or memorization note…',
     noteSave: 'Save note',
     noteSaved: 'Personal note saved',
-    cardBtn: 'Verse card PNG',
-    cardShared: 'Verse card shared',
-    cardDownloaded: 'Verse card PNG saved',
-    cardFailed: 'Could not create verse card',
     meaningSrcTe: 'Sarala Telugu Meaning',
     meaningSrcEn: 'English Meaning',
     immTabShloka: 'Shloka',
@@ -182,6 +177,7 @@ const I18N_BASE = {
     sleepEndCh: 'Sleep: End of Ch',
     sleepMins: (m: number) => `Sleep: ${m}m`,
     sleepDone: 'Sleep timer finished — paused',
+    sleepTitle: 'Sleep timer (bedtime auto-pause): Off → Stop at chapter end → 15m → 30m',
     autoNextOnTip: 'Auto-continue to next chapter enabled',
     autoNextOffTip: 'Stop at chapter end',
   },
@@ -208,7 +204,7 @@ const I18N_BASE = {
     loopOffHtml: ICONS.loop + ' <span>ఫోకస్ లూప్: ఆఫ్</span>',
     statusPreparing: 'శ్లోకం సిద్ధమవుతోంది…',
     statusFocus: 'ఎంచుకున్న శ్లోకం మాత్రమే పునరావృతమవుతుంది.',
-    statusCont: 'అధ్యాయం వరుసగా కొనసాగుతోంది.',
+    statusCont: 'అధ్యాయం వరుసగా కొనసాగి చివర ఆగుతుంది.',
     statusPressPlay: 'వినడానికి ప్లే నొక్కండి.',
     statusErrLoad: 'లోడ్ కాలేదు — దయచేసి మళ్ళీ నొక్కండి.',
     statusErrResume: 'కొనసాగించలేకపోయాము.',
@@ -237,7 +233,7 @@ const I18N_BASE = {
     modeListenBtn: 'శ్రవణం & సాధన',
     modeReadBtn: 'పుస్తక పఠనం',
     rtScriptLbl: 'లిపి',
-    rtMeanLbl: 'తాత్పర్యం',
+    rtMeanLbl: 'అధ్యయనం',
     rtMOffBtn: 'వద్దు',
     meanPrefixTe: 'తాత్పర్యం:',
     meanPrefixEn: 'Meaning:',
@@ -273,10 +269,6 @@ const I18N_BASE = {
     notePlaceholder: 'మీ వ్యక్తిగత వ్యాఖ్య లేదా గుర్తుంచుకోవలసిన అంశం వ్రాయండి…',
     noteSave: 'నోట్ సేవ్',
     noteSaved: 'మీ నోట్ సేవ్ అయింది',
-    cardBtn: 'కార్డు PNG',
-    cardShared: 'శ్లోక కార్డు షేర్ అయింది',
-    cardDownloaded: 'శ్లోక కార్డు PNG డౌన్‌లోడ్ అయింది',
-    cardFailed: 'కార్డు తయారు చేయలేకపోయాము',
     meaningSrcTe: 'సరళ తెలుగు తాత్పర్యం',
     meaningSrcEn: 'ఇంగ్లీష్ తాత్పర్యం',
     immTabShloka: 'శ్లోకం',
@@ -295,6 +287,7 @@ const I18N_BASE = {
     sleepEndCh: 'టైమర్: అధ్యాయం వరకు',
     sleepMins: (m: number) => `టైమర్: ${m}ని`,
     sleepDone: 'టైమర్ ముగిసింది — ఆగింది',
+    sleepTitle: 'స్లీప్ టైమర్ (రాత్రి వినేటప్పుడు ఆటో-పాజ్): ఆఫ్ → అధ్యాయం వరకు → 15 ని → 30 ని',
     autoNextOnTip: 'తరువాతి అధ్యాయం స్వయంచాలకంగా కొనసాగుతుంది',
     autoNextOffTip: 'అధ్యాయం చివర ఆగుతుంది',
   },
@@ -465,6 +458,9 @@ export function initChapterPage(): void {
   const immMeaningSrc = document.getElementById('immMeaningSrc')!;
   const immMeaningNote = document.getElementById('immMeaningNote')!;
   const immMeaningText = document.getElementById('immMeaningText')!;
+  const immWbwSection = document.getElementById('immWbwSection');
+  const immWbwTitle = document.getElementById('immWbwTitle');
+  const immWbwGrid = document.getElementById('immWbwGrid');
   const shlokaMeaningLang = document.getElementById('shlokaMeaningLang')!;
   const immMeaningLang = document.getElementById('immMeaningLang')!;
   const mlangBtns = [...document.querySelectorAll<HTMLButtonElement>('.mlang-btn')];
@@ -488,14 +484,12 @@ export function initChapterPage(): void {
   const themeBtn = document.getElementById('themeBtn') as HTMLButtonElement;
   const shlokaSaveBtn = document.getElementById('shlokaSaveBtn') as HTMLButtonElement;
   const shlokaShareBtn = document.getElementById('shlokaShareBtn') as HTMLButtonElement;
-  const shlokaCardBtn = document.getElementById('shlokaCardBtn') as HTMLButtonElement | null;
   const shlokaNoteBtn = document.getElementById('shlokaNoteBtn') as HTMLButtonElement | null;
   const shlokaNoteBox = document.getElementById('shlokaNoteBox');
   const shlokaNoteInput = document.getElementById('shlokaNoteInput') as HTMLTextAreaElement | null;
   const shlokaNoteSaveBtn = document.getElementById('shlokaNoteSaveBtn') as HTMLButtonElement | null;
   const immSaveBtn = document.getElementById('immSaveBtn') as HTMLButtonElement;
   const immShareBtn = document.getElementById('immShareBtn') as HTMLButtonElement;
-  const immCardBtn = document.getElementById('immCardBtn') as HTMLButtonElement | null;
   const sleepBtn = document.getElementById('sleepBtn') as HTMLButtonElement;
   const bookChapterNav = document.getElementById('bookChapterNav')!;
   const bookPrevBtn = document.getElementById('bookPrevBtn') as HTMLAnchorElement;
@@ -504,7 +498,8 @@ export function initChapterPage(): void {
 
   // New Learning & Memorization UI elements
   const wbwToggleBtn = document.getElementById('wbwToggleBtn') as HTMLButtonElement | null;
-  const shlokaWbwBox = document.getElementById('shlokaWbwBox');
+  const studyBothBtn = document.getElementById('studyBothBtn') as HTMLButtonElement | null;
+  const shlokaWbwSection = document.getElementById('shlokaWbwSection');
   const shlokaWbwTitle = document.getElementById('shlokaWbwTitle');
   const shlokaWbwGrid = document.getElementById('shlokaWbwGrid');
   const quizToggleBtn = document.getElementById('quizToggleBtn') as HTMLButtonElement | null;
@@ -512,6 +507,7 @@ export function initChapterPage(): void {
   const quizHintText = document.getElementById('quizHintText');
   const quizRevealAllBtn = document.getElementById('quizRevealAllBtn') as HTMLButtonElement | null;
   const rtWbwBtn = document.getElementById('rtWbwBtn') as HTMLButtonElement | null;
+  const rtStudyBtns = [...document.querySelectorAll<HTMLButtonElement>('.rt-study-btn')];
   const repBtns = [...document.querySelectorAll<HTMLButtonElement>('.rep-choice')];
   const repLineBtn = document.getElementById('repLineBtn') as HTMLButtonElement | null;
   const autoChBtn = document.getElementById('autoChBtn') as HTMLButtonElement | null;
@@ -557,6 +553,7 @@ export function initChapterPage(): void {
   let immCurrentArtSrc = '';
   const immPreloadSet = new Set<string>();
   let immChapterItems: HTMLButtonElement[] = [];
+  let immWbwChipEls: HTMLButtonElement[] = [];
 
   const phraseTimelinesCache = new Map<string, TimedWord[]>();
   const rows: VerseRowRef[] = [];
@@ -666,12 +663,6 @@ export function initChapterPage(): void {
       btn.title = t('shareLabel');
       btn.setAttribute('aria-label', t('shareLabel'));
     }
-    for (const btn of [shlokaCardBtn, immCardBtn]) {
-      if (!btn) continue;
-      btn.innerHTML = ICONS.image;
-      btn.title = t('cardBtn');
-      btn.setAttribute('aria-label', t('cardBtn'));
-    }
     if (shlokaNoteBtn) {
       shlokaNoteBtn.innerHTML = ICONS.note;
       shlokaNoteBtn.setAttribute('aria-pressed', String(noteEditorOpen || Boolean(bm?.note)));
@@ -738,29 +729,6 @@ export function initChapterPage(): void {
     showToast(t('copiedTip'));
   }
 
-  function shareCurrentCardPng(): void {
-    const sec = sections[index];
-    if (!sec) return;
-    const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
-    const g = groupSectionLines(sec, sk);
-    const me = resolveMeaningEntry(index);
-    void exportOrShareVerseCard(
-      {
-        artUrl: sectionArtSrc(index),
-        refLabel: sectionRef(index),
-        chapterTitle: uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn,
-        speaker: g.speaker || undefined,
-        lines: g.lines.length ? g.lines : [sec.label],
-        meaningText: me?.text || '',
-        isTeluguText: sk === 'te',
-        isTeluguMeaning: (me?.lang || meaningLang) === 'te',
-      },
-      `gita-${chapter.slug}-${index}`,
-      showToast,
-      { shared: t('cardShared'), downloaded: t('cardDownloaded'), failed: t('cardFailed') },
-    );
-  }
-
   function saveLastPos(): void {
     persistLastPos({
       ch: CHAPTER_INFO.num,
@@ -795,6 +763,7 @@ export function initChapterPage(): void {
       const ss = String(remSec % 60).padStart(2, '0');
       lbl = remSec > 0 ? (uiLang === 'te' ? `టైమర్: ${mm}:${ss}` : `Sleep: ${mm}:${ss}`) : t('sleepMins')(sleepMode);
     }
+    sleepBtn.title = t('sleepTitle');
     sleepBtn.innerHTML = ICONS.sleep + ' <span>' + lbl + '</span>';
   }
   function cycleSleepTimer(): void {
@@ -1106,11 +1075,17 @@ export function initChapterPage(): void {
       autoChBtn.textContent = t('autoChLabel');
     }
     if (repBadge) {
-      if (repeatCount > 1 && focus) {
-        repBadge.textContent =
-          repeatUnit === 'line'
-            ? `${repeatIteration}/${repeatCount} · L${activeLineCursor + 1}`
-            : `${repeatIteration}/${repeatCount}`;
+      if ((repeatCount > 1 || repeatUnit === 'line') && focus) {
+        if (repeatUnit === 'line') {
+          const totalLines = Math.max(1, getLineRanges(index).length);
+          const lineLbl =
+            uiLang === 'te'
+              ? `పాదం ${activeLineCursor + 1}/${totalLines}`
+              : `Line ${activeLineCursor + 1} of ${totalLines}`;
+          repBadge.textContent = repeatCount > 1 ? `${repeatIteration}/${repeatCount} · ${lineLbl}` : lineLbl;
+        } else {
+          repBadge.textContent = `${repeatIteration}/${repeatCount}`;
+        }
       } else {
         repBadge.textContent = '';
       }
@@ -1122,15 +1097,31 @@ export function initChapterPage(): void {
     const isBoth = displayScript === 'both';
     list.classList.toggle('read-mode', bookReadMode);
     for (const b of rscriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
+    const studyOn = showReadMeanings || showWbw;
     for (const b of rmoptBtns) {
-      const target = showReadMeanings ? meaningLang : 'off';
-      b.setAttribute('aria-pressed', String(b.dataset.mopt === target));
+      b.setAttribute('aria-pressed', String(b.dataset.mopt === meaningLang));
     }
-    if (rtMeanGroup) rtMeanGroup.hidden = !HAS_MEANING();
-    if (rtWbwBtn) {
-      rtWbwBtn.setAttribute('aria-pressed', String(showWbw));
-      rtWbwBtn.hidden = !HAS_WBW();
-      rtWbwBtn.textContent = t('wbwPill');
+    const rtLangPill = document.getElementById('rtLangPill');
+    if (rtLangPill) rtLangPill.style.opacity = studyOn ? '1' : '0.55';
+    if (rtMeanGroup) rtMeanGroup.hidden = !HAS_MEANING() && !HAS_WBW();
+    for (const b of rtStudyBtns) {
+      const mode = b.dataset.rstudy;
+      if (mode === 'meaning') {
+        b.hidden = !HAS_MEANING();
+        b.innerHTML = '<span>' + t('meaningPill') + '</span>';
+        b.setAttribute('aria-pressed', String(showReadMeanings && !showWbw));
+      } else if (mode === 'words') {
+        b.hidden = !HAS_WBW();
+        b.innerHTML = '<span>' + t('wbwPill') + '</span>';
+        b.setAttribute('aria-pressed', String(!showReadMeanings && showWbw));
+      } else if (mode === 'both') {
+        b.hidden = !(HAS_MEANING() && HAS_WBW());
+        b.innerHTML = '<span>' + t('bothBtn') + '</span>';
+        b.setAttribute('aria-pressed', String(showReadMeanings && showWbw));
+      } else if (mode === 'off') {
+        b.innerHTML = '<span>' + t('rtMOffBtn') + '</span>';
+        b.setAttribute('aria-pressed', String(!showReadMeanings && !showWbw));
+      }
     }
 
     rows.forEach(({ vreadBody }, i) => {
@@ -1168,67 +1159,36 @@ export function initChapterPage(): void {
         frag.append(saWrap);
       }
 
-      if (showReadMeanings && HAS_MEANING()) {
-        const m = CHAPTER_INFO.meanings?.[i];
-        const useEn = meaningLang === 'en' ? Boolean(m?.en) : !m?.te && Boolean(m?.en);
-        const mTxt = useEn ? m?.en : m?.te;
+      const m = CHAPTER_INFO.meanings?.[i];
+      const useEn = meaningLang === 'en' ? Boolean(m?.en) : !m?.te && Boolean(m?.en);
+      const mTxt = showReadMeanings && HAS_MEANING() ? (useEn ? m?.en : m?.te) : '';
+      const tuples = chapter.words?.[i];
+      const hasWbw = showWbw && Array.isArray(tuples) && tuples.length > 0;
+
+      if (mTxt || hasWbw) {
+        const mBox = document.createElement('div');
+        mBox.className = 'vread-meaning';
         if (mTxt) {
-          const mBox = document.createElement('div');
-          mBox.className = 'vread-meaning';
           mBox.innerHTML = `<span class="vread-meaning-lbl">${t(useEn ? 'meanPrefixEn' : 'meanPrefixTe')}</span><span class="vread-meaning-text${useEn ? ' en' : ''}"></span>`;
           mBox.querySelector('.vread-meaning-text')!.textContent = mTxt;
-          frag.append(mBox);
         }
+        if (hasWbw && tuples) {
+          const wSec = document.createElement('div');
+          wSec.className = 'wbw-section' + (mTxt ? '' : ' alone');
+          const wHead = document.createElement('div');
+          wHead.className = 'wbw-head';
+          const wTitle = document.createElement('span');
+          wTitle.className = 'wbw-title';
+          wTitle.textContent = t('wbwTitle');
+          wHead.append(wTitle);
+          const wGrid = document.createElement('div');
+          wGrid.className = 'wbw-grid';
+          renderWbwChips(wGrid, tuples, meaningLang, sk);
+          wSec.append(wHead, wGrid);
+          mBox.append(wSec);
+        }
+        frag.append(mBox);
       }
-
-      // Word-by-Word inside Book Read Mode when toggled ON
-      const tuples = chapter.words?.[i];
-      if (showWbw && Array.isArray(tuples) && tuples.length) {
-        const wBox = document.createElement('div');
-        wBox.className = 'wbw-panel';
-        const wGrid = document.createElement('div');
-        wGrid.className = 'wbw-grid';
-        renderWbwChips(wGrid, tuples, meaningLang, sk);
-        wBox.append(wGrid);
-        frag.append(wBox);
-      }
-
-      // Clean action bar in Read Book Mode: Play Audio in Listen Mode / Save Card PNG
-      const acts = document.createElement('div');
-      acts.className = 'vread-acts';
-      const pBtn = document.createElement('button');
-      pBtn.type = 'button';
-      pBtn.className = 'rv-act';
-      pBtn.innerHTML = ICONS.playSm + ' <span>' + t('actPlay') + '</span>';
-      pBtn.onclick = () => {
-        setBookReadMode(false);
-        void activate(i, true, 0);
-      };
-      const cBtn = document.createElement('button');
-      cBtn.type = 'button';
-      cBtn.className = 'rv-act';
-      cBtn.innerHTML = ICONS.image + ' <span>' + t('cardBtn') + '</span>';
-      cBtn.onclick = () => {
-        const m = CHAPTER_INFO.meanings?.[i];
-        const mTxt = (meaningLang === 'en' ? m?.en || m?.te : m?.te || m?.en) || '';
-        void exportOrShareVerseCard(
-          {
-            artUrl: sectionArtSrc(i),
-            refLabel: sectionRef(i),
-            chapterTitle: uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn,
-            speaker: g.speaker || undefined,
-            lines: g.lines,
-            meaningText: mTxt,
-            isTeluguText: sk === 'te',
-            isTeluguMeaning: meaningLang === 'te',
-          },
-          `gita-${chapter.slug}-${i}`,
-          showToast,
-          { shared: t('cardShared'), downloaded: t('cardDownloaded'), failed: t('cardFailed') },
-        );
-      };
-      acts.append(pBtn, cBtn);
-      frag.append(acts);
 
       vreadBody.replaceChildren(frag);
     });
@@ -1251,15 +1211,17 @@ export function initChapterPage(): void {
   }
 
   function syncMeaningContent(): void {
-    if (!HAS_MEANING()) return;
-    const m = CHAPTER_INFO.meanings[index] || {};
+    const m = HAS_MEANING() ? CHAPTER_INFO.meanings[index] || {} : {};
     const hasTe = Boolean(m.te);
     const hasEn = Boolean(m.en);
-    const activeLang: MeaningLang = meaningLang === 'en' && hasEn ? 'en' : hasTe ? 'te' : hasEn ? 'en' : 'te';
+    const tuples = chapter.words?.[index];
+    const hasWbw = Array.isArray(tuples) && tuples.length > 0;
+    const activeLang: MeaningLang =
+      hasTe || hasEn ? (meaningLang === 'en' && hasEn ? 'en' : hasTe ? 'te' : 'en') : meaningLang;
     const mText = activeLang === 'en' ? m.en || '' : m.te || '';
     const baseSrc = t(activeLang === 'en' ? 'meaningSrcEn' : 'meaningSrcTe');
-    const srcText = m.ref ? `${baseSrc} · ${m.ref}` : baseSrc;
-    const noteStr = formatMeaningNote(m.note || '', activeLang);
+    const srcText = mText ? (m.ref ? `${baseSrc} · ${m.ref}` : baseSrc) : hasWbw ? t('wbwTitle') : '';
+    const noteStr = mText ? formatMeaningNote(m.note || '', activeLang) : '';
     shlokaMeaningSrc.textContent = srcText;
     shlokaMeaningNote.textContent = noteStr;
     shlokaMeaningText.textContent = mText;
@@ -1267,45 +1229,92 @@ export function initChapterPage(): void {
     immMeaningSrc.textContent = srcText;
     immMeaningNote.textContent = noteStr;
     immMeaningText.textContent = mText;
+    immMeaningText.hidden = !mText;
     immMeaningText.classList.toggle('en', activeLang === 'en');
     const hasBoth = hasTe && hasEn;
     shlokaMeaningLang.hidden = !hasBoth;
-    immMeaningLang.hidden = !hasBoth;
+    immMeaningLang.hidden = !(hasBoth || hasWbw);
     for (const b of mlangBtns) {
       b.setAttribute('aria-pressed', String(b.dataset.mlang === activeLang));
+    }
+
+    immWbwChipEls = [];
+    if (immWbwSection && immWbwGrid) {
+      immWbwSection.hidden = !hasWbw;
+      immWbwSection.classList.toggle('alone', !mText);
+      const immWbwHead = immWbwSection.querySelector<HTMLElement>('.imm-wbw-head');
+      if (immWbwHead) immWbwHead.hidden = !mText;
+      if (hasWbw && tuples) {
+        if (immWbwTitle) immWbwTitle.textContent = t('wbwTitle');
+        const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
+        const timed = getWordTimings(index, sk);
+        immWbwChipEls = renderWbwChips(immWbwGrid, tuples, activeLang, sk, timed, (tSec) => seekToOffset(tSec));
+      } else {
+        immWbwGrid.replaceChildren();
+      }
     }
     if (immSheetTab === 'meaning') immLyricsBody.scrollTop = 0;
   }
 
-  function syncMeaningVisibility(): void {
+  function syncStudyDrawer(): void {
     const m = CHAPTER_INFO.meanings?.[index];
-    const canShow = HAS_MEANING() && Boolean(m && (m.te || m.en));
-    meaningToggleBtn.hidden = !canShow;
-    meaningToggleBtn.innerHTML = ICONS.book + ' <span>' + t('meaningPill') + '</span><span class="mchev">' + ICONS.chevU + '</span>';
-    meaningToggleBtn.setAttribute('aria-pressed', String(showMeaning && canShow));
-    meaningToggleBtn.setAttribute('aria-expanded', String(showMeaning && canShow));
-    shlokaMeaningBox.hidden = !(showMeaning && canShow);
+    const canMeaning = HAS_MEANING() && Boolean(m && (m.te || m.en));
+    const tuples = chapter.words?.[index];
+    const canWbw = Array.isArray(tuples) && tuples.length > 0;
+    const showM = showMeaning && canMeaning;
+    const showW = showWbw && canWbw;
+
+    meaningToggleBtn.hidden = !canMeaning;
+    meaningToggleBtn.innerHTML = ICONS.book + ' <span>' + t('meaningPill') + '</span>';
+    meaningToggleBtn.setAttribute('aria-pressed', String(showM && !showW));
+    meaningToggleBtn.setAttribute('aria-expanded', String(showM));
+
+    if (wbwToggleBtn) {
+      wbwToggleBtn.hidden = !canWbw;
+      wbwToggleBtn.innerHTML = ICONS.words + ' <span>' + t('wbwPill') + '</span>';
+      wbwToggleBtn.setAttribute('aria-pressed', String(!showM && showW));
+      wbwToggleBtn.setAttribute('aria-expanded', String(showW));
+    }
+    if (studyBothBtn) {
+      studyBothBtn.hidden = !(canMeaning && canWbw);
+      studyBothBtn.innerHTML = '<span>' + t('bothBtn') + '</span>';
+      studyBothBtn.setAttribute('aria-pressed', String(showM && showW));
+    }
+
+    shlokaMeaningBox.hidden = !(showM || showW);
+    shlokaMeaningText.hidden = !showM;
+    if (!showM && showW) {
+      shlokaMeaningSrc.textContent = t('wbwTitle');
+      shlokaMeaningNote.textContent = '';
+      shlokaMeaningLang.hidden = false;
+      for (const b of mlangBtns) {
+        b.setAttribute('aria-pressed', String(b.dataset.mlang === meaningLang));
+      }
+    }
+
+    wbwChipEls = [];
+    if (shlokaWbwSection && shlokaWbwGrid) {
+      shlokaWbwSection.hidden = !showW;
+      shlokaWbwSection.classList.toggle('alone', !showM);
+      const wbwHeadEl = shlokaWbwSection.querySelector<HTMLElement>('.wbw-head');
+      if (wbwHeadEl) wbwHeadEl.hidden = !showM;
+      if (showW && tuples) {
+        if (shlokaWbwTitle) shlokaWbwTitle.textContent = t('wbwTitle');
+        const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
+        const timed = getWordTimings(index, sk);
+        wbwChipEls = renderWbwChips(shlokaWbwGrid, tuples, meaningLang, sk, timed, (tSec) => seekToOffset(tSec));
+      } else {
+        shlokaWbwGrid.replaceChildren();
+      }
+    }
+  }
+
+  function syncMeaningVisibility(): void {
+    syncStudyDrawer();
   }
 
   function syncWbwDrawer(): void {
-    const tuples = chapter.words?.[index];
-    const canShow = Array.isArray(tuples) && tuples.length > 0;
-    if (wbwToggleBtn) {
-      wbwToggleBtn.hidden = !canShow;
-      wbwToggleBtn.innerHTML = ICONS.words + ' <span>' + t('wbwPill') + '</span>';
-      wbwToggleBtn.setAttribute('aria-pressed', String(showWbw && canShow));
-    }
-    if (!shlokaWbwBox || !shlokaWbwGrid) return;
-    shlokaWbwBox.hidden = !(showWbw && canShow);
-    wbwChipEls = [];
-    if (showWbw && canShow && tuples) {
-      if (shlokaWbwTitle) shlokaWbwTitle.textContent = t('wbwTitle');
-      const sk = resolveActiveScriptKey(displayScript, lastSingleScript);
-      const timed = getWordTimings(index, sk);
-      wbwChipEls = renderWbwChips(shlokaWbwGrid, tuples, meaningLang, sk, timed, (tSec) => seekToOffset(tSec));
-    } else {
-      shlokaWbwGrid.replaceChildren();
-    }
+    syncStudyDrawer();
   }
 
   function updateImmersiveArt(i: number): void {
@@ -1545,7 +1554,7 @@ export function initChapterPage(): void {
           lc = document.createElement('div');
           lc.className = 'shloka-line' + (quizMode ? ' masked' : '');
           if (quizMode) {
-            lc.onclick = () => lc!.classList.toggle('revealed');
+            lc.onclick = () => lc!.classList.add('revealed');
           }
           lineContainers.set(w.line, lc);
           shlokaLinesEl.append(lc);
@@ -1673,12 +1682,17 @@ export function initChapterPage(): void {
       immFullEl?.classList.toggle('past', isPast);
     }
 
-    if (wbwChipEls.length && currentWordEls.length) {
+    const syncWbwHighlight = (els: HTMLButtonElement[]) => {
+      if (!els.length) return;
       const mapped =
         activeIdx >= 0
-          ? Math.min(wbwChipEls.length - 1, Math.round((activeIdx / Math.max(1, currentWordEls.length - 1)) * (wbwChipEls.length - 1)))
+          ? Math.min(els.length - 1, Math.round((activeIdx / Math.max(1, currentWordEls.length - 1)) * (els.length - 1)))
           : -1;
-      wbwChipEls.forEach((chip, ci) => chip.classList.toggle('active', activeRun && ci === mapped));
+      els.forEach((chip, ci) => chip.classList.toggle('active', activeRun && ci === mapped));
+    };
+    if (currentWordEls.length) {
+      syncWbwHighlight(wbwChipEls);
+      syncWbwHighlight(immWbwChipEls);
     }
 
     if (HAS_ART() && immFloatLinesMap.size) {
@@ -1898,8 +1912,8 @@ export function initChapterPage(): void {
       }
       const oldClip = currentClip;
       currentClip = clip;
-      // Native loop ONLY when focus && repeatCount === 1 && not using file:// direct range fallback
-      player.loop = focus && !usingDirectRangeFallback && repeatCount === 1;
+      // Native loop ONLY when focus && repeatCount === 1 && whole-shloka mode && not direct range fallback
+      player.loop = focus && !usingDirectRangeFallback && repeatCount === 1 && repeatUnit === 'shloka';
       const targetSrc = clip || chapterURL;
       if (clip || player.getAttribute('src') !== chapterURL) {
         player.src = targetSrc;
@@ -1943,6 +1957,13 @@ export function initChapterPage(): void {
       activeLineCursor++;
       repeatIteration = 1;
       void activate(index, true, lr[activeLineCursor].start, true);
+      return;
+    }
+
+    if (repeatUnit === 'line' && repeatCount === 1 && focus) {
+      activeLineCursor = 0;
+      repeatIteration = 1;
+      void activate(index, true, lr[0]?.start ?? 0, true);
       return;
     }
 
@@ -2236,7 +2257,7 @@ export function initChapterPage(): void {
     immTabBar.hidden = false;
     immLyricsLabel.hidden = true;
     immTabShloka.textContent = t('immTabShloka');
-    immTabMeaning.hidden = !HAS_MEANING();
+    immTabMeaning.hidden = !(HAS_MEANING() || HAS_WBW());
     immTabMeaning.textContent = t('immTabMeaning');
     immTabChapter.textContent = t('immTabAll');
     immTabChapter.setAttribute('aria-label', t('immTabAllLabel'));
@@ -2244,7 +2265,6 @@ export function initChapterPage(): void {
 
     document.getElementById('rtScriptLbl')!.textContent = t('rtScriptLbl');
     document.getElementById('rtMeanLbl')!.textContent = t('rtMeanLbl');
-    document.getElementById('rtMOffBtn')!.textContent = t('rtMOffBtn');
     if (shlokaNoteInput) shlokaNoteInput.placeholder = t('notePlaceholder');
     if (shlokaNoteSaveBtn) shlokaNoteSaveBtn.textContent = t('noteSave');
 
@@ -2353,6 +2373,46 @@ export function initChapterPage(): void {
       syncPlaybackUI();
     };
   }
+  function applyListenStudyMode(target: 'meaning' | 'words' | 'both'): void {
+    const m = CHAPTER_INFO.meanings?.[index];
+    const canM = HAS_MEANING() && Boolean(m && (m.te || m.en));
+    const tuples = chapter.words?.[index];
+    const canW = Array.isArray(tuples) && tuples.length > 0;
+    const curM = showMeaning && canM;
+    const curW = showWbw && canW;
+    if (target === 'meaning') {
+      if (!canM) return;
+      if (curM && !curW) {
+        showMeaning = false;
+        showWbw = false;
+      } else {
+        showMeaning = true;
+        showWbw = false;
+      }
+    } else if (target === 'words') {
+      if (!canW) return;
+      if (!curM && curW) {
+        showMeaning = false;
+        showWbw = false;
+      } else {
+        showMeaning = false;
+        showWbw = true;
+      }
+    } else {
+      if (curM && curW) {
+        showMeaning = false;
+        showWbw = false;
+      } else {
+        showMeaning = canM;
+        showWbw = canW;
+      }
+    }
+    setSavedShowMeaning(showMeaning);
+    setSavedShowWbw(showWbw);
+    syncMeaningContent();
+    syncStudyDrawer();
+  }
+
   for (const b of repBtns) {
     b.onclick = () => {
       const val = (parseInt(b.dataset.rep || '1', 10) || 1) as RepeatCount;
@@ -2363,8 +2423,12 @@ export function initChapterPage(): void {
         loopBtn.setAttribute('aria-pressed', 'true');
         loopBtn.innerHTML = t('loopOnHtml');
       }
+      if (repeatUnit === 'line') {
+        activeLineCursor = 0;
+        repeatIteration = 1;
+      }
       const playing = !player.paused;
-      void activate(index, playing, getElapsedOffset());
+      void activate(index, playing, repeatUnit === 'line' ? 0 : getElapsedOffset());
     };
   }
   if (repLineBtn) {
@@ -2390,26 +2454,34 @@ export function initChapterPage(): void {
     };
   }
 
-  meaningToggleBtn.onclick = () => {
-    const m = CHAPTER_INFO.meanings?.[index];
-    if (!HAS_MEANING() || !(m && (m.te || m.en))) return;
-    showMeaning = !showMeaning;
-    setSavedShowMeaning(showMeaning);
-    syncMeaningVisibility();
-  };
+  meaningToggleBtn.onclick = () => applyListenStudyMode('meaning');
   if (wbwToggleBtn) {
-    wbwToggleBtn.onclick = () => {
-      showWbw = !showWbw;
-      setSavedShowWbw(showWbw);
-      syncWbwDrawer();
-    };
+    wbwToggleBtn.onclick = () => applyListenStudyMode('words');
   }
-  if (rtWbwBtn) {
-    rtWbwBtn.onclick = () => {
-      showWbw = !showWbw;
+  if (studyBothBtn) {
+    studyBothBtn.onclick = () => applyListenStudyMode('both');
+  }
+  for (const b of rtStudyBtns) {
+    b.onclick = () => {
+      const mode = b.dataset.rstudy;
+      if (mode === 'off') {
+        showReadMeanings = false;
+        showWbw = false;
+      } else if (mode === 'meaning') {
+        showReadMeanings = true;
+        showWbw = false;
+      } else if (mode === 'words') {
+        showReadMeanings = false;
+        showWbw = true;
+      } else if (mode === 'both') {
+        showReadMeanings = true;
+        showWbw = true;
+      }
+      setSavedReadMeanings(showReadMeanings);
       setSavedShowWbw(showWbw);
+      syncMeaningContent();
+      syncStudyDrawer();
       renderReadView();
-      syncWbwDrawer();
     };
   }
   if (quizToggleBtn) {
@@ -2420,8 +2492,10 @@ export function initChapterPage(): void {
   }
   if (quizRevealAllBtn) {
     quizRevealAllBtn.onclick = () => {
-      for (const ln of shlokaLinesEl.querySelectorAll('.shloka-line.masked')) {
-        ln.classList.add('revealed');
+      const masked = [...shlokaLinesEl.querySelectorAll('.shloka-line.masked')];
+      const anyHidden = masked.some((ln) => !ln.classList.contains('revealed'));
+      for (const ln of masked) {
+        ln.classList.toggle('revealed', anyHidden);
       }
     };
   }
@@ -2431,9 +2505,8 @@ export function initChapterPage(): void {
       e.stopPropagation();
       meaningLang = b.dataset.mlang === 'en' ? 'en' : 'te';
       syncMeaningContent();
-      syncMeaningVisibility();
-      syncWbwDrawer();
-      if (bookReadMode && showReadMeanings) renderReadView();
+      syncStudyDrawer();
+      if (bookReadMode && (showReadMeanings || showWbw)) renderReadView();
       if (immSheetTab === 'chapter' && showImmChMeanings) renderImmChapterList();
     };
   }
@@ -2441,17 +2514,13 @@ export function initChapterPage(): void {
   chModeReadBtn.onclick = () => setBookReadMode(true);
   for (const b of rmoptBtns) {
     b.onclick = () => {
-      const opt = b.dataset.mopt;
-      if (opt === 'off') {
-        showReadMeanings = false;
-        setSavedReadMeanings(false);
-      } else {
-        meaningLang = opt === 'en' ? 'en' : 'te';
+      meaningLang = b.dataset.mopt === 'en' ? 'en' : 'te';
+      if (!showReadMeanings && !showWbw) {
         showReadMeanings = true;
         setSavedReadMeanings(true);
-        syncMeaningContent();
-        syncMeaningVisibility();
       }
+      syncMeaningContent();
+      syncStudyDrawer();
       renderReadView();
     };
   }
@@ -2479,8 +2548,6 @@ export function initChapterPage(): void {
   immSaveBtn.onclick = toggleCurrentBookmark;
   shlokaShareBtn.onclick = () => void shareCurrentVerse();
   immShareBtn.onclick = () => void shareCurrentVerse();
-  if (shlokaCardBtn) shlokaCardBtn.onclick = shareCurrentCardPng;
-  if (immCardBtn) immCardBtn.onclick = shareCurrentCardPng;
   if (shlokaNoteBtn && shlokaNoteBox && shlokaNoteInput && shlokaNoteSaveBtn) {
     shlokaNoteBtn.onclick = () => {
       noteEditorOpen = !noteEditorOpen;
