@@ -93,7 +93,8 @@ const I18N_BASE = {
     loopOffHtml: ICONS.loop + ' <span>Focus loop: Off</span>',
     statusPreparing: 'Preparing the selected section…',
     statusFocus: 'Focus loop repeats the selected section.',
-    statusCont: 'Plays straight through once and stops at chapter end.',
+    statusCont: 'Plays straight through and loops the current chapter.',
+    statusContNext: 'Playing continuously — advances to next chapter at end.',
     statusPressPlay: 'Press play to begin.',
     statusErrLoad: 'Could not load this section. Select it again to retry.',
     statusErrResume: 'Could not resume this section.',
@@ -174,12 +175,12 @@ const I18N_BASE = {
     removedTip: 'Removed from bookmarks',
     copiedTip: 'Verse copied',
     sleepOff: 'Sleep: Off',
-    sleepEndCh: 'Sleep: End of Ch',
     sleepMins: (m: number) => `Sleep: ${m}m`,
     sleepDone: 'Sleep timer finished — paused',
-    sleepTitle: 'Sleep timer (bedtime auto-pause): Off → Stop at chapter end → 15m → 30m',
+    sleepTitle: 'Sleep timer (bedtime auto-pause): Off → 10m → 15m → 30m',
     autoNextOnTip: 'Auto-continue to next chapter enabled',
-    autoNextOffTip: 'Stop at chapter end',
+    autoNextOffTip: 'Loops current chapter continuously',
+    autoNextNeedFocusOff: 'Turn Focus loop: Off first to use Auto-next Ch',
   },
   te: {
     brandTitle: 'భగవద్గీత',
@@ -204,7 +205,8 @@ const I18N_BASE = {
     loopOffHtml: ICONS.loop + ' <span>ఫోకస్ లూప్: ఆఫ్</span>',
     statusPreparing: 'శ్లోకం సిద్ధమవుతోంది…',
     statusFocus: 'ఎంచుకున్న శ్లోకం మాత్రమే పునరావృతమవుతుంది.',
-    statusCont: 'అధ్యాయం వరుసగా కొనసాగి చివర ఆగుతుంది.',
+    statusCont: 'అధ్యాయం వరుసగా కొనసాగి తిరిగి ప్రారంభం నుండి పునరావృతమవుతుంది.',
+    statusContNext: 'అధ్యాయం వరుసగా కొనసాగి చివర తరువాతి అధ్యాయానికి వెళ్తుంది.',
     statusPressPlay: 'వినడానికి ప్లే నొక్కండి.',
     statusErrLoad: 'లోడ్ కాలేదు — దయచేసి మళ్ళీ నొక్కండి.',
     statusErrResume: 'కొనసాగించలేకపోయాము.',
@@ -284,12 +286,12 @@ const I18N_BASE = {
     removedTip: 'బుక్‌మార్క్ తొలగించబడింది',
     copiedTip: 'శ్లోకం కాపీ అయింది',
     sleepOff: 'టైమర్: ఆఫ్',
-    sleepEndCh: 'టైమర్: అధ్యాయం వరకు',
     sleepMins: (m: number) => `టైమర్: ${m}ని`,
     sleepDone: 'టైమర్ ముగిసింది — ఆగింది',
-    sleepTitle: 'స్లీప్ టైమర్ (రాత్రి వినేటప్పుడు ఆటో-పాజ్): ఆఫ్ → అధ్యాయం వరకు → 15 ని → 30 ని',
+    sleepTitle: 'స్లీప్ టైమర్ (రాత్రి వినేటప్పుడు ఆటో-పాజ్): ఆఫ్ → 10 ని → 15 ని → 30 ని',
     autoNextOnTip: 'తరువాతి అధ్యాయం స్వయంచాలకంగా కొనసాగుతుంది',
-    autoNextOffTip: 'అధ్యాయం చివర ఆగుతుంది',
+    autoNextOffTip: 'ప్రస్తుత అధ్యాయం తిరిగి ప్రారంభం నుండి పునరావృతమవుతుంది',
+    autoNextNeedFocusOff: 'తరువాతి అధ్యాయం కోసం ముందు ఫోకస్ లూప్ ఆఫ్ చేయండి',
   },
 };
 
@@ -741,7 +743,7 @@ export function initChapterPage(): void {
   }
 
   // Sleep Timer
-  let sleepMode: 0 | 'ch' | 15 | 30 = 0;
+  let sleepMode: 0 | 10 | 15 | 30 = 0;
   let sleepDeadline = 0;
   let sleepTicker = 0;
   function resetSleepTimer(): void {
@@ -756,8 +758,7 @@ export function initChapterPage(): void {
     const active = sleepMode !== 0;
     sleepBtn.setAttribute('aria-pressed', String(active));
     let lbl = t('sleepOff');
-    if (sleepMode === 'ch') lbl = t('sleepEndCh');
-    else if (typeof sleepMode === 'number' && sleepMode > 0) {
+    if (sleepMode > 0) {
       const remSec = Math.max(0, Math.ceil((sleepDeadline - Date.now()) / 1000));
       const mm = Math.floor(remSec / 60);
       const ss = String(remSec % 60).padStart(2, '0');
@@ -767,14 +768,12 @@ export function initChapterPage(): void {
     sleepBtn.innerHTML = ICONS.sleep + ' <span>' + lbl + '</span>';
   }
   function cycleSleepTimer(): void {
-    const order: Array<0 | 'ch' | 15 | 30> = [0, 'ch', 15, 30];
+    const order: Array<0 | 10 | 15 | 30> = [0, 10, 15, 30];
     sleepMode = order[(order.indexOf(sleepMode) + 1) % order.length];
     clearInterval(sleepTicker);
     sleepTicker = 0;
     sleepDeadline = 0;
-    if (sleepMode === 'ch') {
-      if (focus) loopBtn.click();
-    } else if (typeof sleepMode === 'number' && sleepMode > 0) {
+    if (sleepMode > 0) {
       sleepDeadline = Date.now() + sleepMode * 60000;
       sleepTicker = window.setInterval(() => {
         if (Date.now() >= sleepDeadline) {
@@ -1071,7 +1070,10 @@ export function initChapterPage(): void {
       repLineBtn.textContent = t('lineLoopLabel');
     }
     if (autoChBtn) {
-      autoChBtn.setAttribute('aria-pressed', String(autoNextCh));
+      autoChBtn.disabled = focus;
+      autoChBtn.setAttribute('aria-pressed', String(!focus && autoNextCh));
+      autoChBtn.setAttribute('aria-disabled', String(focus));
+      autoChBtn.title = t(focus ? 'autoNextNeedFocusOff' : autoNextCh ? 'autoNextOnTip' : 'autoNextOffTip');
       autoChBtn.textContent = t('autoChLabel');
     }
     if (repBadge) {
@@ -1926,7 +1928,7 @@ export function initChapterPage(): void {
         player.currentTime = sec.time + (focus && repeatUnit === 'line' && offset === 0 ? rStart : position);
       }
 
-      statusEl.textContent = t(focus ? 'statusFocus' : 'statusCont');
+      statusEl.textContent = focus ? t('statusFocus') : t(autoNextCh ? 'statusContNext' : 'statusCont');
       if (autoplay && request === revision && !bookReadMode) await player.play();
     } catch (err) {
       if (request === revision) {
@@ -2219,7 +2221,7 @@ export function initChapterPage(): void {
     const memLbl = document.getElementById('repeatLabel');
     if (memLbl) memLbl.textContent = t('repeatLabel');
     loopBtn.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
-    statusEl.textContent = focus ? t('statusFocus') : t('statusCont');
+    statusEl.textContent = focus ? t('statusFocus') : t(autoNextCh ? 'statusContNext' : 'statusCont');
 
     document.getElementById('practiceKicker')!.textContent = t('practiceKicker');
     document.getElementById('practiceHint')!.textContent = t('practiceHint');
@@ -2447,9 +2449,14 @@ export function initChapterPage(): void {
   }
   if (autoChBtn) {
     autoChBtn.onclick = () => {
+      if (focus) {
+        showToast(t('autoNextNeedFocusOff'));
+        return;
+      }
       autoNextCh = !autoNextCh;
       setAutoNextChapter(autoNextCh);
       syncMemorizationUI();
+      statusEl.textContent = t(autoNextCh ? 'statusContNext' : 'statusCont');
       showToast(t(autoNextCh ? 'autoNextOnTip' : 'autoNextOffTip'));
     };
   }
@@ -2622,6 +2629,7 @@ export function initChapterPage(): void {
     focus = !focus;
     loopBtn.setAttribute('aria-pressed', String(focus));
     loopBtn.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
+    syncMemorizationUI();
     void activate(index, playing, offset);
   };
 
@@ -2786,16 +2794,14 @@ export function initChapterPage(): void {
       return;
     }
     if (!focus) {
-      statusEl.textContent = uiLang === 'te' ? CHAPTER_INFO.statusEndTe : CHAPTER_INFO.statusEndEn;
-      if (sleepMode === 'ch') {
-        resetSleepTimer();
-        showToast(t('sleepDone'));
-        return;
-      }
       if (autoNextCh && CHAPTER_INFO.nextHref && CHAPTER_INFO.nextHref !== 'index.html') {
+        statusEl.textContent = uiLang === 'te' ? CHAPTER_INFO.statusEndTe : CHAPTER_INFO.statusEndEn;
         void goNextChapter(true);
         return;
       }
+      // Focus loop is Off and Auto-next Ch is Off -> loop back to start of current chapter continuously
+      void activate(0, true, 0);
+      return;
     }
     syncPlaybackUI();
     syncMediaSession();
