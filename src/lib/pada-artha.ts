@@ -17,7 +17,7 @@ export function renderWbwChips(
     const [teW, enW, enG, teG] = tuple;
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = 'wbw-chip';
+    chip.className = onWordSeek ? 'wbw-chip' : 'wbw-chip static';
 
     const wSpan = document.createElement('span');
     wSpan.className = 'wbw-word' + (displayScriptKey === 'en' ? ' roman' : '');

@@ -1,4 +1,4 @@
-import { MODES, findChapterMeta } from '../lib/chapters-meta';
+import { CACHE_NAME, MODES, findChapterMeta } from '../lib/chapters-meta';
 import { ICONS } from '../lib/icons';
 import { renderWbwChips } from '../lib/pada-artha';
 import {
@@ -47,6 +47,7 @@ const I18N = {
     fullStats: '<b>18</b> Chapters · <b>700</b> Verses',
     lblScript: 'Script',
     lblMeaning: 'Study',
+    lblStudyLang: 'Lang',
     bothBtn: 'Both',
     mOffBtn: 'Off',
     meaningBtn: 'Meaning',
@@ -98,6 +99,7 @@ const I18N = {
     fullStats: '<b>18</b> అధ్యాయాలు · <b>700</b> శ్లోకాలు',
     lblScript: 'లిపి',
     lblMeaning: 'అధ్యయనం',
+    lblStudyLang: 'భాష',
     bothBtn: 'రెండూ',
     mOffBtn: 'వద్దు',
     meaningBtn: 'తాత్పర్యం',
@@ -448,9 +450,12 @@ export function initReaderPage(): void {
   function syncToolbarPills(): void {
     for (const b of scriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
     const studyActive = showMeaning || showWbw;
-    for (const b of moptBtns) b.setAttribute('aria-pressed', String(b.dataset.mopt === meaningLang));
+    for (const b of moptBtns) {
+      b.disabled = !studyActive;
+      b.setAttribute('aria-pressed', String(studyActive && b.dataset.mopt === meaningLang));
+    }
     const langPill = document.getElementById('rdrLangPill');
-    if (langPill) langPill.style.opacity = studyActive ? '1' : '0.55';
+    if (langPill) langPill.style.opacity = studyActive ? '1' : '0.6';
     for (const b of rdrStudyBtns) {
       const mode = b.dataset.rstudy;
       if (mode === 'meaning') {
@@ -830,6 +835,8 @@ export function initReaderPage(): void {
     backLink.innerHTML = ICONS.back + ' <span>' + t('backLink') + '</span>';
     document.getElementById('lblScript')!.textContent = t('lblScript');
     document.getElementById('lblMeaning')!.textContent = t('lblMeaning');
+    const slEl = document.getElementById('lblStudyLang');
+    if (slEl) slEl.textContent = t('lblStudyLang');
     document.getElementById('scriptBothBtn')!.textContent = t('bothBtn');
     bookSearch.placeholder = t('searchPlaceholder');
     printBtn.innerHTML = ICONS.print + ' <span>' + t('printPdf') + '</span>';
@@ -852,8 +859,8 @@ export function initReaderPage(): void {
   }
   for (const b of moptBtns) {
     b.onclick = () => {
+      if (!showMeaning && !showWbw) return;
       meaningLang = (b.dataset.mopt === 'en' ? 'en' : 'te');
-      if (!showMeaning && !showWbw) showMeaning = true;
       try {
         localStorage.setItem('gita_reader_mopt', meaningLang);
       } catch {}
@@ -975,6 +982,19 @@ export function initReaderPage(): void {
 
   if (isChapterMode && !window.__GITA_BOOK__) {
     void setBookmarkNote;
+  }
+
+  if ((location.protocol === 'http:' || location.protocol === 'https:') && 'serviceWorker' in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      try {
+        if (sessionStorage.getItem('gita_sw_reloaded') === CACHE_NAME) return;
+        sessionStorage.setItem('gita_sw_reloaded', CACHE_NAME);
+      } catch {}
+      location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((r) => r.update()).catch(() => {});
   }
 }
 

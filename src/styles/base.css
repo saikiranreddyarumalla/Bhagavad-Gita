@@ -111,6 +111,7 @@ html[lang="te"] .wbw-title { text-transform: none; font-size: 11.5px; letter-spa
 }
 @media(max-width: 440px) {
   .wbw-grid { grid-template-columns: minmax(0, 1fr); }
+  .study-seg button, .script-toggle button, .seg-btn { padding: 4px 8.5px; font-size: 11px; }
 }
 .wbw-chip {
   display: flex;
@@ -130,6 +131,8 @@ html[lang="te"] .wbw-title { text-transform: none; font-size: 11.5px; letter-spa
   min-width: 0;
 }
 .wbw-chip:hover { background: rgba(191, 107, 40, .09); }
+.wbw-chip.static { cursor: default; }
+.wbw-chip.static:hover { background: transparent; }
 .wbw-chip.active { background: #eddcc7; }
 .wbw-word {
   font: 600 13.5px/1.4 var(--telugu), var(--serif);
@@ -178,6 +181,7 @@ html[lang="te"] .wbw-title { text-transform: none; font-size: 11.5px; letter-spa
   box-shadow: 0 1px 4px rgba(36, 38, 33, .14);
 }
 .study-seg button[hidden] { display: none; }
+.mopt-btn:disabled, .rmopt-btn:disabled { opacity: .42; cursor: not-allowed; }
 
 html[data-theme="dark"] .wbw-section { border-top-color: rgba(239, 230, 215, .14); }
 html[data-theme="dark"] .wbw-chip { border-bottom-color: rgba(239, 230, 215, .1); }

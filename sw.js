@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gita-pwa-v12';
+const CACHE_NAME = 'gita-pwa-v13';
 
 const CORE_ASSETS = [
   './',
@@ -43,30 +43,45 @@ self.addEventListener('install', (event) => {
   })());
 });
 
+function isMediaAsset(pathname) {
+  return (
+    pathname.includes('/audio/') ||
+    pathname.includes('/art/') ||
+    pathname.includes('/icons/') ||
+    /\.(mp3|wav|ogg|jpg|jpeg|png|webp|ico)$/i.test(pathname)
+  );
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     const oldKeys = keys.filter((k) => k.startsWith('gita-pwa-') && k !== CACHE_NAME);
+    const newCache = await caches.open(CACHE_NAME);
     let hadOfflineBulk = false;
     for (const ok of oldKeys) {
       try {
         const oc = await caches.open(ok);
-        if (await oc.match('./_offline_opted_in')) {
-          hadOfflineBulk = true;
-          break;
-        }
+        if (await oc.match('./_offline_opted_in')) hadOfflineBulk = true;
         const reqs = await oc.keys();
         const htmlCount = reqs.filter((r) => {
           const p = decodeURIComponent(new URL(r.url).pathname);
           return p.endsWith('.html') && !p.endsWith('/index.html');
         }).length;
-        if (htmlCount >= 18) {
-          hadOfflineBulk = true;
-          break;
+        if (htmlCount >= 18) hadOfflineBulk = true;
+        // Carry forward offline audio & artwork across SW updates (never re-downloading 118 MB),
+        // while dropping old HTML/JS/CSS so app updates reflect immediately.
+        for (const req of reqs) {
+          const p = new URL(req.url).pathname;
+          if (!isMediaAsset(p)) continue;
+          if (!(await newCache.match(req, { ignoreSearch: true }))) {
+            const oldRes = await oc.match(req);
+            if (oldRes && oldRes.status === 200) {
+              await newCache.put(req, oldRes);
+            }
+          }
         }
       } catch (_) {}
     }
-    const newCache = await caches.open(CACHE_NAME);
     if (hadOfflineBulk) {
       try {
         await newCache.put('./_offline_opted_in', new Response('1', { headers: { 'Content-Type': 'text/plain' } }));
@@ -82,16 +97,6 @@ self.addEventListener('activate', (event) => {
     }
   })());
 });
-
-function isShellAsset(pathname) {
-  return (
-    pathname.endsWith('/') ||
-    pathname.endsWith('/index.html') ||
-    pathname.endsWith('/reader.html') ||
-    pathname.endsWith('/manifest.webmanifest') ||
-    pathname.includes('/assets/')
-  );
-}
 
 async function buildRangeResponse(req, cached) {
   const rangeHeader = req.headers.get('range');
@@ -143,23 +148,12 @@ self.addEventListener('fetch', (event) => {
       (await cache.match(req, { ignoreSearch: true })) ||
       (url.pathname.endsWith('/') ? await cache.match('./index.html', { ignoreSearch: true }) : null);
 
-    if (cached) {
-      if (isShellAsset(url.pathname)) {
-        event.waitUntil(
-          fetch(req)
-            .then((res) => {
-              if (res && res.status === 200) return cache.put(req, res.clone());
-            })
-            .catch(() => {})
-        );
+    // Static audio, artwork, and icons stay cache-first (fast + preserves 206 byte ranges)
+    if (isMediaAsset(url.pathname)) {
+      if (cached) {
+        if (req.headers.has('range')) return buildRangeResponse(req, cached);
+        return cached;
       }
-      if (req.headers.has('range')) {
-        return buildRangeResponse(req, cached);
-      }
-      return cached;
-    }
-
-    try {
       const res = await fetch(req);
       if (res && res.status === 200 && res.type === 'basic') {
         const cloned = res.clone();
@@ -172,7 +166,31 @@ self.addEventListener('fetch', (event) => {
         })());
       }
       return res;
+    }
+
+    // HTML, JS, CSS, manifest use Network-First with fast timeout fallback to cache when offline
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : 0;
+    try {
+      const opts = { cache: 'no-cache' };
+      if (ctrl) opts.signal = ctrl.signal;
+      const res = await fetch(req, opts);
+      if (timer) clearTimeout(timer);
+      if (res && res.status === 200 && res.type === 'basic') {
+        const cacheTarget = url.pathname.endsWith('/') ? './index.html' : req;
+        const cloned = res.clone();
+        event.waitUntil((async () => {
+          try {
+            const buf = await cloned.arrayBuffer();
+            const ct = cloned.headers.get('Content-Type') || 'application/octet-stream';
+            await cache.put(cacheTarget, new Response(buf, { status: 200, headers: { 'Content-Type': ct } }));
+          } catch (_) {}
+        })());
+      }
+      return res;
     } catch (err) {
+      if (timer) clearTimeout(timer);
+      if (cached) return cached;
       if (req.mode === 'navigate') {
         return new Response(
           '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · Bhagavad Gita</title><style>body{font-family:Georgia,serif;background:#f8f4eb;color:#292d26;margin:0;padding:36px 20px;display:grid;place-items:center;min-height:100vh;text-align:center}.card{max-width:420px;background:#fbf9f3;border:1px solid #d8d1c4;padding:28px;border-radius:6px}a{display:inline-block;margin-top:16px;padding:10px 18px;background:#562b38;color:#fff7df;text-decoration:none;border-radius:4px;font-family:system-ui,sans-serif;font-size:14px}</style></head><body><div class="card"><h2>Chapter not saved offline yet</h2><p>Connect once and open this chapter—or tap <b>Save all chapters offline</b> on the library page—to listen without internet.</p><a href="./index.html">Back to Chapter Library</a></div></body></html>',

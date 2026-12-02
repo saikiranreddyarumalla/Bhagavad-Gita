@@ -258,6 +258,9 @@ ${HEAD_META}
         <button type="button" class="rdr-study-btn" data-rstudy="both" aria-pressed="false"><span>Both</span></button>
         <button type="button" class="rdr-study-btn" data-rstudy="off" aria-pressed="false" id="mOffBtn"><span>Off</span></button>
       </div>
+    </div>
+    <div class="ctrl-group" id="rdrLangGroup">
+      <span class="ctrl-lbl" id="lblStudyLang">Lang</span>
       <div class="seg-pill" id="rdrLangPill" role="group" aria-label="Study language">
         <button type="button" class="seg-btn mopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button>
         <button type="button" class="seg-btn mopt-btn" data-mopt="en" aria-pressed="false">English</button>
@@ -503,6 +506,9 @@ ${HEAD_META}
           <button type="button" class="rt-study-btn" data-rstudy="both" aria-pressed="false"><span>Both</span></button>
           <button type="button" class="rt-study-btn" data-rstudy="off" aria-pressed="false" id="rtMOffBtn"><span>Off</span></button>
         </div>
+      </div>
+      <div class="rt-group" id="rtLangGroup">
+        <span class="rt-lbl" id="rtLangLbl">Lang</span>
         <div class="script-toggle" id="rtLangPill" role="group" aria-label="Study language">
           <button type="button" class="rmopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button>
           <button type="button" class="rmopt-btn" data-mopt="en" aria-pressed="false">English</button>

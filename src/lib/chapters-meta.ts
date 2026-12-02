@@ -1,6 +1,6 @@
 import type { ChapterMeta, CuratedTopic, UiMode } from './types';
 
-export const CACHE_NAME = 'gita-pwa-v12';
+export const CACHE_NAME = 'gita-pwa-v13';
 
 export const MODES: Record<UiMode, { ui: 'en' | 'te'; script: 'te' | 'en'; pill: string }> = {
   'en-te': { ui: 'en', script: 'te', pill: 'EN + తెలుగు' },

@@ -125,6 +125,7 @@ const I18N_BASE = {
     modeReadBtn: 'Read Book',
     rtScriptLbl: 'Script',
     rtMeanLbl: 'Study',
+    rtLangLbl: 'Lang',
     rtMOffBtn: 'Off',
     meanPrefixTe: 'తాత్పర్యం:',
     meanPrefixEn: 'Meaning:',
@@ -153,9 +154,11 @@ const I18N_BASE = {
     meaningPill: 'Meaning',
     wbwPill: 'Words',
     wbwTitle: 'Pada-Artha · Word meanings (tap to jump)',
+    wbwTitleRead: 'Pada-Artha · Word meanings',
     quizBtn: 'Recite quiz',
     quizHint: 'Tap any hidden line to reveal it',
     quizRevealAll: 'Reveal all',
+    quizHideAll: 'Hide all',
     noteBtn: 'Personal note',
     notePlaceholder: 'Write a personal reflection or memorization note…',
     noteSave: 'Save note',
@@ -236,6 +239,7 @@ const I18N_BASE = {
     modeReadBtn: 'పుస్తక పఠనం',
     rtScriptLbl: 'లిపి',
     rtMeanLbl: 'అధ్యయనం',
+    rtLangLbl: 'భాష',
     rtMOffBtn: 'వద్దు',
     meanPrefixTe: 'తాత్పర్యం:',
     meanPrefixEn: 'Meaning:',
@@ -264,9 +268,11 @@ const I18N_BASE = {
     meaningPill: 'తాత్పర్యం',
     wbwPill: 'పదార్థాలు',
     wbwTitle: 'పదార్థాలు · Word-by-word',
+    wbwTitleRead: 'పదార్థాలు · Word meanings',
     quizBtn: 'మనన పరీక్ష',
     quizHint: 'చూడటానికి దాచిన పంక్తిపై నొక్కండి',
     quizRevealAll: 'అన్నీ చూపు',
+    quizHideAll: 'మళ్ళీ దాచు',
     noteBtn: 'నోట్',
     notePlaceholder: 'మీ వ్యక్తిగత వ్యాఖ్య లేదా గుర్తుంచుకోవలసిన అంశం వ్రాయండి…',
     noteSave: 'నోట్ సేవ్',
@@ -1101,10 +1107,11 @@ export function initChapterPage(): void {
     for (const b of rscriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === displayScript));
     const studyOn = showReadMeanings || showWbw;
     for (const b of rmoptBtns) {
-      b.setAttribute('aria-pressed', String(b.dataset.mopt === meaningLang));
+      b.disabled = !studyOn;
+      b.setAttribute('aria-pressed', String(studyOn && b.dataset.mopt === meaningLang));
     }
     const rtLangPill = document.getElementById('rtLangPill');
-    if (rtLangPill) rtLangPill.style.opacity = studyOn ? '1' : '0.55';
+    if (rtLangPill) rtLangPill.style.opacity = studyOn ? '1' : '0.6';
     if (rtMeanGroup) rtMeanGroup.hidden = !HAS_MEANING() && !HAS_WBW();
     for (const b of rtStudyBtns) {
       const mode = b.dataset.rstudy;
@@ -1181,7 +1188,7 @@ export function initChapterPage(): void {
           wHead.className = 'wbw-head';
           const wTitle = document.createElement('span');
           wTitle.className = 'wbw-title';
-          wTitle.textContent = t('wbwTitle');
+          wTitle.textContent = t('wbwTitleRead');
           wHead.append(wTitle);
           const wGrid = document.createElement('div');
           wGrid.className = 'wbw-grid';
@@ -1510,6 +1517,7 @@ export function initChapterPage(): void {
           if (parentLine?.classList.contains('masked') && !parentLine.classList.contains('revealed')) {
             ev.stopPropagation();
             parentLine.classList.add('revealed');
+            syncQuizBannerButton();
             return;
           }
           seekToOffset(w.tStart);
@@ -1556,7 +1564,10 @@ export function initChapterPage(): void {
           lc = document.createElement('div');
           lc.className = 'shloka-line' + (quizMode ? ' masked' : '');
           if (quizMode) {
-            lc.onclick = () => lc!.classList.add('revealed');
+            lc.onclick = () => {
+              lc!.classList.add('revealed');
+              syncQuizBannerButton();
+            };
           }
           lineContainers.set(w.line, lc);
           shlokaLinesEl.append(lc);
@@ -2267,6 +2278,8 @@ export function initChapterPage(): void {
 
     document.getElementById('rtScriptLbl')!.textContent = t('rtScriptLbl');
     document.getElementById('rtMeanLbl')!.textContent = t('rtMeanLbl');
+    const rtLangLblEl = document.getElementById('rtLangLbl');
+    if (rtLangLblEl) rtLangLblEl.textContent = t('rtLangLbl');
     if (shlokaNoteInput) shlokaNoteInput.placeholder = t('notePlaceholder');
     if (shlokaNoteSaveBtn) shlokaNoteSaveBtn.textContent = t('noteSave');
 
@@ -2497,6 +2510,13 @@ export function initChapterPage(): void {
       renderShloka(sections[index]);
     };
   }
+  function syncQuizBannerButton(): void {
+    if (!quizRevealAllBtn || !quizMode) return;
+    const masked = [...shlokaLinesEl.querySelectorAll('.shloka-line.masked')];
+    const anyHidden = masked.some((ln) => !ln.classList.contains('revealed'));
+    quizRevealAllBtn.textContent = t(anyHidden ? 'quizRevealAll' : 'quizHideAll');
+  }
+
   if (quizRevealAllBtn) {
     quizRevealAllBtn.onclick = () => {
       const masked = [...shlokaLinesEl.querySelectorAll('.shloka-line.masked')];
@@ -2504,6 +2524,7 @@ export function initChapterPage(): void {
       for (const ln of masked) {
         ln.classList.toggle('revealed', anyHidden);
       }
+      syncQuizBannerButton();
     };
   }
 
@@ -2521,11 +2542,8 @@ export function initChapterPage(): void {
   chModeReadBtn.onclick = () => setBookReadMode(true);
   for (const b of rmoptBtns) {
     b.onclick = () => {
+      if (!showReadMeanings && !showWbw) return;
       meaningLang = b.dataset.mopt === 'en' ? 'en' : 'te';
-      if (!showReadMeanings && !showWbw) {
-        showReadMeanings = true;
-        setSavedReadMeanings(true);
-      }
       syncMeaningContent();
       syncStudyDrawer();
       renderReadView();
@@ -2858,7 +2876,7 @@ export function initChapterPage(): void {
         if (sessionStorage.getItem('gita_sw_reloaded') === CACHE_NAME) return;
         sessionStorage.setItem('gita_sw_reloaded', CACHE_NAME);
       } catch {}
-      if (player.paused && !currentClip) location.reload();
+      if (player.paused) location.reload();
       else showToast(uiLang === 'te' ? 'కొత్త వెర్షన్ సిద్ధంగా ఉంది — తదుపరిసారి రీలోడ్ అవుతుంది' : 'Updated — reload anytime for new version');
     });
     navigator.serviceWorker.register('./sw.js', { scope: './' }).then((r) => r.update()).catch(() => {});
