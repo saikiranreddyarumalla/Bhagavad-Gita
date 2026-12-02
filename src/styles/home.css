@@ -164,8 +164,8 @@ html[lang="te"] .comp-sub { font-family: var(--telugu), var(--sans); font-style:
 .section-titles h2 { margin: 0; font: 400 31px/1.15 var(--serif); }
 html[lang="te"] .section-titles h2 { font-family: var(--telugu), var(--serif); }
 .section-meta { font-size: 12.5px; color: var(--saffron); font-weight: 600; margin-top: 5px; display: block; }
-.section-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; }
-.search-box { position: relative; display: flex; align-items: center; width: min(290px, 100%); }
+.section-tools { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; max-width: 100%; }
+.search-box { position: relative; display: flex; align-items: center; width: min(270px, 100%); flex: 1 1 auto; }
 .search-box svg { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
 .search-input { width: 100%; height: 40px; padding: 0 14px 0 36px; border-radius: 999px; border: 1px solid rgba(36, 38, 33, .13); background: rgba(255, 255, 255, .78); font-size: 13.5px; color: var(--ink); transition: border-color .16s, background .16s; }
 .search-input::placeholder { color: #8a877d; }

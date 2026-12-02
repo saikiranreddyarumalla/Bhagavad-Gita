@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { build as esbuild } from 'esbuild';
@@ -682,7 +683,18 @@ async function runBuild() {
     fs.writeFileSync(path.join(ROOT, chJson.file), html, 'utf8');
   }
 
-  console.log('BUILD_OK assets + 22 HTMLs written cleanly.');
+  // 6. Stamp content build hash in sw.js so Chrome/PWA detects any code deployment byte-for-byte immediately
+  const swPath = path.join(ROOT, 'sw.js');
+  const hash = crypto.createHash('sha1');
+  for (const rel of ['index.html', 'reader.html', 'assets/home.js', 'assets/chapter.js', 'assets/reader.js', 'assets/home.css', 'assets/chapter.css', 'assets/reader.css']) {
+    hash.update(fs.readFileSync(path.join(ROOT, rel)));
+  }
+  const buildId = hash.digest('hex').slice(0, 10);
+  let swText = fs.readFileSync(swPath, 'utf8').replace(/^\/\/ build: [^\r\n]*\r?\n/, '');
+  swText = `// build: ${buildId}\n${swText}`;
+  fs.writeFileSync(swPath, swText, 'utf8');
+
+  console.log(`BUILD_OK assets + 22 HTMLs written cleanly (sw build ${buildId}).`);
 }
 
 runBuild().catch((err) => {

@@ -10,6 +10,7 @@ import {
   findChapterMeta,
 } from '../lib/chapters-meta';
 import { ICONS } from '../lib/icons';
+import { setupServiceWorkerAutoUpdate } from '../lib/sw-register';
 import {
   exportBookmarksPayload,
   getAutoOfflineFlag,
@@ -921,24 +922,7 @@ export function initHomePage(): void {
   closeInstallDialog.onclick = () => installHelpDialog.close();
 
   if (isWeb && 'serviceWorker' in navigator) {
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController) return;
-      try {
-        if (sessionStorage.getItem('gita_sw_reloaded') === CACHE_NAME) return;
-        sessionStorage.setItem('gita_sw_reloaded', CACHE_NAME);
-      } catch {}
-      location.reload();
-    });
-    navigator.serviceWorker.addEventListener('message', (e) => {
-      if (e.data && e.data.type === 'GITA_OFFLINE_SYNC') void maybeAutoSyncOffline();
-    });
-    navigator.serviceWorker
-      .register('./sw.js', { scope: './' })
-      .then((reg) => {
-        reg.update().catch(() => {});
-      })
-      .catch(() => {});
+    setupServiceWorkerAutoUpdate({ onSyncMessage: () => void maybeAutoSyncOffline() });
     navigator.serviceWorker.ready
       .then(() => refreshOfflineStatus().then(() => maybeAutoSyncOffline()))
       .catch(() => {});

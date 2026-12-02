@@ -1,7 +1,8 @@
-import { ALL_CHAPTERS, CACHE_NAME, MODES } from '../lib/chapters-meta';
+import { ALL_CHAPTERS, MODES } from '../lib/chapters-meta';
 import { ICONS } from '../lib/icons';
 import { renderWbwChips } from '../lib/pada-artha';
 import { initPracticeStudio, type PracticeController } from '../lib/practice-studio';
+import { setupServiceWorkerAutoUpdate } from '../lib/sw-register';
 import {
   getAutoNextChapter,
   getBookmarks,
@@ -184,6 +185,7 @@ const I18N_BASE = {
     autoNextOnTip: 'Auto-continue to next chapter enabled',
     autoNextOffTip: 'Loops current chapter continuously',
     autoNextNeedFocusOff: 'Turn Focus loop: Off first to use Auto-next Ch',
+    repNeedLineLoop: 'Turn Line loop On first to pick per-line repeats',
   },
   te: {
     brandTitle: 'భగవద్గీత',
@@ -298,6 +300,7 @@ const I18N_BASE = {
     autoNextOnTip: 'తరువాతి అధ్యాయం స్వయంచాలకంగా కొనసాగుతుంది',
     autoNextOffTip: 'ప్రస్తుత అధ్యాయం తిరిగి ప్రారంభం నుండి పునరావృతమవుతుంది',
     autoNextNeedFocusOff: 'తరువాతి అధ్యాయం కోసం ముందు ఫోకస్ లూప్ ఆఫ్ చేయండి',
+    repNeedLineLoop: 'పాద పునరావృత్తి కోసం ముందు పాద లూప్ ఆన్ చేయండి',
   },
 };
 
@@ -533,8 +536,8 @@ export function initChapterPage(): void {
   let readScale = getSavedReadScale();
   let bookReadMode = document.body.classList.contains('book-read-mode');
 
-  let repeatCount: RepeatCount = getRepeatCount();
   let repeatUnit: RepeatUnit = getRepeatUnit();
+  let repeatCount: RepeatCount = repeatUnit === 'line' ? getRepeatCount() : 1;
   let repeatIteration = 1;
   let activeLineCursor = 0; // when repeatUnit === 'line'
   let autoNextCh = getAutoNextChapter();
@@ -847,10 +850,12 @@ export function initChapterPage(): void {
     return res;
   }
 
+  const isScopedClipMode = (): boolean => focus || repeatCount > 1 || repeatUnit === 'line';
+
   function getElapsedOffset(): number {
     const sec = sections[index];
     if (!sec) return 0;
-    if (focus && !usingDirectRangeFallback) {
+    if (currentClip && !usingDirectRangeFallback) {
       return clipBaseOffset + (player.currentTime || 0);
     }
     return Math.max(0, (player.currentTime || 0) - sec.time);
@@ -903,7 +908,7 @@ export function initChapterPage(): void {
       void activate(index, true, clamped);
       return;
     }
-    if (focus && !usingDirectRangeFallback) {
+    if (currentClip && !usingDirectRangeFallback) {
       if (clamped < rangeStartRel || clamped > rangeEndRel) {
         // User tapped outside active line clip -> switch to full-section range seamlessly
         clipBaseOffset = 0;
@@ -1067,9 +1072,12 @@ export function initChapterPage(): void {
   }
 
   function syncMemorizationUI(): void {
+    const repLocked = focus && repeatUnit !== 'line' && repeatCount === 1;
     for (const b of repBtns) {
       const val = parseInt(b.dataset.rep || '1', 10);
+      b.disabled = repLocked;
       b.setAttribute('aria-pressed', String(val === repeatCount));
+      b.title = repLocked ? t('repNeedLineLoop') : '';
     }
     if (repLineBtn) {
       repLineBtn.setAttribute('aria-pressed', String(repeatUnit === 'line'));
@@ -1083,7 +1091,7 @@ export function initChapterPage(): void {
       autoChBtn.textContent = t('autoChLabel');
     }
     if (repBadge) {
-      if ((repeatCount > 1 || repeatUnit === 'line') && focus) {
+      if (repeatCount > 1 || repeatUnit === 'line') {
         if (repeatUnit === 'line') {
           const totalLines = Math.max(1, getLineRanges(index).length);
           const lineLbl =
@@ -1890,10 +1898,11 @@ export function initChapterPage(): void {
     const sec = sections[index];
     const secDur = Math.max(0.2, sec.end - sec.time);
 
+    const scoped = isScopedClipMode();
     // Determine active [rangeStartRel, rangeEndRel] (whole shloka or active line)
     let rStart = 0;
     let rEnd = secDur;
-    if (focus && repeatUnit === 'line') {
+    if (scoped && repeatUnit === 'line') {
       const lr = getLineRanges(index);
       if (lr.length) {
         const activeR = lr[Math.min(activeLineCursor, lr.length - 1)];
@@ -1909,7 +1918,7 @@ export function initChapterPage(): void {
     try {
       let clip: string | null = null;
       usingDirectRangeFallback = false;
-      if (focus) {
+      if (scoped) {
         statusEl.textContent = t('statusPreparing');
         try {
           decodedChapter = decodeRecording(chapterURL);
@@ -1933,10 +1942,10 @@ export function initChapterPage(): void {
       }
       if (oldClip) URL.revokeObjectURL(oldClip);
 
-      if (focus && !usingDirectRangeFallback) {
+      if (currentClip && !usingDirectRangeFallback) {
         player.currentTime = Math.max(0, Math.min(rEnd - rStart - 0.05, position - rStart));
       } else {
-        player.currentTime = sec.time + (focus && repeatUnit === 'line' && offset === 0 ? rStart : position);
+        player.currentTime = sec.time + (scoped && repeatUnit === 'line' && offset === 0 ? rStart : position);
       }
 
       statusEl.textContent = focus ? t('statusFocus') : t(autoNextCh ? 'statusContNext' : 'statusCont');
@@ -1973,25 +1982,60 @@ export function initChapterPage(): void {
       return;
     }
 
-    if (repeatUnit === 'line' && repeatCount === 1 && focus) {
-      activeLineCursor = 0;
-      repeatIteration = 1;
-      void activate(index, true, lr[0]?.start ?? 0, true);
-      return;
-    }
-
-    // Completed all repetitions for this shloka (or repeatCount === 1 fallback)
-    if (repeatCount > 1) {
+    if (repeatUnit === 'line' && repeatCount === 1) {
+      if (focus) {
+        activeLineCursor = 0;
+        repeatIteration = 1;
+        void activate(index, true, lr[0]?.start ?? 0, true);
+        return;
+      }
       if (index + 1 < sections.length) {
         pendingAnimDir = 1;
         void activate(index + 1, true, 0);
-      } else if (autoNextCh) {
+      } else if (autoNextCh && CHAPTER_INFO.nextHref && CHAPTER_INFO.nextHref !== 'index.html') {
         void goNextChapter(true);
+      } else {
+        void activate(0, true, 0);
       }
       return;
     }
 
-    if (usingDirectRangeFallback) {
+    if (repeatUnit === 'line' && repeatCount > 1) {
+      // Finished repeating each line N× on THIS shloka -> deselect Line loop, keep current shloka when Focus On
+      repeatUnit = 'shloka';
+      setRepeatUnit('shloka');
+      repeatCount = 1;
+      setRepeatCount(1);
+      activeLineCursor = 0;
+      repeatIteration = 1;
+      syncMemorizationUI();
+      if (focus) {
+        void activate(index, true, 0);
+      } else if (index + 1 < sections.length) {
+        pendingAnimDir = 1;
+        void activate(index + 1, true, 0);
+      } else if (autoNextCh && CHAPTER_INFO.nextHref && CHAPTER_INFO.nextHref !== 'index.html') {
+        void goNextChapter(true);
+      } else {
+        void activate(0, true, 0);
+      }
+      return;
+    }
+
+    // Completed all repetitions for this shloka (when repeatUnit === 'shloka')
+    if (repeatCount > 1) {
+      if (index + 1 < sections.length) {
+        pendingAnimDir = 1;
+        void activate(index + 1, true, 0);
+      } else if (!focus && autoNextCh && CHAPTER_INFO.nextHref && CHAPTER_INFO.nextHref !== 'index.html') {
+        void goNextChapter(true);
+      } else if (!focus) {
+        void activate(0, true, 0);
+      }
+      return;
+    }
+
+    if (usingDirectRangeFallback && focus) {
       // Infinite single-shloka focus loop under file://
       player.currentTime = sections[index].time + rangeStartRel;
       player.play().catch(() => {});
@@ -2430,14 +2474,10 @@ export function initChapterPage(): void {
 
   for (const b of repBtns) {
     b.onclick = () => {
+      if (b.disabled) return;
       const val = (parseInt(b.dataset.rep || '1', 10) || 1) as RepeatCount;
       repeatCount = val;
       setRepeatCount(val);
-      if (val > 1 && !focus) {
-        focus = true;
-        loopBtn.setAttribute('aria-pressed', 'true');
-        loopBtn.innerHTML = t('loopOnHtml');
-      }
       if (repeatUnit === 'line') {
         activeLineCursor = 0;
         repeatIteration = 1;
@@ -2451,10 +2491,9 @@ export function initChapterPage(): void {
       repeatUnit = repeatUnit === 'line' ? 'shloka' : 'line';
       setRepeatUnit(repeatUnit);
       activeLineCursor = 0;
-      if (repeatUnit === 'line' && !focus) {
-        focus = true;
-        loopBtn.setAttribute('aria-pressed', 'true');
-        loopBtn.innerHTML = t('loopOnHtml');
+      if (repeatUnit === 'shloka') {
+        repeatCount = 1;
+        setRepeatCount(1);
       }
       const playing = !player.paused;
       void activate(index, playing, 0);
@@ -2645,6 +2684,14 @@ export function initChapterPage(): void {
     const offset = getElapsedOffset();
     const playing = !player.paused;
     focus = !focus;
+    if (!focus) {
+      repeatUnit = 'shloka';
+      setRepeatUnit('shloka');
+      repeatCount = 1;
+      setRepeatCount(1);
+      activeLineCursor = 0;
+      repeatIteration = 1;
+    }
     loopBtn.setAttribute('aria-pressed', String(focus));
     loopBtn.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
     syncMemorizationUI();
@@ -2792,11 +2839,12 @@ export function initChapterPage(): void {
 
   let rangeCooldownUntil = 0;
   player.addEventListener('timeupdate', () => {
-    if (!focus && !player.seeking && player.readyState >= 1) {
+    const scoped = isScopedClipMode();
+    if (!scoped && !player.seeking && player.readyState >= 1) {
       let i = 0;
       while (i + 1 < sections.length && sections[i + 1].time <= player.currentTime) i++;
       if (i !== index) select(i);
-    } else if (focus && usingDirectRangeFallback && !player.paused && !player.seeking && !isActivatingPlay) {
+    } else if (scoped && usingDirectRangeFallback && !player.paused && !player.seeking && !isActivatingPlay) {
       const targetEnd = sections[index].time + rangeEndRel;
       if (Date.now() > rangeCooldownUntil && player.currentTime >= targetEnd - 0.04) {
         rangeCooldownUntil = Date.now() + 250;
@@ -2807,7 +2855,7 @@ export function initChapterPage(): void {
   });
 
   player.addEventListener('ended', () => {
-    if (focus && (repeatCount > 1 || repeatUnit === 'line' || usingDirectRangeFallback)) {
+    if (isScopedClipMode()) {
       handleRangeCycleComplete();
       return;
     }
@@ -2867,20 +2915,7 @@ export function initChapterPage(): void {
     requestAnimationFrame(() => rows[initIdx].row.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }));
   }
   requestAnimationFrame(updateMiniBarVisibility);
-
-  if ((location.protocol === 'http:' || location.protocol === 'https:') && 'serviceWorker' in navigator) {
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController) return;
-      try {
-        if (sessionStorage.getItem('gita_sw_reloaded') === CACHE_NAME) return;
-        sessionStorage.setItem('gita_sw_reloaded', CACHE_NAME);
-      } catch {}
-      if (player.paused) location.reload();
-      else showToast(uiLang === 'te' ? 'కొత్త వెర్షన్ సిద్ధంగా ఉంది — తదుపరిసారి రీలోడ్ అవుతుంది' : 'Updated — reload anytime for new version');
-    });
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((r) => r.update()).catch(() => {});
-  }
+  setupServiceWorkerAutoUpdate();
 }
 
 initChapterPage();

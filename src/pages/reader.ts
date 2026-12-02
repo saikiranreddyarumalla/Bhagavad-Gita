@@ -1,5 +1,6 @@
-import { CACHE_NAME, MODES, findChapterMeta } from '../lib/chapters-meta';
+import { MODES, findChapterMeta } from '../lib/chapters-meta';
 import { ICONS } from '../lib/icons';
+import { setupServiceWorkerAutoUpdate } from '../lib/sw-register';
 import { renderWbwChips } from '../lib/pada-artha';
 import {
   getBookmarks,
@@ -984,18 +985,7 @@ export function initReaderPage(): void {
     void setBookmarkNote;
   }
 
-  if ((location.protocol === 'http:' || location.protocol === 'https:') && 'serviceWorker' in navigator) {
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController) return;
-      try {
-        if (sessionStorage.getItem('gita_sw_reloaded') === CACHE_NAME) return;
-        sessionStorage.setItem('gita_sw_reloaded', CACHE_NAME);
-      } catch {}
-      location.reload();
-    });
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((r) => r.update()).catch(() => {});
-  }
+  setupServiceWorkerAutoUpdate();
 }
 
 initReaderPage();

@@ -161,6 +161,7 @@ html[lang="te"] .mem-lbl { text-transform: none; letter-spacing: .01em; font-siz
 .rep-pills { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: #e8dfd0; }
 .rep-choice { border: 0; background: transparent; color: #5f5a51; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background .14s, color .14s; }
 .rep-choice[aria-pressed=true] { background: #fff; color: var(--burgundy); box-shadow: 0 1px 3px rgba(36, 38, 33, .12); }
+.rep-choice:disabled { opacity: .42; cursor: not-allowed; }
 .rep-line-btn, .autoch-btn { border: 1px solid rgba(36, 38, 33, .14); background: rgba(255, 255, 255, .75); color: var(--ink); border-radius: 999px; padding: 4px 10px; font: 600 11px/1.2 var(--telugu), var(--sans); white-space: nowrap; transition: background .14s, border-color .14s, color .14s; }
 .rep-line-btn[aria-pressed=true], .autoch-btn[aria-pressed=true] { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
 .autoch-btn:disabled { opacity: .42; cursor: not-allowed; }
