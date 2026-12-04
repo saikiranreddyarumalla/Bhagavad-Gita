@@ -88,9 +88,16 @@ ${HEAD_META}
       <div class="hero-eyebrow"><span class="hero-bar" aria-hidden="true"></span><span id="heroEyebrow">THE LISTENING EDITION</span></div>
       <h1 id="heroTitle">Bhagavad <em>Gita.</em></h1>
       <p id="heroDesc">Immerse yourself in the timeless dialogue between Sri Krishna and Arjuna—eighteen chapters of sacred wisdom, devotion, and inner clarity, chanted verse by verse.</p>
-      <div class="hero-mode-seg" id="heroModeSwitch" role="group" aria-label="Library experience mode">
-        <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listening Mode</button>
-        <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Reading Mode</button>
+      <div class="hero-toggles">
+        <div class="hero-mode-seg" id="heroModeSwitch" role="group" aria-label="Library experience mode">
+          <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listening Mode</button>
+          <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Reading Mode</button>
+        </div>
+        <div class="hero-voice-seg" id="homeVoiceSwitch" role="group" aria-label="Reciter voice">
+          <span class="hvoice-lbl" id="homeVoiceLbl">Voice</span>
+          <button type="button" class="hvoice-btn" data-voice="male" aria-pressed="true">Male</button>
+          <button type="button" class="hvoice-btn" data-voice="female" aria-pressed="false">Female</button>
+        </div>
       </div>
       <div class="hero-actions">
         <a class="hero-cta" id="heroStartCta" href="Bhagavad Gita Chapter 1.html"></a>
@@ -143,7 +150,7 @@ ${HEAD_META}
       </div>
       <div class="offline-copy">
         <b id="offlineTitle">Offline library · Checking saved chapters…</b>
-        <small id="offlineSub">Chapters you visit or download stay available even with no internet (~118 MB total for all 20 MP3 recordings, artwork &amp; text).</small>
+        <small id="offlineSub">Chapters you visit or download stay available offline (~118 MB for Male/companion MP3s, artwork &amp; text). Female voice streams online to save device storage.</small>
         <div class="offline-prog" id="offlineProg"><i id="offlineFill"></i></div>
       </div>
     </div>
@@ -265,6 +272,13 @@ ${HEAD_META}
       <div class="seg-pill" id="rdrLangPill" role="group" aria-label="Study language">
         <button type="button" class="seg-btn mopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button>
         <button type="button" class="seg-btn mopt-btn" data-mopt="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="rdrVoiceGroup">
+      <span class="ctrl-lbl" id="lblVoice">Voice</span>
+      <div class="seg-pill" id="rdrVoicePill" role="group" aria-label="Reciter voice">
+        <button type="button" class="seg-btn rvoice-btn" data-voice="male" aria-pressed="true">Male</button>
+        <button type="button" class="seg-btn rvoice-btn" data-voice="female" aria-pressed="false">Female</button>
       </div>
     </div>
   </div>
@@ -397,6 +411,14 @@ ${HEAD_META}
           <div class="seek-times"><span id="curTimeEl">0:00</span><span> / </span><span id="durTimeEl">0:06</span></div>
         </div>
         <button type="button" class="mute-btn" id="muteBtn" aria-label="Mute audio" aria-pressed="false"></button>
+      </div>
+
+      <div class="voice-strip" id="voiceStrip" role="group" aria-label="Reciter voice">
+        <span class="voice-lbl-wrap"><span id="voiceLabel">Voice</span><small class="voice-note" id="voiceNote"></small></span>
+        <div class="voice-pills">
+          <button type="button" class="voice-choice" data-voice="male" aria-pressed="true">Male</button>
+          <button type="button" class="voice-choice" data-voice="female" aria-pressed="false">Female</button>
+        </div>
       </div>
 
       <div class="speed-strip" role="group" aria-label="Playback speed and sleep timer">
@@ -571,6 +593,7 @@ ${HEAD_META}
         <div class="imm-track-row">
           <img class="imm-thumb" id="immThumb" src="./icons/gita-medallion.png" alt="">
           <div class="imm-track-meta"><div class="imm-title" id="immTitle"></div><div class="imm-sub" id="immSub"></div></div>
+          <button type="button" class="imm-voice-pill" id="immVoiceBtn" aria-label="Switch voice">Male</button>
           <button type="button" class="imm-speed-pill" id="immSpeedBtn" aria-label="Playback speed">1×</button>
         </div>
         <div class="imm-seek-wrap">

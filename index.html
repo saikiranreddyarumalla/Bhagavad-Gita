@@ -54,9 +54,16 @@
       <div class="hero-eyebrow"><span class="hero-bar" aria-hidden="true"></span><span id="heroEyebrow">THE LISTENING EDITION</span></div>
       <h1 id="heroTitle">Bhagavad <em>Gita.</em></h1>
       <p id="heroDesc">Immerse yourself in the timeless dialogue between Sri Krishna and Arjuna—eighteen chapters of sacred wisdom, devotion, and inner clarity, chanted verse by verse.</p>
-      <div class="hero-mode-seg" id="heroModeSwitch" role="group" aria-label="Library experience mode">
-        <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listening Mode</button>
-        <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Reading Mode</button>
+      <div class="hero-toggles">
+        <div class="hero-mode-seg" id="heroModeSwitch" role="group" aria-label="Library experience mode">
+          <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listening Mode</button>
+          <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Reading Mode</button>
+        </div>
+        <div class="hero-voice-seg" id="homeVoiceSwitch" role="group" aria-label="Reciter voice">
+          <span class="hvoice-lbl" id="homeVoiceLbl">Voice</span>
+          <button type="button" class="hvoice-btn" data-voice="male" aria-pressed="true">Male</button>
+          <button type="button" class="hvoice-btn" data-voice="female" aria-pressed="false">Female</button>
+        </div>
       </div>
       <div class="hero-actions">
         <a class="hero-cta" id="heroStartCta" href="Bhagavad Gita Chapter 1.html"></a>
@@ -109,7 +116,7 @@
       </div>
       <div class="offline-copy">
         <b id="offlineTitle">Offline library · Checking saved chapters…</b>
-        <small id="offlineSub">Chapters you visit or download stay available even with no internet (~118 MB total for all 20 MP3 recordings, artwork &amp; text).</small>
+        <small id="offlineSub">Chapters you visit or download stay available offline (~118 MB for Male/companion MP3s, artwork &amp; text). Female voice streams online to save device storage.</small>
         <div class="offline-prog" id="offlineProg"><i id="offlineFill"></i></div>
       </div>
     </div>

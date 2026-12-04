@@ -83,6 +83,7 @@ html[lang="te"] .ctrl-lbl { letter-spacing: .02em; text-transform: none; font-si
 .seg-pill { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #e8dfd0; flex-wrap: wrap; max-width: 100%; }
 .seg-btn { border: 0; background: transparent; padding: 5px 11px; border-radius: 999px; font: 600 11.5px/1.15 var(--telugu), var(--sans); color: #5c584f; white-space: nowrap; transition: background .14s, color .14s, box-shadow .14s; }
 .seg-btn[aria-pressed=true] { background: #fff; color: var(--burgundy); box-shadow: 0 1px 4px rgba(36, 38, 33, .14); }
+.seg-btn:disabled { opacity: .42; cursor: not-allowed; }
 
 /* Book Sheet */
 .book-sheet { background: var(--card); border: 1px solid rgba(36, 38, 33, .11); border-radius: 18px; padding: 28px 34px; box-shadow: 0 12px 36px rgba(68, 52, 32, .05); }

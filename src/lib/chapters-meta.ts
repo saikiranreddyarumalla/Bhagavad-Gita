@@ -1,6 +1,6 @@
-import type { ChapterMeta, CuratedTopic, UiMode } from './types';
+import type { ChapterMeta, CuratedTopic, UiMode, VoiceGender } from './types';
 
-export const CACHE_NAME = 'gita-pwa-v13';
+export const CACHE_NAME = 'gita-pwa-v14';
 
 export const MODES: Record<UiMode, { ui: 'en' | 'te'; script: 'te' | 'en'; pill: string }> = {
   'en-te': { ui: 'en', script: 'te', pill: 'EN + తెలుగు' },
@@ -175,4 +175,15 @@ export const ART_FILES: string[] = [
 
 export function findChapterMeta(chNum: number): ChapterMeta | undefined {
   return ALL_CHAPTERS.find((c) => c.n === chNum);
+}
+
+export function hasVoiceVariant(slug: string): boolean {
+  return /^ch\d\d$/.test(slug);
+}
+
+export function getAudioUrlForVoice(slug: string, defaultAudio: string, voice: VoiceGender): string {
+  if (voice === 'female' && hasVoiceVariant(slug)) {
+    return `./audio/female/${slug}.mp3`;
+  }
+  return defaultAudio;
 }

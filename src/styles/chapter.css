@@ -147,6 +147,15 @@ body.book-read-mode .mini-bar { display: none !important; }
 .seek-times { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; flex: none; }
 .mute-btn { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1px solid rgba(36, 38, 33, .1); background: rgba(255, 255, 255, .72); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background .15s, border-color .15s; }
 .mute-btn:hover { background: #fff; border-color: rgba(191, 107, 40, .4); }
+.voice-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; color: #675e54; font-size: 12px; }
+.voice-lbl-wrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.voice-note { font-size: 11px; color: var(--muted); }
+.voice-note:empty { display: none; }
+.voice-pills { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #e8dfd0; }
+.voice-choice { background: transparent; color: #5f5a51; border: 0; border-radius: 999px; padding: 5px 13px; min-height: 30px; font: 600 12px/1.15 var(--telugu), var(--sans); cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.voice-choice:hover:not(:disabled) { color: var(--ink); }
+.voice-choice[aria-pressed=true] { color: var(--burgundy); background: #fff; box-shadow: 0 1px 4px rgba(36, 38, 33, .12); }
+.voice-choice:disabled { opacity: .42; cursor: not-allowed; }
 .speed-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 8px 0 8px; color: #675e54; font-size: 12px; }
 .speed-pills { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #e8dfd0; }
 .speed-choice { background: transparent; color: #5f5a51; border: 0; border-radius: 999px; padding: 5px 12px; min-height: 30px; font-size: 12px; font-weight: 500; cursor: pointer; font-variant-numeric: tabular-nums; transition: background .15s, color .15s, box-shadow .15s; }
@@ -393,7 +402,8 @@ body.imm-open { overflow: hidden; }
 .imm-track-meta { flex: 1; min-width: 0; }
 .imm-title { font: 600 17px/1.2 var(--serif); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .imm-sub { font-size: 12px; color: rgba(255, 245, 230, .72); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.imm-speed-pill { border: 1px solid rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .1); color: #fff; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; flex: none; font-variant-numeric: tabular-nums; }
+.imm-speed-pill, .imm-voice-pill { border: 1px solid rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .1); color: #fff; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.imm-voice-pill:disabled { opacity: .6; cursor: not-allowed; }
 .imm-seek-wrap { margin-bottom: 8px; }
 .imm-seek { position: relative; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .24); cursor: pointer; touch-action: pan-y; }
 .imm-seek::before { content: ""; position: absolute; inset: -14px 0; }
@@ -638,9 +648,10 @@ html[data-theme="dark"] .meaning-box, html[data-theme="dark"] .note-box { backgr
 html[data-theme="dark"] .note-input { background: #1a1411; border-color: rgba(229, 146, 71, .35); color: var(--ink); }
 html[data-theme="dark"] .meaning-text, html[data-theme="dark"] .vread-meaning-text, html[data-theme="dark"] .shloka-lines { color: var(--ink); }
 html[data-theme="dark"] .meaning-note, html[data-theme="dark"] .verse-grid.read-mode .vtitle { background: #362922; color: var(--gold); }
-html[data-theme="dark"] .step-group, html[data-theme="dark"] .script-toggle, html[data-theme="dark"] .speed-pills, html[data-theme="dark"] .mlang-toggle, html[data-theme="dark"] .ch-mode-seg, html[data-theme="dark"] .rt-font-seg, html[data-theme="dark"] .rep-pills { background: #2f2620; border-color: rgba(239, 230, 215, .08); }
-html[data-theme="dark"] .track-step, html[data-theme="dark"] .script-toggle button[aria-pressed=true], html[data-theme="dark"] .speed-choice[aria-pressed=true], html[data-theme="dark"] .mlang-btn[aria-pressed=true], html[data-theme="dark"] .chmode-btn[aria-pressed=true], html[data-theme="dark"] .rep-choice[aria-pressed=true] { background: #3f332b; color: var(--gold); }
-html[data-theme="dark"] .script-toggle button, html[data-theme="dark"] .speed-choice, html[data-theme="dark"] .mlang-btn, html[data-theme="dark"] .chmode-btn, html[data-theme="dark"] .sword.upcoming, html[data-theme="dark"] .rep-choice { color: #a89b8d; }
+html[data-theme="dark"] .step-group, html[data-theme="dark"] .script-toggle, html[data-theme="dark"] .speed-pills, html[data-theme="dark"] .voice-pills, html[data-theme="dark"] .mlang-toggle, html[data-theme="dark"] .ch-mode-seg, html[data-theme="dark"] .rt-font-seg, html[data-theme="dark"] .rep-pills { background: #2f2620; border-color: rgba(239, 230, 215, .08); }
+html[data-theme="dark"] .track-step, html[data-theme="dark"] .script-toggle button[aria-pressed=true], html[data-theme="dark"] .speed-choice[aria-pressed=true], html[data-theme="dark"] .voice-choice[aria-pressed=true], html[data-theme="dark"] .mlang-btn[aria-pressed=true], html[data-theme="dark"] .chmode-btn[aria-pressed=true], html[data-theme="dark"] .rep-choice[aria-pressed=true] { background: #3f332b; color: var(--gold); }
+html[data-theme="dark"] .script-toggle button, html[data-theme="dark"] .speed-choice, html[data-theme="dark"] .voice-choice, html[data-theme="dark"] .mlang-btn, html[data-theme="dark"] .chmode-btn, html[data-theme="dark"] .sword.upcoming, html[data-theme="dark"] .rep-choice { color: #a89b8d; }
+html[data-theme="dark"] .voice-strip, html[data-theme="dark"] .speed-strip { color: #b2a596; }
 html[data-theme="dark"] .sword.active, html[data-theme="dark"] .mword.active { background: #473528; color: #ffd98e; }
 html[data-theme="dark"] .sword:hover, html[data-theme="dark"] .mword:hover, html[data-theme="dark"] .verse:hover { background: rgba(239, 230, 215, .06); }
 html[data-theme="dark"] .verse.selected { background: #322720; }

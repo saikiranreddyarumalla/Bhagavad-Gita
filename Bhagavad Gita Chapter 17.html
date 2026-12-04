@@ -135,6 +135,14 @@
         <button type="button" class="mute-btn" id="muteBtn" aria-label="Mute audio" aria-pressed="false"></button>
       </div>
 
+      <div class="voice-strip" id="voiceStrip" role="group" aria-label="Reciter voice">
+        <span class="voice-lbl-wrap"><span id="voiceLabel">Voice</span><small class="voice-note" id="voiceNote"></small></span>
+        <div class="voice-pills">
+          <button type="button" class="voice-choice" data-voice="male" aria-pressed="true">Male</button>
+          <button type="button" class="voice-choice" data-voice="female" aria-pressed="false">Female</button>
+        </div>
+      </div>
+
       <div class="speed-strip" role="group" aria-label="Playback speed and sleep timer">
         <span id="speedLabel">Playback speed</span>
         <div class="speed-pills">
@@ -307,6 +315,7 @@
         <div class="imm-track-row">
           <img class="imm-thumb" id="immThumb" src="./icons/gita-medallion.png" alt="">
           <div class="imm-track-meta"><div class="imm-title" id="immTitle"></div><div class="imm-sub" id="immSub"></div></div>
+          <button type="button" class="imm-voice-pill" id="immVoiceBtn" aria-label="Switch voice">Male</button>
           <button type="button" class="imm-speed-pill" id="immSpeedBtn" aria-label="Playback speed">1×</button>
         </div>
         <div class="imm-seek-wrap">

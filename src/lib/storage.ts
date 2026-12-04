@@ -7,6 +7,7 @@ import type {
   StudyMode,
   Theme,
   UiMode,
+  VoiceGender,
 } from './types';
 
 const LS_KEYS = {
@@ -25,6 +26,7 @@ const LS_KEYS = {
   repeatUnit: 'gita_repeat_unit',
   autoNextCh: 'gita_auto_next_ch',
   showWbw: 'gita_show_wbw',
+  voice: 'gita_voice',
 } as const;
 
 function safeGet(key: string): string | null {
@@ -275,4 +277,12 @@ export function setSavedStudyMode(mode: StudyMode): void {
 
 export function getChapterUrlForMeta(meta: ChapterMeta, idx?: number): string {
   return Number.isFinite(idx) && (idx as number) > 0 ? `${meta.file}?shloka=${idx}` : meta.file;
+}
+
+export function getSavedVoice(): VoiceGender {
+  return safeGet(LS_KEYS.voice) === 'female' ? 'female' : 'male';
+}
+
+export function setSavedVoice(voice: VoiceGender): void {
+  safeSet(LS_KEYS.voice, voice);
 }

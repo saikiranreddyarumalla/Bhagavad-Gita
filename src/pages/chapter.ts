@@ -1,4 +1,4 @@
-import { ALL_CHAPTERS, MODES } from '../lib/chapters-meta';
+import { ALL_CHAPTERS, MODES, getAudioUrlForVoice, hasVoiceVariant } from '../lib/chapters-meta';
 import { ICONS } from '../lib/icons';
 import { renderWbwChips } from '../lib/pada-artha';
 import { initPracticeStudio, type PracticeController } from '../lib/practice-studio';
@@ -15,6 +15,7 @@ import {
   getSavedShowWbw,
   getSavedTheme,
   getSavedUiMode,
+  getSavedVoice,
   saveLastPos as persistLastPos,
   setAutoNextChapter,
   setRepeatCount,
@@ -26,6 +27,7 @@ import {
   setSavedShowWbw,
   setSavedTheme,
   setSavedUiMode,
+  setSavedVoice,
   upsertBookmarkWithNote,
   writeBookmarks,
 } from '../lib/storage';
@@ -39,6 +41,7 @@ import type {
   Section,
   UiLang,
   UiMode,
+  VoiceGender,
 } from '../lib/types';
 import {
   computeWordTimings,
@@ -86,6 +89,17 @@ const I18N_BASE = {
     bothBtn: 'Both',
     shlokaHintHtml: ICONS.swipe + ' <span>Tap word to seek · Swipe ⇄ for prev/next shloka</span>',
     speedLabel: 'Playback speed',
+    voiceLabel: 'Voice',
+    voiceMale: 'Male',
+    voiceFemale: 'Female',
+    voiceOnlineNote: 'Streams online (saves storage)',
+    voiceCompanionNote: 'Female only',
+    voiceMaleUnavailable: 'Male voice is not available for Dhyana Shlokas / Gita Mahatmyam',
+    voiceToastMale: 'Voice: Male (offline ready)',
+    voiceToastFemale: 'Voice: Female (streams online)',
+    voicePrefSavedMale: 'Voice preference: Male (applies to Ch 1–18)',
+    voicePrefSavedFemale: 'Voice preference: Female (applies to Ch 1–18)',
+    statusFemaleOffline: 'Female voice streams online (not downloaded to save storage). Switch to Male for offline playback.',
     repeatLabel: 'Repeat',
     lineLoopLabel: 'Line loop',
     autoChLabel: 'Auto-next Ch',
@@ -202,6 +216,17 @@ const I18N_BASE = {
     bothBtn: 'రెండూ',
     shlokaHintHtml: ICONS.swipe + ' <span>పదంపై నొక్కితే అక్కడకు వెళ్తుంది · స్వైప్ ⇄ శ్లోకం మారుతుంది</span>',
     speedLabel: 'పఠన వేగం',
+    voiceLabel: 'స్వరం',
+    voiceMale: 'పురుష',
+    voiceFemale: 'స్త్రీ',
+    voiceOnlineNote: 'ఆన్‌లైన్ స్ట్రీమింగ్ (స్టోరేజ్ ఆదా)',
+    voiceCompanionNote: 'స్త్రీ స్వరం మాత్రమే',
+    voiceMaleUnavailable: 'ధ్యాన శ్లోకాలు / గీతా మాహాత్మ్యానికి పురుష స్వరం అందుబాటులో లేదు',
+    voiceToastMale: 'స్వరం: పురుష స్వరం (ఆఫ్‌లైన్ సిద్ధం)',
+    voiceToastFemale: 'స్వరం: స్త్రీ స్వరం (ఆన్‌లైన్)',
+    voicePrefSavedMale: 'పురుష స్వరం సేవ్ అయింది (అధ్యాయాలు 1–18)',
+    voicePrefSavedFemale: 'స్త్రీ స్వరం సేవ్ అయింది (అధ్యాయాలు 1–18)',
+    statusFemaleOffline: 'స్త్రీ స్వరం ఆన్‌లైన్‌లో మాత్రమే వినబడుతుంది (స్టోరేజ్ ఆదా కోసం డౌన్‌లోడ్ లేదు). ఆఫ్‌లైన్ కోసం పురుష స్వరం ఎంచుకోండి.',
     repeatLabel: 'పునరావృత్తి',
     lineLoopLabel: 'పాద లూప్',
     autoChLabel: 'తరువాతి అధ్యా.',
@@ -382,7 +407,8 @@ export function initChapterPage(): void {
   let sections = chapter.sections;
   let CHAPTER_INFO = chapter.info;
   let waveLevels = decodeWaveInk(chapter.waveInk);
-  let chapterURL = chapter.audio;
+  let voice: VoiceGender = getSavedVoice();
+  let chapterURL = getAudioUrlForVoice(chapter.slug, chapter.audio, voice);
 
   const player = document.getElementById('player') as HTMLAudioElement;
   window.player = player;
@@ -440,7 +466,11 @@ export function initChapterPage(): void {
   const immThumb = document.getElementById('immThumb') as HTMLImageElement;
   const immTitle = document.getElementById('immTitle')!;
   const immSub = document.getElementById('immSub')!;
+  const immVoiceBtn = document.getElementById('immVoiceBtn') as HTMLButtonElement | null;
   const immSpeedBtn = document.getElementById('immSpeedBtn') as HTMLButtonElement;
+  const voiceBtns = [...document.querySelectorAll<HTMLButtonElement>('.voice-choice')];
+  const voiceLabelEl = document.getElementById('voiceLabel');
+  const voiceNoteEl = document.getElementById('voiceNote');
   const immSeekBar = document.getElementById('immSeekBar')!;
   const immSeekFill = document.getElementById('immSeekFill') as HTMLElement;
   const immSeekThumb = document.getElementById('immSeekThumb') as HTMLElement;
@@ -976,6 +1006,47 @@ export function initChapterPage(): void {
     cleanEnd = Math.min(secDur, Math.max(cleanStart + 0.35, cleanEnd));
     if (!Number.isFinite(cleanStart) || !Number.isFinite(cleanEnd) || cleanEnd - cleanStart < 0.35) {
       return { start: rStart, end: rEnd };
+    }
+    return { start: cleanStart, end: cleanEnd };
+  }
+
+  function refineShlokaClipRange(
+    buffer: AudioBuffer,
+    secTime: number,
+    secDur: number,
+    hasPrev: boolean,
+    hasNext: boolean,
+  ): { start: number; end: number } {
+    const pcm = buffer.getChannelData(0);
+    const rate = buffer.sampleRate;
+    let cleanStart = 0;
+    let cleanEnd = secDur;
+    if (hasPrev) {
+      const b = analyzePcmBoundary(
+        pcm,
+        rate,
+        Math.max(0, secTime - 0.16),
+        Math.min(secTime + secDur - 0.25, secTime + 0.16),
+      );
+      if (b) {
+        cleanStart = (b.hasSilence ? Math.max(b.silMid, b.silEnd - 0.03) : b.minSec + 0.008) - secTime;
+      }
+    }
+    if (hasNext) {
+      const b = analyzePcmBoundary(
+        pcm,
+        rate,
+        Math.max(secTime + 0.25, secTime + secDur - 0.16),
+        Math.min(buffer.duration, secTime + secDur + 0.16),
+      );
+      if (b) {
+        cleanEnd = (b.hasSilence ? Math.min(b.silMid, b.silStart + 0.05) : b.minSec - 0.008) - secTime;
+      }
+    }
+    cleanStart = Math.max(-0.14, Math.min(secDur - 0.35, cleanStart));
+    cleanEnd = Math.min(secDur + 0.14, Math.max(cleanStart + 0.35, cleanEnd));
+    if (!Number.isFinite(cleanStart) || !Number.isFinite(cleanEnd) || cleanEnd - cleanStart < 0.35) {
+      return { start: 0, end: secDur };
     }
     return { start: cleanStart, end: cleanEnd };
   }
@@ -1983,6 +2054,14 @@ export function initChapterPage(): void {
       immLoopBtn.innerHTML = ICONS.loop;
       immLoopBtn.setAttribute('aria-pressed', String(focus));
       immSpeedBtn.textContent = `${Number(player.playbackRate || 1)}×`;
+      if (immVoiceBtn) {
+        const hasMale = hasVoiceVariant(chapter.slug);
+        immVoiceBtn.disabled = !hasMale;
+        immVoiceBtn.setAttribute('aria-disabled', String(!hasMale));
+        immVoiceBtn.textContent = hasMale
+          ? `${t(voice === 'female' ? 'voiceFemale' : 'voiceMale')} ↻`
+          : t('voiceFemale');
+      }
       immScriptBtn.textContent =
         (displayScript === 'te' ? 'తెలుగు' : displayScript === 'en' ? 'English' : displayScript === 'sa' ? 'संस्कृतम्' : t('bothBtn')) + ' ↻';
       if (immSheetTab === 'chapter') syncImmChapterActive();
@@ -2076,6 +2155,14 @@ export function initChapterPage(): void {
             rangeEndRel = rEnd;
             clipBaseOffset = rStart;
             if (wasAtLineStart) position = rStart;
+          } else {
+            const refined = refineShlokaClipRange(buffer, sec.time, secDur, index > 0, index + 1 < sections.length);
+            rStart = refined.start;
+            rEnd = refined.end;
+            rangeStartRel = rStart;
+            rangeEndRel = rEnd;
+            clipBaseOffset = rStart;
+            if (Math.abs(offset) < 0.05) position = rStart;
           }
           clip = makeClip(buffer, sec.time + rStart, sec.time + rEnd);
         } catch {
@@ -2105,7 +2192,12 @@ export function initChapterPage(): void {
       if (autoplay && request === revision && !bookReadMode) await player.play();
     } catch (err) {
       if (request === revision) {
-        statusEl.textContent = (err as Error).name === 'NotAllowedError' ? t('statusPressPlay') : t('statusErrLoad');
+        const offlineFemale = voice === 'female' && hasVoiceVariant(chapter.slug) && !navigator.onLine;
+        statusEl.textContent = offlineFemale
+          ? t('statusFemaleOffline')
+          : (err as Error).name === 'NotAllowedError'
+            ? t('statusPressPlay')
+            : t('statusErrLoad');
       }
     } finally {
       if (request === revision) isActivatingPlay = false;
@@ -2221,8 +2313,9 @@ export function initChapterPage(): void {
       sections = chapter.sections;
       CHAPTER_INFO = chapter.info;
       waveLevels = decodeWaveInk(chapter.waveInk);
-      chapterURL = chapter.audio;
+      chapterURL = getAudioUrlForVoice(chapter.slug, chapter.audio, voice);
       decodedChapter = null;
+      syncVoiceUI();
       phraseTimelinesCache.clear();
       immCurrentArtSrc = '';
       renderVerseGridRows();
@@ -2426,6 +2519,7 @@ export function initChapterPage(): void {
     if (rBoth) rBoth.textContent = t('bothBtn');
     document.getElementById('shlokaHint')!.innerHTML = t('shlokaHintHtml');
     document.getElementById('speedLabel')!.textContent = t('speedLabel');
+    syncVoiceUI();
     const memLbl = document.getElementById('repeatLabel');
     if (memLbl) memLbl.textContent = t('repeatLabel');
     loopBtn.innerHTML = focus ? t('loopOnHtml') : t('loopOffHtml');
@@ -2592,6 +2686,66 @@ export function initChapterPage(): void {
       renderShloka(sections[index]);
     };
   }
+  function syncVoiceUI(): void {
+    const hasMale = hasVoiceVariant(chapter.slug);
+    if (voiceLabelEl) voiceLabelEl.textContent = t('voiceLabel');
+    for (const b of voiceBtns) {
+      const v = b.dataset.voice === 'female' ? 'female' : 'male';
+      b.textContent = t(v === 'female' ? 'voiceFemale' : 'voiceMale');
+      if (!hasMale && v === 'male') {
+        b.disabled = true;
+        b.setAttribute('aria-disabled', 'true');
+        b.setAttribute('aria-pressed', 'false');
+        b.title = t('voiceMaleUnavailable');
+      } else {
+        b.disabled = false;
+        b.removeAttribute('aria-disabled');
+        b.removeAttribute('title');
+        b.setAttribute('aria-pressed', String(!hasMale ? v === 'female' : v === voice));
+      }
+    }
+    if (voiceNoteEl) {
+      voiceNoteEl.textContent = !hasMale
+        ? t('voiceCompanionNote')
+        : voice === 'female'
+          ? t('voiceOnlineNote')
+          : '';
+    }
+    if (immVoiceBtn) {
+      immVoiceBtn.disabled = !hasMale;
+      immVoiceBtn.setAttribute('aria-disabled', String(!hasMale));
+      immVoiceBtn.textContent = hasMale
+        ? `${t(voice === 'female' ? 'voiceFemale' : 'voiceMale')} ↻`
+        : t('voiceFemale');
+    }
+  }
+
+  function applyVoiceChoice(nextVoice: VoiceGender): void {
+    if (!hasVoiceVariant(chapter.slug)) return;
+    const nextUrl = getAudioUrlForVoice(chapter.slug, chapter.audio, nextVoice);
+    voice = nextVoice;
+    setSavedVoice(voice);
+    syncVoiceUI();
+    if (nextUrl !== chapterURL) {
+      const wasPlaying = !player.paused && !player.ended;
+      const curOffset = getElapsedOffset();
+      if (currentClip) {
+        URL.revokeObjectURL(currentClip);
+        currentClip = null;
+      }
+      decodedChapter = null;
+      chapterURL = nextUrl;
+      showToast(t(voice === 'female' ? 'voiceToastFemale' : 'voiceToastMale'));
+      void activate(index, wasPlaying, curOffset, true);
+    } else {
+      showToast(t(voice === 'female' ? 'voicePrefSavedFemale' : 'voicePrefSavedMale'));
+    }
+  }
+
+  for (const btn of voiceBtns) {
+    btn.onclick = () => applyVoiceChoice(btn.dataset.voice === 'female' ? 'female' : 'male');
+  }
+
   for (const btn of document.querySelectorAll<HTMLButtonElement>('.speed-choice')) {
     btn.onclick = () => {
       const val = parseFloat(btn.value || '1');
@@ -2903,6 +3057,9 @@ export function initChapterPage(): void {
     setSavedImmChMeanings(showImmChMeanings);
     renderImmChapterList();
   };
+  if (immVoiceBtn) {
+    immVoiceBtn.onclick = () => applyVoiceChoice(voice === 'female' ? 'male' : 'female');
+  }
   immSpeedBtn.onclick = () => {
     const rates = [0.75, 1, 1.25];
     const cur = Number(player.playbackRate || 1);
@@ -3029,6 +3186,14 @@ export function initChapterPage(): void {
       wordLoop();
     });
   }
+  player.addEventListener('error', () => {
+    if (voice === 'female' && hasVoiceVariant(chapter.slug) && !navigator.onLine) {
+      statusEl.textContent = t('statusFemaleOffline');
+    } else {
+      statusEl.textContent = t('statusErrLoad');
+    }
+    syncPlaybackUI();
+  });
 
   let rangeCooldownUntil = 0;
   player.addEventListener('timeupdate', () => {
@@ -3070,6 +3235,8 @@ export function initChapterPage(): void {
   document.addEventListener('visibilitychange', wordLoop);
   window.addEventListener('pageshow', () => {
     applyTheme(getSavedTheme() === 'dark', false);
+    const savedV = getSavedVoice();
+    if (savedV !== voice) applyVoiceChoice(savedV);
     syncBookmarkUI();
   });
   window.addEventListener('resize', () => {

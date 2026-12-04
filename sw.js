@@ -1,5 +1,5 @@
-// build: 8b84fb0d5b
-const CACHE_NAME = 'gita-pwa-v13';
+// build: cc1c1f6e86
+const CACHE_NAME = 'gita-pwa-v14';
 
 const CORE_ASSETS = [
   './',
@@ -44,7 +44,12 @@ self.addEventListener('install', (event) => {
   })());
 });
 
+function isFemaleAudio(pathname) {
+  return pathname.includes('/audio/female/');
+}
+
 function isMediaAsset(pathname) {
+  if (isFemaleAudio(pathname)) return false;
   return (
     pathname.includes('/audio/') ||
     pathname.includes('/art/') ||
@@ -142,6 +147,8 @@ self.addEventListener('fetch', (event) => {
   if (req.headers.get('X-Gita-Prefetch') === '1') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Female voice recitations stream on demand without filling offline Cache Storage
+  if (isFemaleAudio(url.pathname)) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);

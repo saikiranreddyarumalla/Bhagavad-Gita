@@ -19,15 +19,17 @@ import {
   getSavedHomeView,
   getSavedTheme,
   getSavedUiMode,
+  getSavedVoice,
   importBookmarksPayload,
   setAutoOfflineFlag,
   setBookmarkNote,
   setSavedHomeView,
   setSavedTheme,
   setSavedUiMode,
+  setSavedVoice,
   writeBookmarks,
 } from '../lib/storage';
-import type { BookChapterEntry, BookmarkEntry, ChapterMeta, CuratedTopic, Theme, UiLang, UiMode } from '../lib/types';
+import type { BookChapterEntry, BookmarkEntry, ChapterMeta, CuratedTopic, Theme, UiLang, UiMode, VoiceGender } from '../lib/types';
 import { foldSearchText } from '../lib/word-align';
 
 declare global {
@@ -83,6 +85,11 @@ const I18N = {
     heroReadFull: 'Read Full Book',
     homeModeListen: 'Listening Mode',
     homeModeRead: 'Reading Mode',
+    voiceLabel: 'Voice',
+    voiceMale: 'Male',
+    voiceFemale: 'Female',
+    voiceToastMale: 'Reciter voice: Male (offline ready)',
+    voiceToastFemale: 'Reciter voice: Female (streams online)',
     jumpBtn: 'Jump to Chapter',
     statsHtml: '<b>18</b> Chapters &nbsp;·&nbsp; <b>700</b> Verses',
     versesWord: 'verses',
@@ -91,7 +98,7 @@ const I18N = {
     offlineAll: 'Offline ready · All 20 recordings & text saved on this device',
     offlineCount: (n: number, tot: number) => `Offline library · ${n} of ${tot} recordings saved`,
     offlineSub:
-      'Chapters you visit or download stay available even with no internet (~118 MB total for all 20 MP3 recordings, artwork & text).',
+      'Chapters you visit or download stay available offline (~118 MB for Male/companion MP3s, artwork & text). Female voice streams online to save device storage.',
     offlineBtnSave: (tot: number) => `Save all ${tot} offline`,
     offlineBtnAll: 'All 20 Saved Offline',
     offlineClear: 'Remove',
@@ -148,6 +155,11 @@ const I18N = {
     heroReadFull: 'సంపూర్ణ గీతా పఠనం',
     homeModeListen: 'శ్రవణ మోడ్',
     homeModeRead: 'పఠన మోడ్',
+    voiceLabel: 'స్వరం',
+    voiceMale: 'పురుష',
+    voiceFemale: 'స్త్రీ',
+    voiceToastMale: 'పఠన స్వరం: పురుష స్వరం (ఆఫ్‌లైన్ సిద్ధం)',
+    voiceToastFemale: 'పఠన స్వరం: స్త్రీ స్వరం (ఆన్‌లైన్ స్ట్రీమింగ్)',
     jumpBtn: 'అధ్యాయానికి వెళ్ళండి',
     statsHtml: '<b>18</b> అధ్యాయాలు &nbsp;·&nbsp; <b>700</b> శ్లోకాలు',
     versesWord: 'శ్లోకాలు',
@@ -155,7 +167,8 @@ const I18N = {
     offlineAvail: 'HTTPS / GitHub Pages పై ఆఫ్‌లైన్ సదుపాయం అందుబాటులో ఉంటుంది',
     offlineAll: 'ఆఫ్‌లైన్ సిద్ధం · మొత్తం 20 పఠనాలు సేవ్ అయ్యాయి',
     offlineCount: (n: number, tot: number) => `ఆఫ్‌లైన్ గ్రంథాలయం · ${tot} లో ${n} సేవ్ అయ్యాయి`,
-    offlineSub: 'మీరు వినే లేదా డౌన్‌లోడ్ చేసే అధ్యాయాలు ఇంటర్నెట్ లేకపోయినా వినవచ్చు (~118 MB).',
+    offlineSub:
+      'మీరు వినే లేదా డౌన్‌లోడ్ చేసే అధ్యాయాలు ఇంటర్నెట్ లేకపోయినా వినవచ్చు (~118 MB · పురుష స్వరం, చిత్రాలు & శ్లోకాలు). స్టోరేజ్ ఆదా చేయడానికి స్త్రీ స్వరం ఆన్‌లైన్‌లో వినబడుతుంది.',
     offlineBtnSave: (tot: number) => `అన్నీ (${tot}) ఆఫ్‌లైన్ సేవ్ చేయండి`,
     offlineBtnAll: '20 సేవ్ అయ్యాయి',
     offlineClear: 'తొలగించు',
@@ -185,6 +198,7 @@ export function initHomePage(): void {
   let uiMode: UiMode = getSavedUiMode();
   let uiLang: UiLang = MODES[uiMode].ui;
   let homeViewMode: 'listen' | 'read' = getSavedHomeView();
+  let voice: VoiceGender = getSavedVoice();
   let uiTheme: Theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : getSavedTheme();
   let activeTopicId: string | null = null;
   let toastTimer = 0;
@@ -229,6 +243,8 @@ export function initHomePage(): void {
   const importBookmarksInput = document.getElementById('importBookmarksInput') as HTMLInputElement | null;
   const homeModeListenBtn = document.getElementById('homeModeListen') as HTMLButtonElement | null;
   const homeModeReadBtn = document.getElementById('homeModeRead') as HTMLButtonElement | null;
+  const homeVoiceLbl = document.getElementById('homeVoiceLbl');
+  const homeVoiceBtns = [...document.querySelectorAll<HTMLButtonElement>('.hvoice-btn')];
   const installBtn = document.getElementById('installBtn') as HTMLButtonElement;
   const installHelpDialog = document.getElementById('installHelpDialog') as HTMLDialogElement;
   const closeInstallDialog = document.getElementById('closeInstallDialog')!;
@@ -587,6 +603,12 @@ export function initHomePage(): void {
       homeModeReadBtn.innerHTML = ICONS.book + ' <span>' + t('homeModeRead') + '</span>';
       homeModeReadBtn.setAttribute('aria-pressed', String(isRead));
     }
+    if (homeVoiceLbl) homeVoiceLbl.textContent = t('voiceLabel');
+    for (const b of homeVoiceBtns) {
+      const v = b.dataset.voice === 'female' ? 'female' : 'male';
+      b.textContent = t(v === 'female' ? 'voiceFemale' : 'voiceMale');
+      b.setAttribute('aria-pressed', String(v === voice));
+    }
   }
 
   function renderSavedBtn(): void {
@@ -748,6 +770,7 @@ export function initHomePage(): void {
     for (const el of document.querySelectorAll('.is-loading')) el.classList.remove('is-loading');
     jumpBtn.innerHTML = '<span>' + t('jumpBtn') + '</span> ' + ICONS.chevD;
     applyTheme(getSavedTheme(), false);
+    voice = getSavedVoice();
     syncHeroModeUI();
     renderCatalog();
     renderSavedBtn();
@@ -793,6 +816,14 @@ export function initHomePage(): void {
   }
   if (homeModeListenBtn) homeModeListenBtn.onclick = () => setHomeViewMode('listen');
   if (homeModeReadBtn) homeModeReadBtn.onclick = () => setHomeViewMode('read');
+  for (const b of homeVoiceBtns) {
+    b.onclick = () => {
+      voice = b.dataset.voice === 'female' ? 'female' : 'male';
+      setSavedVoice(voice);
+      syncHeroModeUI();
+      showToast(t(voice === 'female' ? 'voiceToastFemale' : 'voiceToastMale'));
+    };
+  }
   if (themeBtn) themeBtn.onclick = () => applyTheme(uiTheme === 'dark' ? 'light' : 'dark', true);
   if (finderCloseBtn) {
     finderCloseBtn.addEventListener('click', () => {
