@@ -16,11 +16,10 @@ import {
   setSavedShowWbw,
   setSavedTheme,
   setSavedUiMode,
-  setSavedVoice,
   upsertBookmarkWithNote,
   writeBookmarks,
 } from '../lib/storage';
-import type { BookChapterEntry, Section, UiLang, UiMode, VoiceGender, WordGloss } from '../lib/types';
+import type { BookChapterEntry, Section, UiLang, UiMode, WordGloss } from '../lib/types';
 import { foldSearchText } from '../lib/word-align';
 
 declare global {
@@ -51,11 +50,6 @@ const I18N = {
     lblScript: 'Script',
     lblMeaning: 'Study',
     lblStudyLang: 'Lang',
-    lblVoice: 'Voice',
-    voiceMale: 'Male',
-    voiceFemale: 'Female',
-    voiceToastMale: 'Reciter voice: Male',
-    voiceToastFemale: 'Reciter voice: Female (streams online)',
     femaleOfflineToast: 'Female voice streams online only. Switch to Male voice for offline playback.',
     bothBtn: 'Both',
     mOffBtn: 'Off',
@@ -109,11 +103,6 @@ const I18N = {
     lblScript: 'లిపి',
     lblMeaning: 'అధ్యయనం',
     lblStudyLang: 'భాష',
-    lblVoice: 'స్వరం',
-    voiceMale: 'పురుష',
-    voiceFemale: 'స్త్రీ',
-    voiceToastMale: 'పఠన స్వరం: పురుష స్వరం',
-    voiceToastFemale: 'పఠన స్వరం: స్త్రీ స్వరం (ఆన్‌లైన్)',
     femaleOfflineToast: 'స్త్రీ స్వరం ఆన్‌లైన్‌లో మాత్రమే వినబడుతుంది. ఆఫ్‌లైన్ కోసం పురుష స్వరం ఎంచుకోండి.',
     bothBtn: 'రెండూ',
     mOffBtn: 'వద్దు',
@@ -171,7 +160,6 @@ export function initReaderPage(): void {
   let showMeaning: boolean = savedMopt !== 'off';
   let showWbw: boolean = savedMopt === 'off' ? false : getSavedShowWbw();
   let readScale: number = Math.max(0.85, Math.min(1.35, getSavedReadScale()));
-  let voice: VoiceGender = getSavedVoice();
 
   const urlParams = new URLSearchParams(location.search);
   const qCh = urlParams.get('ch');
@@ -191,7 +179,6 @@ export function initReaderPage(): void {
   const resumeBookBtn = document.getElementById('resumeBookBtn') as HTMLButtonElement;
   const scriptBtns = [...document.querySelectorAll<HTMLButtonElement>('.rscript-btn')];
   const moptBtns = [...document.querySelectorAll<HTMLButtonElement>('.mopt-btn')];
-  const voiceBtns = [...document.querySelectorAll<HTMLButtonElement>('.rvoice-btn')];
   const rdrStudyBtns = [...document.querySelectorAll<HTMLButtonElement>('.rdr-study-btn')];
   const chPickBtn = document.getElementById('chPickBtn') as HTMLButtonElement;
   const chPickMenu = document.getElementById('chPickMenu')!;
@@ -311,7 +298,7 @@ export function initReaderPage(): void {
     });
     readerPlayer.addEventListener('ended', stopInlinePlay);
     readerPlayer.addEventListener('error', () => {
-      if (voice === 'female' && activePlayCh && hasVoiceVariant(activePlayCh.slug) && !navigator.onLine) {
+      if (getSavedVoice() === 'female' && activePlayCh && hasVoiceVariant(activePlayCh.slug) && !navigator.onLine) {
         showToast(t('femaleOfflineToast'));
       }
       stopInlinePlay();
@@ -332,11 +319,12 @@ export function initReaderPage(): void {
       return;
     }
     stopInlinePlay();
-    if (voice === 'female' && hasVoiceVariant(ch.slug) && !navigator.onLine) {
+    const curVoice = getSavedVoice();
+    if (curVoice === 'female' && hasVoiceVariant(ch.slug) && !navigator.onLine) {
       showToast(t('femaleOfflineToast'));
       return;
     }
-    const audioUrl = new URL(getAudioUrlForVoice(ch.slug, ch.audio, voice), location.href).href;
+    const audioUrl = new URL(getAudioUrlForVoice(ch.slug, ch.audio, curVoice), location.href).href;
     if (readerPlayer.src !== audioUrl) {
       readerPlayer.src = audioUrl;
     }
@@ -489,19 +477,6 @@ export function initReaderPage(): void {
     }
     const langPill = document.getElementById('rdrLangPill');
     if (langPill) langPill.style.opacity = studyActive ? '1' : '0.6';
-    for (const b of voiceBtns) {
-      const v = b.dataset.voice === 'female' ? 'female' : 'male';
-      const curCh = BOOK_DATA[currentChNum];
-      const femaleOnly = Boolean(isChapterMode && curCh && !hasVoiceVariant(curCh.slug));
-      b.textContent = t(v === 'female' ? 'voiceFemale' : 'voiceMale');
-      if (femaleOnly && v === 'male') {
-        b.disabled = true;
-        b.setAttribute('aria-pressed', 'false');
-      } else {
-        b.disabled = false;
-        b.setAttribute('aria-pressed', String(femaleOnly ? v === 'female' : v === voice));
-      }
-    }
     for (const b of rdrStudyBtns) {
       const mode = b.dataset.rstudy;
       if (mode === 'meaning') {
@@ -884,8 +859,6 @@ export function initReaderPage(): void {
     document.getElementById('lblMeaning')!.textContent = t('lblMeaning');
     const slEl = document.getElementById('lblStudyLang');
     if (slEl) slEl.textContent = t('lblStudyLang');
-    const lvEl = document.getElementById('lblVoice');
-    if (lvEl) lvEl.textContent = t('lblVoice');
     document.getElementById('scriptBothBtn')!.textContent = t('bothBtn');
     bookSearch.placeholder = t('searchPlaceholder');
     printBtn.innerHTML = ICONS.print + ' <span>' + t('printPdf') + '</span>';
@@ -915,37 +888,6 @@ export function initReaderPage(): void {
       } catch {}
       syncToolbarPills();
       renderBook();
-    };
-  }
-  for (const b of voiceBtns) {
-    b.onclick = () => {
-      const curCh = BOOK_DATA[currentChNum];
-      if (isChapterMode && curCh && !hasVoiceVariant(curCh.slug)) return;
-      const nextVoice: VoiceGender = b.dataset.voice === 'female' ? 'female' : 'male';
-      voice = nextVoice;
-      setSavedVoice(voice);
-      syncToolbarPills();
-      showToast(t(voice === 'female' ? 'voiceToastFemale' : 'voiceToastMale'));
-      if (readerPlayer && activePlayKey && activePlayCh && activePlaySec && !readerPlayer.paused) {
-        const ch = activePlayCh;
-        const sec = activePlaySec;
-        const resumeAt = Math.max(sec.time, readerPlayer.currentTime || sec.time);
-        const nextUrl = new URL(getAudioUrlForVoice(ch.slug, ch.audio, voice), location.href).href;
-        if (readerPlayer.src !== nextUrl) {
-          if (voice === 'female' && hasVoiceVariant(ch.slug) && !navigator.onLine) {
-            showToast(t('femaleOfflineToast'));
-            stopInlinePlay();
-            return;
-          }
-          readerPlayer.src = nextUrl;
-          const resumeSeek = () => {
-            readerPlayer.currentTime = resumeAt;
-            readerPlayer.play().catch(() => stopInlinePlay());
-          };
-          readerPlayer.addEventListener('loadedmetadata', resumeSeek, { once: true });
-          readerPlayer.load();
-        }
-      }
     };
   }
   for (const b of rdrStudyBtns) {
@@ -1000,7 +942,6 @@ export function initReaderPage(): void {
   }
   window.addEventListener('pageshow', () => {
     applyTheme(getSavedTheme() === 'dark', false);
-    voice = getSavedVoice();
     syncToolbarPills();
   });
   langBtn.onclick = (e) => {

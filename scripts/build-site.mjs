@@ -88,16 +88,9 @@ ${HEAD_META}
       <div class="hero-eyebrow"><span class="hero-bar" aria-hidden="true"></span><span id="heroEyebrow">THE LISTENING EDITION</span></div>
       <h1 id="heroTitle">Bhagavad <em>Gita.</em></h1>
       <p id="heroDesc">Immerse yourself in the timeless dialogue between Sri Krishna and Arjuna—eighteen chapters of sacred wisdom, devotion, and inner clarity, chanted verse by verse.</p>
-      <div class="hero-toggles">
-        <div class="hero-mode-seg" id="heroModeSwitch" role="group" aria-label="Library experience mode">
-          <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listening Mode</button>
-          <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Reading Mode</button>
-        </div>
-        <div class="hero-voice-seg" id="homeVoiceSwitch" role="group" aria-label="Reciter voice">
-          <span class="hvoice-lbl" id="homeVoiceLbl">Voice</span>
-          <button type="button" class="hvoice-btn" data-voice="male" aria-pressed="true">Male</button>
-          <button type="button" class="hvoice-btn" data-voice="female" aria-pressed="false">Female</button>
-        </div>
+      <div class="hero-mode-seg" id="heroModeSwitch" role="group" aria-label="Library experience mode">
+        <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listening Mode</button>
+        <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Reading Mode</button>
       </div>
       <div class="hero-actions">
         <a class="hero-cta" id="heroStartCta" href="Bhagavad Gita Chapter 1.html"></a>
@@ -125,6 +118,11 @@ ${HEAD_META}
         <span class="section-meta" id="sectionMeta">18 chapters · 20 recordings available</span>
       </div>
       <div class="section-tools">
+        <div class="hero-voice-seg" id="homeVoiceSwitch" role="group" aria-label="Reciter voice">
+          <span class="hvoice-lbl" id="homeVoiceLbl">Voice</span>
+          <button type="button" class="hvoice-btn" data-voice="male" aria-pressed="true">Male</button>
+          <button type="button" class="hvoice-btn" data-voice="female" aria-pressed="false">Female</button>
+        </div>
         <button type="button" class="saved-open-btn" id="savedOpenBtn" data-count="0"></button>
         <div class="search-box">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
@@ -272,13 +270,6 @@ ${HEAD_META}
       <div class="seg-pill" id="rdrLangPill" role="group" aria-label="Study language">
         <button type="button" class="seg-btn mopt-btn" data-mopt="te" aria-pressed="true">తెలుగు</button>
         <button type="button" class="seg-btn mopt-btn" data-mopt="en" aria-pressed="false">English</button>
-      </div>
-    </div>
-    <div class="ctrl-group" id="rdrVoiceGroup">
-      <span class="ctrl-lbl" id="lblVoice">Voice</span>
-      <div class="seg-pill" id="rdrVoicePill" role="group" aria-label="Reciter voice">
-        <button type="button" class="seg-btn rvoice-btn" data-voice="male" aria-pressed="true">Male</button>
-        <button type="button" class="seg-btn rvoice-btn" data-voice="female" aria-pressed="false">Female</button>
       </div>
     </div>
   </div>
