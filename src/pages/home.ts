@@ -65,7 +65,7 @@ const I18N = {
     heroStart: 'Start · Chapter 1',
     heroContinue: (chLbl: string, ref?: string) => `Continue · ${chLbl}${ref ? ' (' + ref + ')' : ''}`,
     resumeBadge: (ref?: string) => `Resume${ref ? ' ' + ref : ''}`,
-    dailyLabel: (d: (typeof DAILY_VERSES)[number]) => `✦ Daily Shloka · ${d.ref} (${d.labelEn})`,
+    dailyLabel: (d: (typeof DAILY_VERSES)[number]) => `Daily Shloka · ${d.ref} (${d.labelEn})`,
     savedBtnLabel: (n: number) => (n > 0 ? `Saved (${n})` : 'Saved'),
     savedDlgTitle: 'Saved Shlokas & Notes',
     savedExport: 'Backup JSON',
@@ -88,8 +88,8 @@ const I18N = {
     voiceLabel: 'Voice',
     voiceMale: 'Male',
     voiceFemale: 'Female',
-    voiceToastMale: 'Reciter voice: Male (offline ready)',
-    voiceToastFemale: 'Reciter voice: Female (streams online)',
+    voiceToastMale: 'Voice: Male',
+    voiceToastFemale: 'Voice: Female',
     jumpBtn: 'Jump to Chapter',
     statsHtml: '<b>18</b> Chapters &nbsp;·&nbsp; <b>700</b> Verses',
     versesWord: 'verses',
@@ -136,7 +136,7 @@ const I18N = {
     heroStart: 'ప్రారంభం · అధ్యాయం 1',
     heroContinue: (chLbl: string, ref?: string) => `కొనసాగించు · ${chLbl}${ref ? ' (' + ref + ')' : ''}`,
     resumeBadge: (ref?: string) => `చివరిది${ref ? ' ' + ref : ''}`,
-    dailyLabel: (d: (typeof DAILY_VERSES)[number]) => `✦ నేటి శ్లోకం · ${d.ref} (${d.labelTe})`,
+    dailyLabel: (d: (typeof DAILY_VERSES)[number]) => `నేటి శ్లోకం · ${d.ref} (${d.labelTe})`,
     savedBtnLabel: (n: number) => (n > 0 ? `భద్రపరిచినవి (${n})` : 'భద్రపరిచినవి'),
     savedDlgTitle: 'భద్రపరిచిన శ్లోకాలు & నోట్స్',
     savedExport: 'బ్యాకప్ JSON',
@@ -158,8 +158,8 @@ const I18N = {
     voiceLabel: 'స్వరం',
     voiceMale: 'పురుష',
     voiceFemale: 'స్త్రీ',
-    voiceToastMale: 'పఠన స్వరం: పురుష స్వరం (ఆఫ్‌లైన్ సిద్ధం)',
-    voiceToastFemale: 'పఠన స్వరం: స్త్రీ స్వరం (ఆన్‌లైన్ స్ట్రీమింగ్)',
+    voiceToastMale: 'స్వరం: పురుష స్వరం',
+    voiceToastFemale: 'స్వరం: స్త్రీ స్వరం',
     jumpBtn: 'అధ్యాయానికి వెళ్ళండి',
     statsHtml: '<b>18</b> అధ్యాయాలు &nbsp;·&nbsp; <b>700</b> శ్లోకాలు',
     versesWord: 'శ్లోకాలు',
@@ -593,10 +593,10 @@ export function initHomePage(): void {
       dailyPill.href = isRead
         ? `reader.html?ch=${dv.ch}&shloka=${dv.idx}`
         : `${chObj ? chObj.file : 'Bhagavad Gita Chapter 2.html'}?shloka=${dv.idx}`;
-      dailyPill.textContent = t('dailyLabel')(dv);
+      dailyPill.innerHTML = ICONS.sparkle + ' <span>' + t('dailyLabel')(dv) + '</span>';
     }
     if (homeModeListenBtn) {
-      homeModeListenBtn.innerHTML = ICONS.playSm + ' <span>' + t('homeModeListen') + '</span>';
+      homeModeListenBtn.innerHTML = ICONS.headphones + ' <span>' + t('homeModeListen') + '</span>';
       homeModeListenBtn.setAttribute('aria-pressed', String(!isRead));
     }
     if (homeModeReadBtn) {
@@ -622,7 +622,9 @@ export function initHomePage(): void {
     if (!savedListEl) return;
     const dlgTitle = document.getElementById('savedDlgTitle');
     if (dlgTitle) dlgTitle.textContent = t('savedDlgTitle');
-    if (exportBookmarksBtn) exportBookmarksBtn.textContent = t('savedExport');
+    if (exportBookmarksBtn) {
+      exportBookmarksBtn.innerHTML = ICONS.dl + ' <span>' + t('savedExport') + '</span>';
+    }
     const impLbl = document.getElementById('importBookmarksLabel');
     if (impLbl) impLbl.textContent = t('savedImport');
 

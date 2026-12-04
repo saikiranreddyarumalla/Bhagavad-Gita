@@ -480,13 +480,13 @@ export function initReaderPage(): void {
     for (const b of rdrStudyBtns) {
       const mode = b.dataset.rstudy;
       if (mode === 'meaning') {
-        b.innerHTML = '<span>' + t('meaningBtn') + '</span>';
+        b.innerHTML = ICONS.book + ' <span>' + t('meaningBtn') + '</span>';
         b.setAttribute('aria-pressed', String(showMeaning && !showWbw));
       } else if (mode === 'words') {
-        b.innerHTML = '<span>' + t('wbwBtn') + '</span>';
+        b.innerHTML = ICONS.words + ' <span>' + t('wbwBtn') + '</span>';
         b.setAttribute('aria-pressed', String(!showMeaning && showWbw));
       } else if (mode === 'both') {
-        b.innerHTML = '<span>' + t('bothBtn') + '</span>';
+        b.innerHTML = ICONS.both + ' <span>' + t('bothBtn') + '</span>';
         b.setAttribute('aria-pressed', String(showMeaning && showWbw));
       } else if (mode === 'off') {
         b.innerHTML = '<span>' + t('mOffBtn') + '</span>';
@@ -501,7 +501,7 @@ export function initReaderPage(): void {
       const a = document.createElement('button');
       a.type = 'button';
       a.className = 'ch-pick-opt';
-      a.innerHTML = `<b>✦</b><span>${t('allChaptersOpt')}</span>`;
+      a.innerHTML = `<b>${ICONS.sparkle}</b><span>${t('allChaptersOpt')}</span>`;
       a.onclick = () => {
         location.href = 'reader.html';
       };
@@ -513,7 +513,7 @@ export function initReaderPage(): void {
       b.className = 'ch-pick-opt';
       b.setAttribute('role', 'menuitem');
       b.setAttribute('aria-current', String(isChapterMode && ch.n === currentChNum));
-      const numTag = ch.n === 0 ? '★' : ch.n === 19 ? '✦' : String(ch.n).padStart(2, '0');
+      const numTag = ch.n === 0 || ch.n === 19 ? ICONS.sparkle : String(ch.n).padStart(2, '0');
       b.innerHTML = `<b>${numTag}</b><span>${uiLang === 'te' ? ch.cbNameTe : ch.cbNameEn}</span>`;
       b.onclick = () => {
         chPickMenu.classList.remove('open');

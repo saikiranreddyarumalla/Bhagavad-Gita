@@ -32,15 +32,15 @@
     <div class="lang-menu-head" id="langMenuHead">Language &amp; Shloka Default</div>
     <button type="button" class="lang-opt" role="menuitemradio" data-mode="en-te" aria-checked="true">
       <span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnTeTitle">English + తెలుగు (Default)</span><span class="lang-opt-sub" data-i18n="modeEnTeSub">English menus · Telugu shlokas</span></span>
-      <span class="lang-check" aria-hidden="true">✓</span>
+      <span class="lang-check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
     </button>
     <button type="button" class="lang-opt" role="menuitemradio" data-mode="te-te" aria-checked="false">
       <span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeTeTeTitle">తెలుగు (Pure Telugu)</span><span class="lang-opt-sub" data-i18n="modeTeTeSub">తెలుగు మెనూ · తెలుగు శ్లోకాలు</span></span>
-      <span class="lang-check" aria-hidden="true">✓</span>
+      <span class="lang-check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
     </button>
     <button type="button" class="lang-opt" role="menuitemradio" data-mode="en-en" aria-checked="false">
       <span class="lang-opt-main"><span class="lang-opt-title" data-i18n="modeEnEnTitle">English (IAST)</span><span class="lang-opt-sub" data-i18n="modeEnEnSub">English menus · English IAST shlokas</span></span>
-      <span class="lang-check" aria-hidden="true">✓</span>
+      <span class="lang-check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
     </button>
   </div>
 </div>
@@ -55,8 +55,8 @@
       <h1 id="heroTitle">Bhagavad <em>Gita.</em></h1>
       <p id="heroDesc">Immerse yourself in the timeless dialogue between Sri Krishna and Arjuna—eighteen chapters of sacred wisdom, devotion, and inner clarity, chanted verse by verse.</p>
       <div class="hero-mode-seg" id="heroModeSwitch" role="group" aria-label="Library experience mode">
-        <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true">Listening Mode</button>
-        <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false">Reading Mode</button>
+        <button type="button" class="hmode-btn" id="homeModeListen" aria-pressed="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg> <span>Listening Mode</span></button>
+        <button type="button" class="hmode-btn" id="homeModeRead" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg> <span>Reading Mode</span></button>
       </div>
       <div class="hero-actions">
         <a class="hero-cta" id="heroStartCta" href="Bhagavad Gita Chapter 1.html"></a>
@@ -86,8 +86,10 @@
       <div class="section-tools">
         <div class="hero-voice-seg" id="homeVoiceSwitch" role="group" aria-label="Reciter voice">
           <span class="hvoice-lbl" id="homeVoiceLbl">Voice</span>
-          <button type="button" class="hvoice-btn" data-voice="male" aria-pressed="true">Male</button>
-          <button type="button" class="hvoice-btn" data-voice="female" aria-pressed="false">Female</button>
+          <div class="hvoice-pills">
+            <button type="button" class="hvoice-btn" data-voice="male" aria-pressed="true">Male</button>
+            <button type="button" class="hvoice-btn" data-voice="female" aria-pressed="false">Female</button>
+          </div>
         </div>
         <button type="button" class="saved-open-btn" id="savedOpenBtn" data-count="0"></button>
         <div class="search-box">
@@ -100,7 +102,7 @@
     <div class="finder-panel" id="finderPanel" hidden>
       <div class="finder-head">
         <div class="finder-head-copy"><b id="finderTitle"></b><small id="finderSub"></small></div>
-        <button type="button" class="finder-close" id="finderCloseBtn" aria-label="Close">×</button>
+        <button type="button" class="finder-close" id="finderCloseBtn" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="finder-list" id="finderList"></div>
     </div>
@@ -135,9 +137,9 @@
   <div class="sdlg-head">
     <h2 id="savedDlgTitle">Saved Shlokas &amp; Notes</h2>
     <div class="sdlg-head-tools">
-      <button type="button" class="sdlg-tool" id="exportBookmarksBtn">Backup JSON</button>
-      <label class="sdlg-tool" for="importBookmarksInput"><span id="importBookmarksLabel">Restore</span><input type="file" id="importBookmarksInput" accept=".json,application/json" hidden></label>
-      <button type="button" class="sdlg-close" id="closeSavedDialog" aria-label="Close">×</button>
+      <button type="button" class="sdlg-tool" id="exportBookmarksBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Backup JSON</span></button>
+      <label class="sdlg-tool" for="importBookmarksInput"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span id="importBookmarksLabel">Restore</span><input type="file" id="importBookmarksInput" accept=".json,application/json" hidden></label>
+      <button type="button" class="sdlg-close" id="closeSavedDialog" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
   </div>
   <div class="sdlg-list" id="savedList"></div>

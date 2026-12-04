@@ -1,4 +1,4 @@
-// build: e0c096e8f1
+// build: a9e40d7f3a
 const CACHE_NAME = 'gita-pwa-v14';
 
 const CORE_ASSETS = [
