@@ -643,19 +643,25 @@ export function initHomePage(): void {
       const vText = showEnText ? item.en || item.te : item.te || item.en;
       const mText = uiLang === 'te' ? item.mTe || item.mEn : item.mEn || item.mTe;
 
+      const safeIdx = Math.max(0, Math.floor(Number(item.idx) || 0));
+      const safeCh = Number.isInteger(item.ch) ? item.ch : 1;
+      const safeFile = findChapterMeta(safeCh)?.file || 'index.html';
+
       row.innerHTML =
-        `<div class="sdlg-top"><span class="sdlg-ref">${item.ref || ''}</span><span class="sdlg-ch">${item.chName || ''}</span></div>` +
+        `<div class="sdlg-top"><span class="sdlg-ref"></span><span class="sdlg-ch"></span></div>` +
         `<div class="sdlg-text${showEnText ? ' en' : ''}"></div>` +
         `<div class="sdlg-mean"></div>` +
         '<div class="sdlg-note-wrap"></div>' +
         '<div class="sdlg-actions">' +
-        `<a class="sdlg-act primary" href="${item.file}?shloka=${item.idx}">${ICONS.playSm} ${t('savedListen')}</a>` +
-        `<a class="sdlg-act" href="reader.html?ch=${item.ch}&shloka=${item.idx}">${ICONS.book} ${t('savedRead')}</a>` +
+        `<a class="sdlg-act primary" href="${safeFile}?shloka=${safeIdx}">${ICONS.playSm} ${t('savedListen')}</a>` +
+        `<a class="sdlg-act" href="reader.html?ch=${safeCh}&shloka=${safeIdx}">${ICONS.book} ${t('savedRead')}</a>` +
         `<button type="button" class="sdlg-act js-note">${ICONS.note} ${t('savedNote')}</button>` +
         `<button type="button" class="sdlg-act js-share">${ICONS.share} ${t('savedShare')}</button>` +
         `<button type="button" class="sdlg-act danger js-del">${t('savedRemove')}</button>` +
         '</div>';
 
+      row.querySelector('.sdlg-ref')!.textContent = item.ref || '';
+      row.querySelector('.sdlg-ch')!.textContent = item.chName || '';
       row.querySelector('.sdlg-text')!.textContent = vText || '';
       row.querySelector('.sdlg-mean')!.textContent = mText || '';
 
@@ -834,14 +840,51 @@ export function initHomePage(): void {
     });
   }
 
+  let savedDlgHasHistory = false;
+  const closeSavedWithHistory = () => {
+    if (!savedDialog?.open) return;
+    if (savedDlgHasHistory) {
+      savedDlgHasHistory = false;
+      try {
+        history.back();
+        return;
+      } catch {}
+    }
+    savedDialog.close();
+  };
   if (savedOpenBtn && savedDialog) {
     savedOpenBtn.onclick = () => {
       renderSavedDialog();
+      if (!savedDialog.open && !savedDlgHasHistory) {
+        try {
+          history.pushState({ ...(history.state || {}), homeDlg: 'saved' }, '', location.href);
+          savedDlgHasHistory = true;
+        } catch {}
+      }
       savedDialog.showModal();
     };
   }
-  if (closeSavedDialog && savedDialog) closeSavedDialog.addEventListener('click', () => savedDialog.close());
-  if (savedDialog) savedDialog.addEventListener('click', (e) => { if (e.target === savedDialog) savedDialog.close(); });
+  if (closeSavedDialog && savedDialog) closeSavedDialog.addEventListener('click', closeSavedWithHistory);
+  if (savedDialog) {
+    savedDialog.addEventListener('click', (e) => {
+      if (e.target === savedDialog) closeSavedWithHistory();
+    });
+    savedDialog.addEventListener('cancel', () => {
+      if (savedDlgHasHistory) {
+        savedDlgHasHistory = false;
+        try {
+          history.back();
+        } catch {}
+      }
+    });
+  }
+  window.addEventListener('popstate', (e) => {
+    const st = e.state as { homeDlg?: string } | null;
+    if (savedDialog?.open && st?.homeDlg !== 'saved') {
+      savedDlgHasHistory = false;
+      savedDialog.close();
+    }
+  });
 
   if (exportBookmarksBtn) {
     exportBookmarksBtn.addEventListener('click', () => {

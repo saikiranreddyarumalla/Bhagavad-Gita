@@ -1,4 +1,4 @@
-// build: 2f48d7e7d7
+// build: e0c096e8f1
 const CACHE_NAME = 'gita-pwa-v14';
 
 const CORE_ASSETS = [
@@ -120,8 +120,15 @@ async function buildRangeResponse(req, cached) {
       },
     });
   }
-  const start = match[1] ? parseInt(match[1], 10) : 0;
-  const end = match[2] ? Math.min(total - 1, parseInt(match[2], 10)) : total - 1;
+  let start = 0;
+  let end = total - 1;
+  if (!match[1] && match[2]) {
+    const suffix = parseInt(match[2], 10);
+    start = Number.isFinite(suffix) && suffix > 0 ? Math.max(0, total - suffix) : 0;
+  } else {
+    start = match[1] ? parseInt(match[1], 10) : 0;
+    end = match[2] ? Math.min(total - 1, parseInt(match[2], 10)) : total - 1;
+  }
   if (start > end || start >= total) {
     return new Response(null, {
       status: 416,

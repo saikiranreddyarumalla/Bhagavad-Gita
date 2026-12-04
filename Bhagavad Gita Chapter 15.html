@@ -157,10 +157,10 @@
         <div class="mem-left">
           <span class="mem-lbl" id="repeatLabel">Repeat</span>
           <div class="rep-pills">
-            <button type="button" class="rep-choice" data-rep="1" aria-pressed="true">1×</button>
             <button type="button" class="rep-choice" data-rep="3" aria-pressed="false">3×</button>
             <button type="button" class="rep-choice" data-rep="5" aria-pressed="false">5×</button>
             <button type="button" class="rep-choice" data-rep="10" aria-pressed="false">10×</button>
+            <button type="button" class="rep-inc" id="repIncBtn" aria-pressed="false" aria-label="Increase repeat count">+</button>
           </div>
           <button type="button" class="rep-line-btn" id="repLineBtn" aria-pressed="false">Line loop</button>
           <span class="rep-badge" id="repBadge"></span>
@@ -297,13 +297,15 @@
       </div>
       <div class="imm-scrim" aria-hidden="true"></div>
       <div class="imm-top">
-        <button type="button" class="imm-ico-btn" id="immCloseBtn" aria-label="Minimize art view"></button>
-        <div class="imm-top-ctx"><span class="imm-top-kicker" id="immTopKicker"></span><span class="imm-top-sub" id="immTopSub"></span></div>
-        <div class="imm-top-actions">
-          <button type="button" class="imm-ico-btn sm" id="immSaveBtn" aria-pressed="false" aria-label="Save shloka"></button>
-          <button type="button" class="imm-ico-btn sm" id="immShareBtn" aria-label="Share shloka"></button>
-          <button type="button" class="imm-script-pill" id="immScriptBtn" aria-label="Switch script"></button>
+        <div class="imm-top-bar">
+          <button type="button" class="imm-ico-btn" id="immCloseBtn" aria-label="Minimize art view"></button>
+          <div class="imm-top-actions">
+            <button type="button" class="imm-ico-btn sm" id="immSaveBtn" aria-pressed="false" aria-label="Save shloka"></button>
+            <button type="button" class="imm-ico-btn sm" id="immShareBtn" aria-label="Share shloka"></button>
+            <button type="button" class="imm-script-pill" id="immScriptBtn" aria-label="Switch script"></button>
+          </div>
         </div>
+        <div class="imm-top-ctx"><span class="imm-top-kicker" id="immTopKicker"></span><span class="imm-top-sub" id="immTopSub"></span></div>
       </div>
       <div class="imm-spacer"></div>
       <div class="imm-float-wrap" aria-live="polite">

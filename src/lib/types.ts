@@ -4,7 +4,7 @@ export type Theme = 'light' | 'dark';
 export type DisplayScript = 'te' | 'en' | 'sa' | 'both';
 export type MeaningLang = 'te' | 'en';
 export type StudyMode = 'off' | 'meaning' | 'words' | 'both';
-export type RepeatCount = 1 | 3 | 5 | 10;
+export type RepeatCount = number;
 export type RepeatUnit = 'shloka' | 'line';
 export type VoiceGender = 'male' | 'female';
 

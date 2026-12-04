@@ -556,6 +556,7 @@ export function initChapterPage(): void {
   const rtWbwBtn = document.getElementById('rtWbwBtn') as HTMLButtonElement | null;
   const rtStudyBtns = [...document.querySelectorAll<HTMLButtonElement>('.rt-study-btn')];
   const repBtns = [...document.querySelectorAll<HTMLButtonElement>('.rep-choice')];
+  const repIncBtn = document.getElementById('repIncBtn') as HTMLButtonElement | null;
   const repLineBtn = document.getElementById('repLineBtn') as HTMLButtonElement | null;
   const autoChBtn = document.getElementById('autoChBtn') as HTMLButtonElement | null;
   const repBadge = document.getElementById('repBadge');
@@ -573,7 +574,7 @@ export function initChapterPage(): void {
   let bookReadMode = document.body.classList.contains('book-read-mode');
 
   let repeatUnit: RepeatUnit = getRepeatUnit();
-  let repeatCount: RepeatCount = repeatUnit === 'line' ? getRepeatCount() : 1;
+  let repeatCount: RepeatCount = repeatUnit === 'line' ? Math.max(3, getRepeatCount()) : 1;
   let repeatIteration = 1;
   let activeLineCursor = 0; // when repeatUnit === 'line'
   let autoNextCh = getAutoNextChapter();
@@ -897,31 +898,87 @@ export function initChapterPage(): void {
     return Math.max(0, (player.currentTime || 0) - sec.time);
   }
 
-  // Distinct line groups `[tStart, tEnd]` within current section for A-B Line Loop mode
-  function getLineRanges(secIdx: number): Array<{ line: number; start: number; end: number }> {
+  // Distinct line groups `[tStart, tEnd]` within current section for A-B Line Loop mode.
+  // Any intro speaker announcement (* uvāca / ఉవాచ) at the start attaches to Line 1,
+  // and any mid-verse speaker announcement between Line 1 and Line 2 attaches to Line 2.
+  const UVACHA_END_RE = /(?:uv[āa]ca|ūcuḥ|ucuh|ఉవాచ|ఊచుః|उवाच|ऊचुः)\s*:?\s*$/i;
+  function isUvachaOnlyGroup(line: number, grpWords: TimedWord[]): boolean {
+    if (line < 0) return true;
+    const nonPunct = grpWords.filter((w) => !w.isPunct);
+    if (!nonPunct.length || nonPunct.length > 4) return false;
+    const joined = grpWords.map((w) => w.text).join(' ').trim();
+    return UVACHA_END_RE.test(joined);
+  }
+
+  function getLineRanges(secIdx: number): Array<{ line: number; lines: number[]; start: number; end: number }> {
     const sec = sections[secIdx];
     const dur = sec ? Math.max(0.2, sec.end - sec.time) : 999;
     const words = getWordTimings(secIdx, 'te');
-    const byLine = new Map<number, { start: number; end: number }>();
+    const byLine = new Map<number, { start: number; end: number; words: TimedWord[] }>();
     for (const w of words) {
-      if (w.isPunct || w.line < 0) continue;
       const cur = byLine.get(w.line);
-      if (!cur) byLine.set(w.line, { start: w.tStart, end: w.tEnd });
-      else {
-        cur.start = Math.min(cur.start, w.tStart);
-        cur.end = Math.max(cur.end, w.tEnd);
+      if (!cur) {
+        byLine.set(w.line, {
+          start: w.isPunct ? dur : w.tStart,
+          end: w.isPunct ? 0 : w.tEnd,
+          words: [w],
+        });
+      } else {
+        cur.words.push(w);
+        if (!w.isPunct) {
+          cur.start = Math.min(cur.start, w.tStart);
+          cur.end = Math.max(cur.end, w.tEnd);
+        }
       }
     }
-    const sorted = Array.from(byLine.entries()).sort((a, b) => a[0] - b[0]);
-    return sorted.map(([line, r], idx) => {
-      const prevEnd = idx > 0 ? sorted[idx - 1][1].end : 0;
-      const nextStart = idx + 1 < sorted.length ? sorted[idx + 1][1].start : dur;
+    const rawGroups = Array.from(byLine.entries())
+      .filter(([, g]) => g.start <= g.end)
+      .sort((a, b) => a[0] - b[0]);
+
+    const merged: Array<{ line: number; lines: number[]; start: number; end: number }> = [];
+    let pending: { lines: number[]; start: number; end: number } | null = null;
+    for (const [ln, g] of rawGroups) {
+      if (isUvachaOnlyGroup(ln, g.words)) {
+        if (!pending) pending = { lines: [ln], start: g.start, end: g.end };
+        else {
+          pending.lines.push(ln);
+          pending.start = Math.min(pending.start, g.start);
+          pending.end = Math.max(pending.end, g.end);
+        }
+        continue;
+      }
+      if (pending) {
+        merged.push({
+          line: ln,
+          lines: [...pending.lines, ln],
+          start: Math.min(pending.start, g.start),
+          end: Math.max(pending.end, g.end),
+        });
+        pending = null;
+      } else {
+        merged.push({ line: ln, lines: [ln], start: g.start, end: g.end });
+      }
+    }
+    if (pending) {
+      if (merged.length) {
+        const last = merged[merged.length - 1];
+        last.lines.push(...pending.lines);
+        last.start = Math.min(last.start, pending.start);
+        last.end = Math.max(last.end, pending.end);
+      } else {
+        merged.push({ line: pending.lines[0], lines: pending.lines, start: pending.start, end: pending.end });
+      }
+    }
+
+    return merged.map((r, idx) => {
+      const prevEnd = idx > 0 ? merged[idx - 1].end : 0;
+      const nextStart = idx + 1 < merged.length ? merged[idx + 1].start : dur;
       const gapPrev = Math.max(0, r.start - prevEnd);
       const gapNext = Math.max(0, nextStart - r.end);
       // Cap pre-padding inside the second quarter of any inter-line gap so Line N-1 tail never leaks into Line N
       const prePad = idx === 0 ? Math.min(0.08, r.start) : Math.min(0.025, gapPrev * 0.25);
-      const postPad = idx === sorted.length - 1 ? 0.14 : Math.min(0.08, Math.max(0.015, gapNext * 0.38));
-      return { line, start: Math.max(0, r.start - prePad), end: Math.min(dur, r.end + postPad) };
+      const postPad = idx === merged.length - 1 ? 0.14 : Math.min(0.08, Math.max(0.015, gapNext * 0.38));
+      return { line: r.line, lines: r.lines, start: Math.max(0, r.start - prePad), end: Math.min(dur, r.end + postPad) };
     });
   }
 
@@ -1281,12 +1338,18 @@ export function initChapterPage(): void {
   }
 
   function syncMemorizationUI(): void {
-    const repLocked = focus && repeatUnit !== 'line' && repeatCount === 1;
     for (const b of repBtns) {
-      const val = parseInt(b.dataset.rep || '1', 10);
-      b.disabled = repLocked;
+      const val = parseInt(b.dataset.rep || '3', 10);
+      b.disabled = false;
       b.setAttribute('aria-pressed', String(val === repeatCount));
-      b.title = repLocked ? t('repNeedLineLoop') : '';
+      b.title = '';
+    }
+    if (repIncBtn) {
+      const isCustom = repeatCount > 1 && repeatCount !== 3 && repeatCount !== 5 && repeatCount !== 10;
+      repIncBtn.disabled = false;
+      repIncBtn.setAttribute('aria-pressed', String(isCustom));
+      repIncBtn.textContent = isCustom ? `${repeatCount}× +` : '+';
+      repIncBtn.title = uiLang === 'te' ? 'పునరావృత్తి సంఖ్యను పెంచండి' : 'Increase repeat count';
     }
     if (repLineBtn) {
       repLineBtn.setAttribute('aria-pressed', String(repeatUnit === 'line'));
@@ -1927,9 +1990,13 @@ export function initChapterPage(): void {
 
     if (HAS_ART() && immFloatLinesMap.size) {
       let targetLine: number | null = null;
-      if (activeIdx >= 0 && currentWordEls[activeIdx].word.line >= 0) {
-        targetLine = currentWordEls[activeIdx].word.line;
-      } else {
+      if (activeIdx >= 0) {
+        const activeLn = currentWordEls[activeIdx].word.line;
+        if (activeLn >= 0) {
+          targetLine = activeLn;
+        }
+      }
+      if (targetLine === null) {
         for (const ln of immFloatLinesMap.keys()) {
           if (ln >= 0) {
             targetLine = ln;
@@ -1937,8 +2004,12 @@ export function initChapterPage(): void {
           }
         }
       }
+      const activeLineGroup =
+        targetLine !== null
+          ? getLineRanges(index).find((lr) => lr.lines.includes(targetLine!))?.lines || [targetLine]
+          : [];
       for (const [ln, el] of immFloatLinesMap.entries()) {
-        el.classList.toggle('is-active-line', ln === targetLine);
+        el.classList.toggle('is-active-line', activeLineGroup.includes(ln));
       }
       if (!immFloatSa.hidden && targetLine !== null) {
         immFloatSa.textContent = (sections[index].phrases || [])
@@ -2041,7 +2112,7 @@ export function initChapterPage(): void {
     if (HAS_ART()) {
       const stepStr = `${index + 1} / ${sections.length}`;
       immTopKicker.textContent = uiLang === 'te' ? CHAPTER_INFO.cbNumTe : CHAPTER_INFO.cbNumEn;
-      immTopSub.textContent = `${uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn} · ${stepStr}`;
+      immTopSub.textContent = uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn;
       immTitle.textContent = secLbl;
       immSub.textContent = `${uiLang === 'te' ? CHAPTER_INFO.cbNameTe : CHAPTER_INFO.cbNameEn} · ${stepStr}`;
       immLyricsStep.textContent = stepStr;
@@ -2276,6 +2347,10 @@ export function initChapterPage(): void {
         void goNextChapter(true);
       } else if (!focus) {
         void activate(0, true, 0);
+      } else {
+        repeatIteration = 1;
+        syncMemorizationUI();
+        syncPlaybackUI();
       }
       return;
     }
@@ -2316,11 +2391,16 @@ export function initChapterPage(): void {
       chapterURL = getAudioUrlForVoice(chapter.slug, chapter.audio, voice);
       decodedChapter = null;
       syncVoiceUI();
+      if (!HAS_ART() && immOverlay.classList.contains('open')) closeImmersive();
       phraseTimelinesCache.clear();
       immCurrentArtSrc = '';
       renderVerseGridRows();
       populateMenus();
-      history.pushState({ file: chapter.file }, '', nextHref);
+      history.pushState(
+        { file: chapter.file, immOpen: immOverlay.classList.contains('open') },
+        '',
+        nextHref,
+      );
       applyUIMode(uiMode, false);
       await activate(0, autoplayNext, 0);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2600,8 +2680,15 @@ export function initChapterPage(): void {
   }
   window.updateMiniBarVisibility = updateMiniBarVisibility;
 
+  let immPushedHistory = false;
   function openImmersive(): void {
     if (!HAS_ART()) return;
+    if (!immOverlay.classList.contains('open') && !immPushedHistory) {
+      try {
+        history.pushState({ ...(history.state || {}), immOpen: true }, '', location.href);
+        immPushedHistory = true;
+      } catch {}
+    }
     updateImmersiveArt(index);
     syncPlaybackUI();
     syncWordAlignment();
@@ -2614,7 +2701,7 @@ export function initChapterPage(): void {
     immOverlay.classList.add('open');
   }
 
-  function closeImmersive(): void {
+  function closeImmersiveDom(): void {
     immOverlay.classList.remove('open');
     immOverlay.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('imm-open');
@@ -2622,6 +2709,29 @@ export function initChapterPage(): void {
       if (!immOverlay.classList.contains('open')) immOverlay.hidden = true;
     }, 240);
   }
+
+  function closeImmersive(): void {
+    if (immPushedHistory) {
+      immPushedHistory = false;
+      try {
+        history.back();
+        // Fallback in case browser/file:// skips popstate
+        window.setTimeout(() => {
+          if (immOverlay.classList.contains('open')) closeImmersiveDom();
+        }, 120);
+        return;
+      } catch {}
+    }
+    closeImmersiveDom();
+  }
+
+  window.addEventListener('popstate', (e) => {
+    const st = e.state as { immOpen?: boolean } | null;
+    if (immOverlay.classList.contains('open') && !st?.immOpen) {
+      immPushedHistory = false;
+      closeImmersiveDom();
+    }
+  });
 
   function closeAllMenus(): void {
     langMenu.classList.remove('open');
@@ -2655,8 +2765,8 @@ export function initChapterPage(): void {
     getVerseOnlyStart: () => {
       const sec = sections[index];
       if (!sec || !(sec.phrases || []).some((p) => p.line === -1)) return null;
-      const lr = getLineRanges(index);
-      return lr.length ? sec.time + lr[0].start : null;
+      const firstNonNeg = getWordTimings(index, 'te').find((w) => !w.isPunct && w.line >= 0);
+      return firstNonNeg ? sec.time + Math.max(0, firstNonNeg.tStart - 0.04) : null;
     },
     getUiLang: () => uiLang,
     getLabels: () => ({
@@ -2800,7 +2910,21 @@ export function initChapterPage(): void {
   for (const b of repBtns) {
     b.onclick = () => {
       if (b.disabled) return;
-      const val = (parseInt(b.dataset.rep || '1', 10) || 1) as RepeatCount;
+      const clicked = (parseInt(b.dataset.rep || '3', 10) || 3) as RepeatCount;
+      const val = (repeatCount === clicked ? 1 : clicked) as RepeatCount;
+      repeatCount = val;
+      setRepeatCount(val);
+      if (repeatUnit === 'line') {
+        activeLineCursor = 0;
+        repeatIteration = 1;
+      }
+      const playing = !player.paused;
+      void activate(index, playing, repeatUnit === 'line' ? 0 : getElapsedOffset());
+    };
+  }
+  if (repIncBtn) {
+    repIncBtn.onclick = () => {
+      const val = (repeatCount < 3 ? 3 : Math.min(99, repeatCount + 1)) as RepeatCount;
       repeatCount = val;
       setRepeatCount(val);
       if (repeatUnit === 'line') {
@@ -2816,7 +2940,11 @@ export function initChapterPage(): void {
       repeatUnit = repeatUnit === 'line' ? 'shloka' : 'line';
       setRepeatUnit(repeatUnit);
       activeLineCursor = 0;
-      if (repeatUnit === 'shloka') {
+      repeatIteration = 1;
+      if (repeatUnit === 'line' && repeatCount < 3) {
+        repeatCount = 3;
+        setRepeatCount(3);
+      } else if (repeatUnit === 'shloka') {
         repeatCount = 1;
         setRepeatCount(1);
       }

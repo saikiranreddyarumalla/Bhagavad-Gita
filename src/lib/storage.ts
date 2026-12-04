@@ -142,9 +142,45 @@ export function exportBookmarksPayload(): string {
   );
 }
 
+function sanitizeImportedBookmark(raw: unknown): BookmarkEntry | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  const ch = Number(r.ch);
+  const idx = Number(r.idx);
+  if (!Number.isInteger(ch) || ch < 0 || ch > 19) return null;
+  if (!Number.isInteger(idx) || idx < 0 || idx > 500) return null;
+  const key = typeof r.key === 'string' && r.key.trim() ? r.key.trim().slice(0, 64) : `${ch}:${idx}`;
+  const rawFile = typeof r.file === 'string' ? r.file.trim() : '';
+  const safeFile = /^[A-Za-z0-9 ._-]+\.html$/.test(rawFile)
+    ? rawFile
+    : ch === 0
+      ? 'Dhyana Shlokas.html'
+      : ch === 19
+        ? 'Gita Mahatmyam.html'
+        : `Bhagavad Gita Chapter ${ch}.html`;
+  const str = (v: unknown, max = 4000): string => (typeof v === 'string' ? v.slice(0, max) : '');
+  const entry: BookmarkEntry = {
+    key,
+    ch,
+    idx,
+    file: safeFile,
+    ref: str(r.ref, 120),
+    label: str(r.label, 120),
+    chName: str(r.chName, 160),
+    te: str(r.te, 2000),
+    en: str(r.en, 2000),
+    mTe: str(r.mTe, 4000),
+    mEn: str(r.mEn, 4000),
+  };
+  const note = str(r.note, 2000).trim();
+  if (note) entry.note = note;
+  if (typeof r.ts === 'number' && Number.isFinite(r.ts) && r.ts > 0) entry.ts = r.ts;
+  return entry;
+}
+
 export function importBookmarksPayload(raw: string): { added: number; updated: number; total: number } {
   const parsed = JSON.parse(raw);
-  const incoming: BookmarkEntry[] = Array.isArray(parsed)
+  const incoming: unknown[] = Array.isArray(parsed)
     ? parsed
     : Array.isArray(parsed?.bookmarks)
       ? parsed.bookmarks
@@ -156,8 +192,9 @@ export function importBookmarksPayload(raw: string): { added: number; updated: n
   }
   let added = 0;
   let updated = 0;
-  for (const item of incoming) {
-    if (!item || typeof item.key !== 'string' || !Number.isFinite(item.ch)) continue;
+  for (const rawItem of incoming) {
+    const item = sanitizeImportedBookmark(rawItem);
+    if (!item) continue;
     const prev = byKey.get(item.key);
     if (!prev) {
       byKey.set(item.key, item);
@@ -230,7 +267,8 @@ export function setAutoOfflineFlag(enabled: boolean): void {
 
 export function getRepeatCount(): RepeatCount {
   const n = parseInt(safeGet(LS_KEYS.repeatCount) || '1', 10);
-  return n === 3 || n === 5 || n === 10 ? n : 1;
+  if (!Number.isFinite(n) || n < 1) return 1;
+  return Math.min(99, n);
 }
 
 export function setRepeatCount(count: RepeatCount): void {
