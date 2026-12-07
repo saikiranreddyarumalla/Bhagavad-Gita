@@ -99,7 +99,7 @@ const I18N_BASE = {
     voiceToastFemale: 'Voice: Female',
     voicePrefSavedMale: 'Voice preference: Male (applies to Ch 1–18)',
     voicePrefSavedFemale: 'Voice preference: Female (applies to Ch 1–18)',
-    statusFemaleOffline: 'Female voice streams online (not downloaded to save storage). Switch to Male for offline playback.',
+    statusFemaleOffline: 'This voice is not saved offline yet. Open Chapter Library while online and tap Save all 20 offline.',
     repeatLabel: 'Repeat',
     lineLoopLabel: 'Line loop',
     autoChLabel: 'Auto-next Ch',
@@ -227,7 +227,7 @@ const I18N_BASE = {
     voiceToastFemale: 'స్వరం: స్త్రీ స్వరం',
     voicePrefSavedMale: 'పురుష స్వరం సేవ్ అయింది (అధ్యాయాలు 1–18)',
     voicePrefSavedFemale: 'స్త్రీ స్వరం సేవ్ అయింది (అధ్యాయాలు 1–18)',
-    statusFemaleOffline: 'స్త్రీ స్వరం ఆన్‌లైన్‌లో మాత్రమే వినబడుతుంది (స్టోరేజ్ ఆదా కోసం డౌన్‌లోడ్ లేదు). ఆఫ్‌లైన్ కోసం పురుష స్వరం ఎంచుకోండి.',
+    statusFemaleOffline: 'ఈ స్వరం ఇంకా ఆఫ్‌లైన్ సేవ్ కాలేదు. ఆన్‌లైన్‌లో గ్రంథాలయం పేజీ తెరిచి అన్నీ ఆఫ్‌లైన్ సేవ్ చేయండి నొక్కండి.',
     repeatLabel: 'పునరావృత్తి',
     lineLoopLabel: 'పాద లూప్',
     autoChLabel: 'తరువాతి అధ్యా.',
@@ -2049,6 +2049,7 @@ export function initChapterPage(): void {
   function wordLoop(): void {
     cancelAnimationFrame(wordRaf);
     syncWordAlignment();
+    checkDirectRangeBoundary();
     if (!player.paused && !player.ended && !document.hidden) {
       wordRaf = requestAnimationFrame(wordLoop);
     }
@@ -2193,10 +2194,16 @@ export function initChapterPage(): void {
     }
   }
 
-  function warmDecodedBuffer(url: string): void {
+  async function warmDecodedBuffer(url: string): Promise<void> {
     if (location.protocol === 'file:' || decodedBuffers.has(url) || decodedCache.has(url)) return;
-    // Never fetch a duplicate 15-20 MB full copy over the network while Female audio streams on demand
-    if (url.includes('/audio/female/') && hasVoiceVariant(chapter.slug)) return;
+    let isCachedLocally = false;
+    if ('caches' in window) {
+      try {
+        isCachedLocally = Boolean(await caches.match(new URL(url, location.href).href, { ignoreSearch: true }));
+      } catch {}
+    }
+    // Decode locally cached audio immediately (both Male & offline Female), while avoiding duplicate full download of uncached streaming Female MP3s
+    if (!isCachedLocally && url.includes('/audio/female/') && hasVoiceVariant(chapter.slug)) return;
     void decodeRecording(url).catch(() => {});
   }
 
@@ -2286,7 +2293,7 @@ export function initChapterPage(): void {
           // Stream immediately without waiting 20-60s for full-MP3 network download + decodeAudioData()
           usingDirectRangeFallback = true;
           clipBaseOffset = 0;
-          warmDecodedBuffer(chapterURL);
+          void warmDecodedBuffer(chapterURL);
         }
       }
       const oldClip = currentClip;
@@ -2307,6 +2314,7 @@ export function initChapterPage(): void {
       }
 
       statusEl.textContent = focus ? t('statusFocus') : t(autoNextCh ? 'statusContNext' : 'statusCont');
+      scheduleDirectBoundaryTimer();
       if (autoplay && request === revision && !bookReadMode) await player.play();
     } catch (err) {
       if (request === revision) {
@@ -2395,6 +2403,10 @@ export function initChapterPage(): void {
       } else if (!focus) {
         void activate(0, true, 0);
       } else {
+        if (usingDirectRangeFallback) {
+          player.pause();
+          player.currentTime = sections[index].time + rangeStartRel;
+        }
         repeatIteration = 1;
         syncMemorizationUI();
         syncPlaybackUI();
@@ -2403,9 +2415,13 @@ export function initChapterPage(): void {
     }
 
     if (usingDirectRangeFallback && focus) {
-      // Infinite single-shloka focus loop under file://
-      player.currentTime = sections[index].time + rangeStartRel;
-      player.play().catch(() => {});
+      if (decodedBuffers.has(chapterURL)) {
+        void activate(index, true, 0, true);
+      } else {
+        player.currentTime = sections[index].time + rangeStartRel;
+        scheduleDirectBoundaryTimer();
+        player.play().catch(() => {});
+      }
     }
   }
 
@@ -3421,6 +3437,7 @@ export function initChapterPage(): void {
     player.addEventListener(ev, () => {
       syncPlaybackUI();
       syncMediaSession();
+      scheduleDirectBoundaryTimer();
       wordLoop();
     });
   }
@@ -3434,18 +3451,43 @@ export function initChapterPage(): void {
   });
 
   let rangeCooldownUntil = 0;
+  let rangeBoundaryTimer = 0;
+  function getDirectBoundaryCutSec(): number {
+    const lead = repeatUnit === 'shloka' && index + 1 < sections.length ? 0.08 : 0.04;
+    return sections[index].time + Math.max(0.15, rangeEndRel - lead);
+  }
+  function checkDirectRangeBoundary(): void {
+    if (!isScopedClipMode() || !usingDirectRangeFallback || player.readyState < 1 || player.paused || player.seeking || isActivatingPlay) return;
+    const cutSec = getDirectBoundaryCutSec();
+    if (Date.now() > rangeCooldownUntil && player.currentTime >= cutSec) {
+      rangeCooldownUntil = Date.now() + 250;
+      handleRangeCycleComplete();
+    }
+  }
+  function scheduleDirectBoundaryTimer(): void {
+    clearTimeout(rangeBoundaryTimer);
+    rangeBoundaryTimer = 0;
+    if (!isScopedClipMode() || !usingDirectRangeFallback || player.paused || player.ended || player.readyState < 1) return;
+    const remSec = getDirectBoundaryCutSec() - player.currentTime;
+    if (remSec <= 0) {
+      checkDirectRangeBoundary();
+      return;
+    }
+    const rate = Math.max(0.5, player.playbackRate || 1);
+    const delayMs = Math.max(15, Math.min(2000, (remSec / rate) * 1000));
+    rangeBoundaryTimer = window.setTimeout(() => {
+      checkDirectRangeBoundary();
+      scheduleDirectBoundaryTimer();
+    }, delayMs);
+  }
   player.addEventListener('timeupdate', () => {
     const scoped = isScopedClipMode();
     if (!scoped && !player.seeking && player.readyState >= 1) {
       let i = 0;
       while (i + 1 < sections.length && sections[i + 1].time <= player.currentTime) i++;
       if (i !== index) select(i);
-    } else if (scoped && usingDirectRangeFallback && player.readyState >= 1 && !player.paused && !player.seeking && !isActivatingPlay) {
-      const targetEnd = sections[index].time + rangeEndRel;
-      if (Date.now() > rangeCooldownUntil && player.currentTime >= targetEnd - 0.04) {
-        rangeCooldownUntil = Date.now() + 250;
-        handleRangeCycleComplete();
-      }
+    } else {
+      checkDirectRangeBoundary();
     }
     syncWordAlignment();
   });

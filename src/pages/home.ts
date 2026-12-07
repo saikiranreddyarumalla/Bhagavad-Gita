@@ -8,6 +8,8 @@ import {
   DAILY_VERSES,
   MODES,
   findChapterMeta,
+  getAudioUrlForVoice,
+  hasVoiceVariant,
 } from '../lib/chapters-meta';
 import { ICONS } from '../lib/icons';
 import { setupServiceWorkerAutoUpdate } from '../lib/sw-register';
@@ -98,7 +100,7 @@ const I18N = {
     offlineAll: 'Offline ready · All 20 recordings & text saved on this device',
     offlineCount: (n: number, tot: number) => `Offline library · ${n} of ${tot} recordings saved`,
     offlineSub:
-      'Chapters you visit or download stay available offline (~118 MB for Male/companion MP3s, artwork & text). Female voice streams online to save device storage.',
+      'Chapters you visit or download stay available offline (~285 MB for Male & Female MP3s, artwork & text).',
     offlineBtnSave: (tot: number) => `Save all ${tot} offline`,
     offlineBtnAll: 'All 20 Saved Offline',
     offlineClear: 'Remove',
@@ -168,7 +170,7 @@ const I18N = {
     offlineAll: 'ఆఫ్‌లైన్ సిద్ధం · మొత్తం 20 పఠనాలు సేవ్ అయ్యాయి',
     offlineCount: (n: number, tot: number) => `ఆఫ్‌లైన్ గ్రంథాలయం · ${tot} లో ${n} సేవ్ అయ్యాయి`,
     offlineSub:
-      'మీరు వినే లేదా డౌన్‌లోడ్ చేసే అధ్యాయాలు ఇంటర్నెట్ లేకపోయినా వినవచ్చు (~118 MB · పురుష స్వరం, చిత్రాలు & శ్లోకాలు). స్టోరేజ్ ఆదా చేయడానికి స్త్రీ స్వరం ఆన్‌లైన్‌లో వినబడుతుంది.',
+      'మీరు వినే లేదా డౌన్‌లోడ్ చేసే అధ్యాయాలు ఇంటర్నెట్ లేకపోయినా వినవచ్చు (~285 MB · పురుష & స్త్రీ స్వరాలు, చిత్రాలు & శ్లోకాలు).',
     offlineBtnSave: (tot: number) => `అన్నీ (${tot}) ఆఫ్‌లైన్ సేవ్ చేయండి`,
     offlineBtnAll: '20 సేవ్ అయ్యాయి',
     offlineClear: 'తొలగించు',
@@ -1027,7 +1029,8 @@ export function initHomePage(): void {
       const cachedPaths = new Set(keys.map((r) => decodeURIComponent(new URL(r.url).pathname)));
       const hasAsset = (rel: string) => cachedPaths.has(decodeURIComponent(new URL(absUrl(rel)).pathname));
       for (const ch of ALL_CHAPTERS) {
-        if (hasAsset(ch.file) && hasAsset(ch.audio)) savedFiles.add(ch.file);
+        const hasFem = !hasVoiceVariant(ch.slug) || hasAsset(getAudioUrlForVoice(ch.slug, ch.audio, 'female'));
+        if (hasAsset(ch.file) && hasAsset(ch.audio) && hasFem) savedFiles.add(ch.file);
       }
       missingArtCount = ART_FILES.reduce((miss, rel) => miss + (hasAsset(rel) ? 0 : 1), 0);
     }
@@ -1056,7 +1059,7 @@ export function initHomePage(): void {
 
       let done = 0;
       let failed = 0;
-      const totalSteps = CORE_ASSETS.length + ALL_CHAPTERS.length * 2 + ART_FILES.length;
+      const totalSteps = CORE_ASSETS.length + ALL_CHAPTERS.length * 2 + CHAPTERS.length + ART_FILES.length;
       const bumpProg = () => {
         done++;
         offlineFill.style.width = Math.min(100, Math.round((done / totalSteps) * 100)) + '%';
@@ -1081,10 +1084,14 @@ export function initHomePage(): void {
         const verb = auto ? 'Updating offline' : 'Downloading';
         offlineTitle.textContent = `${verb} ${ch.file.replace('.html', '')} (${i + 1}/${ALL_CHAPTERS.length})…`;
 
-        for (const [assetUrl, fallbackCt] of [
+        const chAssets: Array<readonly [string, string]> = [
           [absUrl(ch.file), 'text/html; charset=utf-8'],
           [absUrl(ch.audio), 'audio/mpeg'],
-        ] as const) {
+        ];
+        if (hasVoiceVariant(ch.slug)) {
+          chAssets.push([absUrl(getAudioUrlForVoice(ch.slug, ch.audio, 'female')), 'audio/mpeg']);
+        }
+        for (const [assetUrl, fallbackCt] of chAssets) {
           try {
             if (!(await cache.match(assetUrl, { ignoreSearch: true }))) {
               const res = await fetch(assetUrl, { cache: 'reload', headers: { 'X-Gita-Prefetch': '1' } });
@@ -1150,6 +1157,9 @@ export function initHomePage(): void {
     for (const ch of ALL_CHAPTERS) {
       await cache.delete(absUrl(ch.file), { ignoreSearch: true });
       await cache.delete(absUrl(ch.audio), { ignoreSearch: true });
+      if (hasVoiceVariant(ch.slug)) {
+        await cache.delete(absUrl(getAudioUrlForVoice(ch.slug, ch.audio, 'female')), { ignoreSearch: true });
+      }
     }
     await refreshOfflineStatus();
   };
