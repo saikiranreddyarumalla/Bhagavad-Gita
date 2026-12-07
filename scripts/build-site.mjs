@@ -661,7 +661,29 @@ ${HEAD_META}
 `;
 }
 
+function computeCacheVersion() {
+  const h = crypto.createHash('sha1');
+  const walk = (dir) => {
+    for (const name of fs.readdirSync(dir).sort()) {
+      const fp = path.join(dir, name);
+      if (fs.statSync(fp).isDirectory()) walk(fp);
+      else h.update(fs.readFileSync(fp));
+    }
+  };
+  walk(path.join(ROOT, 'src'));
+  h.update(fs.readFileSync(path.join(ROOT, 'scripts', 'build-site.mjs')));
+  h.update(fs.readFileSync(path.join(ROOT, 'data', 'book.json')));
+  const swNorm = fs
+    .readFileSync(path.join(ROOT, 'sw.js'), 'utf8')
+    .replace(/^\/\/ build: [^\r\n]*\r?\n/, '')
+    .replace(/^const CACHE_NAME = '[^']*';/m, '');
+  h.update(swNorm);
+  return `gita-pwa-${h.digest('hex').slice(0, 8)}`;
+}
+
 async function runBuild() {
+  const cacheVersion = computeCacheVersion();
+
   // 1. Bundle TS -> classic IIFE JS (works over BOTH HTTPS and file://!)
   await esbuild({
     entryPoints: {
@@ -676,6 +698,9 @@ async function runBuild() {
     target: ['es2020'],
     platform: 'browser',
     charset: 'utf8',
+    define: {
+      __GITA_CACHE_NAME__: JSON.stringify(cacheVersion),
+    },
   });
 
   // 2. Bundle CSS
@@ -720,18 +745,21 @@ async function runBuild() {
     fs.writeFileSync(path.join(ROOT, chJson.file), html, 'utf8');
   }
 
-  // 6. Stamp content build hash in sw.js so Chrome/PWA detects any code deployment byte-for-byte immediately
+  // 6. Stamp content build hash & dynamic CACHE_NAME in sw.js so deploys cleanly evict stale HTMLs
   const swPath = path.join(ROOT, 'sw.js');
   const hash = crypto.createHash('sha1');
   for (const rel of ['index.html', 'reader.html', 'assets/home.js', 'assets/chapter.js', 'assets/reader.js', 'assets/home.css', 'assets/chapter.css', 'assets/reader.css']) {
     hash.update(fs.readFileSync(path.join(ROOT, rel)));
   }
   const buildId = hash.digest('hex').slice(0, 10);
-  let swText = fs.readFileSync(swPath, 'utf8').replace(/^\/\/ build: [^\r\n]*\r?\n/, '');
+  let swText = fs
+    .readFileSync(swPath, 'utf8')
+    .replace(/^\/\/ build: [^\r\n]*\r?\n/, '')
+    .replace(/^const CACHE_NAME = '[^']*';/m, `const CACHE_NAME = '${cacheVersion}';`);
   swText = `// build: ${buildId}\n${swText}`;
   fs.writeFileSync(swPath, swText, 'utf8');
 
-  console.log(`BUILD_OK assets + 22 HTMLs written cleanly (sw build ${buildId}).`);
+  console.log(`BUILD_OK assets + 22 HTMLs written cleanly (${cacheVersion}, sw build ${buildId}).`);
 }
 
 runBuild().catch((err) => {

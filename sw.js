@@ -1,5 +1,5 @@
-// build: a9e40d7f3a
-const CACHE_NAME = 'gita-pwa-v14';
+// build: a3c7f64cb6
+const CACHE_NAME = 'gita-pwa-51656291';
 
 const CORE_ASSETS = [
   './',
@@ -148,6 +148,10 @@ async function buildRangeResponse(req, cached) {
   });
 }
 
+function isStaticBundleAsset(pathname) {
+  return pathname.includes('/assets/') || pathname.endsWith('/manifest.webmanifest');
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -163,29 +167,54 @@ self.addEventListener('fetch', (event) => {
       (await cache.match(req, { ignoreSearch: true })) ||
       (url.pathname.endsWith('/') ? await cache.match('./index.html', { ignoreSearch: true }) : null);
 
-    // Static audio, artwork, and icons stay cache-first (fast + preserves 206 byte ranges)
+    // Static audio, artwork, and icons stay cache-first (fast + preserves 206 byte ranges + offline art fallback)
     if (isMediaAsset(url.pathname)) {
       if (cached) {
         if (req.headers.has('range')) return buildRangeResponse(req, cached);
         return cached;
       }
-      const res = await fetch(req);
-      if (res && res.status === 200 && res.type === 'basic') {
-        const cloned = res.clone();
-        event.waitUntil((async () => {
-          try {
-            const buf = await cloned.arrayBuffer();
-            const ct = cloned.headers.get('Content-Type') || 'application/octet-stream';
-            await cache.put(req, new Response(buf, { status: 200, headers: { 'Content-Type': ct } }));
-          } catch (_) {}
-        })());
+      try {
+        const res = await fetch(req);
+        if (res && res.status === 200 && res.type === 'basic') {
+          const cloned = res.clone();
+          event.waitUntil((async () => {
+            try {
+              const buf = await cloned.arrayBuffer();
+              const ct = cloned.headers.get('Content-Type') || 'application/octet-stream';
+              await cache.put(
+                req,
+                new Response(buf, {
+                  status: 200,
+                  headers: {
+                    'Content-Type': ct,
+                    'Accept-Ranges': 'bytes',
+                    'Content-Length': String(buf.byteLength),
+                  },
+                }),
+              );
+            } catch (_) {}
+          })());
+        }
+        return res;
+      } catch (err) {
+        if (url.pathname.includes('/art/')) {
+          const fallbackArt =
+            (await cache.match('./art/ch12/s00.jpg', { ignoreSearch: true })) ||
+            (await cache.match('./icons/gita-medallion.png', { ignoreSearch: true }));
+          if (fallbackArt) return fallbackArt;
+        }
+        throw err;
       }
-      return res;
     }
 
-    // HTML, JS, CSS, manifest use Network-First with fast timeout fallback to cache when offline
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : 0;
+    // CSS & JS bundles are pinned to CACHE_NAME per build -> instant 0ms cache-first alignment offline & online
+    if (isStaticBundleAsset(url.pathname) && cached) {
+      return cached;
+    }
+
+    // HTML pages use Network-First with fast 1.5s fallback to cache when offline (no timeout when uncached)
+    const ctrl = cached && typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 1500) : 0;
     try {
       const opts = { cache: 'no-cache' };
       if (ctrl) opts.signal = ctrl.signal;

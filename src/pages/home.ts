@@ -204,6 +204,7 @@ export function initHomePage(): void {
   let toastTimer = 0;
 
   const savedFiles = new Set<string>();
+  let missingArtCount = ART_FILES.length;
   const CHAPTER_FILES = ALL_CHAPTERS.map((c) => c.file);
   const CORE_ASSETS = [
     './',
@@ -537,13 +538,13 @@ export function initHomePage(): void {
       return;
     }
     const n = savedFiles.size;
-    offlineTitle.textContent =
-      n === CHAPTER_FILES.length ? t('offlineAll') : I18N[uiLang].offlineCount(n, CHAPTER_FILES.length);
+    const allDone = n === CHAPTER_FILES.length && missingArtCount === 0;
+    offlineTitle.textContent = allDone ? t('offlineAll') : I18N[uiLang].offlineCount(n, CHAPTER_FILES.length);
     offlineSub.textContent = t('offlineSub');
     offlineBtn.innerHTML =
-      (n === CHAPTER_FILES.length ? ICONS.check : ICONS.dl) +
+      (allDone ? ICONS.check : ICONS.dl) +
       ' <span>' +
-      (n === CHAPTER_FILES.length ? t('offlineBtnAll') : I18N[uiLang].offlineBtnSave(CHAPTER_FILES.length)) +
+      (allDone ? t('offlineBtnAll') : I18N[uiLang].offlineBtnSave(CHAPTER_FILES.length)) +
       '</span>';
     offlineClearBtn.innerHTML = ICONS.trash + ' <span>' + t('offlineClear') + '</span>';
     offlineClearBtn.hidden = n === 0;
@@ -1019,13 +1020,16 @@ export function initHomePage(): void {
 
   async function refreshOfflineStatus(): Promise<void> {
     savedFiles.clear();
+    missingArtCount = ART_FILES.length;
     if (isWeb && 'caches' in window) {
       const cache = await caches.open(CACHE_NAME);
+      const keys = await cache.keys();
+      const cachedPaths = new Set(keys.map((r) => decodeURIComponent(new URL(r.url).pathname)));
+      const hasAsset = (rel: string) => cachedPaths.has(decodeURIComponent(new URL(absUrl(rel)).pathname));
       for (const ch of ALL_CHAPTERS) {
-        const mHtml = await cache.match(absUrl(ch.file), { ignoreSearch: true });
-        const mAudio = await cache.match(absUrl(ch.audio), { ignoreSearch: true });
-        if (mHtml && mAudio) savedFiles.add(ch.file);
+        if (hasAsset(ch.file) && hasAsset(ch.audio)) savedFiles.add(ch.file);
       }
+      missingArtCount = ART_FILES.reduce((miss, rel) => miss + (hasAsset(rel) ? 0 : 1), 0);
     }
     renderCompanions();
     renderCatalog();
@@ -1085,8 +1089,14 @@ export function initHomePage(): void {
             if (!(await cache.match(assetUrl, { ignoreSearch: true }))) {
               const res = await fetch(assetUrl, { cache: 'reload', headers: { 'X-Gita-Prefetch': '1' } });
               if (res.ok && res.status === 200) {
+                const buf = await res.arrayBuffer();
                 const ct = res.headers.get('Content-Type') || fallbackCt;
-                await cache.put(assetUrl, new Response(await res.arrayBuffer(), { status: 200, headers: { 'Content-Type': ct } }));
+                const headers: Record<string, string> = { 'Content-Type': ct };
+                if (fallbackCt === 'audio/mpeg') {
+                  headers['Accept-Ranges'] = 'bytes';
+                  headers['Content-Length'] = String(buf.byteLength);
+                }
+                await cache.put(assetUrl, new Response(buf, { status: 200, headers }));
               } else {
                 failed++;
               }
@@ -1146,7 +1156,7 @@ export function initHomePage(): void {
 
   async function maybeAutoSyncOffline(): Promise<void> {
     if (!isWeb || !navigator.onLine) return;
-    if ((await hasOfflineOptIn()) && savedFiles.size < CHAPTER_FILES.length) {
+    if ((await hasOfflineOptIn()) && (savedFiles.size < CHAPTER_FILES.length || missingArtCount > 0)) {
       await runOfflineDownload(true);
     }
   }

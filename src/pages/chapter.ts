@@ -599,6 +599,7 @@ export function initChapterPage(): void {
   let usingDirectRangeFallback = false;
   let decodedChapter: Promise<AudioBuffer> | null = null;
   const decodedCache = new Map<string, Promise<AudioBuffer>>();
+  const decodedBuffers = new Map<string, AudioBuffer>();
   let isActivatingPlay = false;
   let toastTimer = 0;
   let pendingAnimDir = 0;
@@ -2172,13 +2173,16 @@ export function initChapterPage(): void {
   window.select = select;
 
   async function decodeRecording(url = chapterURL): Promise<AudioBuffer> {
+    if (decodedBuffers.has(url)) return decodedBuffers.get(url)!;
     if (decodedCache.has(url)) return decodedCache.get(url)!;
     const p = (async () => {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const AC = window.OfflineAudioContext || (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
       const context = new AC(2, 1, 24000);
-      return context.decodeAudioData(await response.arrayBuffer());
+      const buf = await context.decodeAudioData(await response.arrayBuffer());
+      decodedBuffers.set(url, buf);
+      return buf;
     })();
     decodedCache.set(url, p);
     try {
@@ -2186,6 +2190,35 @@ export function initChapterPage(): void {
     } catch (e) {
       decodedCache.delete(url);
       throw e;
+    }
+  }
+
+  function warmDecodedBuffer(url: string): void {
+    if (location.protocol === 'file:' || decodedBuffers.has(url) || decodedCache.has(url)) return;
+    // Never fetch a duplicate 15-20 MB full copy over the network while Female audio streams on demand
+    if (url.includes('/audio/female/') && hasVoiceVariant(chapter.slug)) return;
+    void decodeRecording(url).catch(() => {});
+  }
+
+  function seekPlayerSafely(targetTime: number, reqId: number): void {
+    const safeT = Math.max(0, targetTime);
+    let settled = false;
+    const apply = () => {
+      if (reqId !== revision || settled) return;
+      try {
+        player.currentTime = safeT;
+        if (player.readyState >= 1) settled = true;
+      } catch {}
+    };
+    apply();
+    if (!settled) {
+      const onMeta = () => {
+        if (reqId !== revision) return;
+        try {
+          if (Math.abs(player.currentTime - safeT) > 0.25) player.currentTime = safeT;
+        } catch {}
+      };
+      player.addEventListener('loadedmetadata', onMeta, { once: true });
     }
   }
 
@@ -2227,14 +2260,12 @@ export function initChapterPage(): void {
       let clip: string | null = null;
       usingDirectRangeFallback = false;
       if (scoped) {
-        statusEl.textContent = t('statusPreparing');
-        try {
-          decodedChapter = decodeRecording(chapterURL);
-          const buffer = await decodedChapter;
-          if (request !== revision) return;
+        const readyBuf = decodedBuffers.get(chapterURL);
+        if (readyBuf) {
+          decodedChapter = Promise.resolve(readyBuf);
           if (repeatUnit === 'line') {
             const wasAtLineStart = Math.abs(offset - rStart) < 0.05;
-            const refined = refineLineClipRange(buffer, sec.time, secDur, rStart, rEnd, prevLineEnd, nextLineStart);
+            const refined = refineLineClipRange(readyBuf, sec.time, secDur, rStart, rEnd, prevLineEnd, nextLineStart);
             rStart = refined.start;
             rEnd = refined.end;
             rangeStartRel = rStart;
@@ -2242,7 +2273,7 @@ export function initChapterPage(): void {
             clipBaseOffset = rStart;
             if (wasAtLineStart) position = rStart;
           } else {
-            const refined = refineShlokaClipRange(buffer, sec.time, secDur, index > 0, index + 1 < sections.length);
+            const refined = refineShlokaClipRange(readyBuf, sec.time, secDur, index > 0, index + 1 < sections.length);
             rStart = refined.start;
             rEnd = refined.end;
             rangeStartRel = rStart;
@@ -2250,12 +2281,12 @@ export function initChapterPage(): void {
             clipBaseOffset = rStart;
             if (Math.abs(offset) < 0.05) position = rStart;
           }
-          clip = makeClip(buffer, sec.time + rStart, sec.time + rEnd);
-        } catch {
-          // Graceful fallback (e.g. local file:// Explorer view where fetch() is CORS-restricted)
-          if (request !== revision) return;
+          clip = makeClip(readyBuf, sec.time + rStart, sec.time + rEnd);
+        } else {
+          // Stream immediately without waiting 20-60s for full-MP3 network download + decodeAudioData()
           usingDirectRangeFallback = true;
           clipBaseOffset = 0;
+          warmDecodedBuffer(chapterURL);
         }
       }
       const oldClip = currentClip;
@@ -2271,7 +2302,8 @@ export function initChapterPage(): void {
       if (currentClip && !usingDirectRangeFallback) {
         player.currentTime = Math.max(0, Math.min(rEnd - rStart - 0.05, position - rStart));
       } else {
-        player.currentTime = sec.time + (scoped && repeatUnit === 'line' && offset === 0 ? rStart : position);
+        const directOff = scoped && repeatUnit === 'line' && position < rStart ? rStart : position;
+        seekPlayerSafely(sec.time + directOff, request);
       }
 
       statusEl.textContent = focus ? t('statusFocus') : t(autoNextCh ? 'statusContNext' : 'statusCont');
@@ -2570,11 +2602,27 @@ export function initChapterPage(): void {
   function syncArtPreviews(i: number): void {
     const hasArt = HAS_ART();
     const src = hasArt ? sectionArtSrc(i) : '';
+    const applyFallback = (img: HTMLImageElement) => {
+      if (!img.dataset.artFallback) {
+        img.dataset.artFallback = '1';
+        img.src = './art/ch12/s00.jpg';
+      }
+    };
     if (pageArtBg) pageArtBg.hidden = !hasArt;
-    if (pageArtImg && src && pageArtImg.getAttribute('src') !== src) pageArtImg.src = src;
+    if (pageArtImg && src) {
+      pageArtImg.onerror = () => applyFallback(pageArtImg);
+      if (pageArtImg.getAttribute('src') !== src) {
+        delete pageArtImg.dataset.artFallback;
+        pageArtImg.src = src;
+      }
+    }
     if (miniThumb) {
       miniThumb.hidden = !hasArt;
-      if (src && miniThumb.getAttribute('src') !== src) miniThumb.src = src;
+      miniThumb.onerror = () => applyFallback(miniThumb);
+      if (src && miniThumb.getAttribute('src') !== src) {
+        delete miniThumb.dataset.artFallback;
+        miniThumb.src = src;
+      }
     }
   }
 
@@ -2893,12 +2941,15 @@ export function initChapterPage(): void {
     if (nextUrl !== chapterURL) {
       const wasPlaying = !player.paused && !player.ended;
       const curOffset = getElapsedOffset();
+      player.pause();
       if (currentClip) {
         URL.revokeObjectURL(currentClip);
         currentClip = null;
       }
       decodedChapter = null;
       chapterURL = nextUrl;
+      usingDirectRangeFallback = false;
+      player.src = nextUrl;
       showToast(t(voice === 'female' ? 'voiceToastFemale' : 'voiceToastMale'));
       void activate(index, wasPlaying, curOffset, true);
     } else {
@@ -3389,7 +3440,7 @@ export function initChapterPage(): void {
       let i = 0;
       while (i + 1 < sections.length && sections[i + 1].time <= player.currentTime) i++;
       if (i !== index) select(i);
-    } else if (scoped && usingDirectRangeFallback && !player.paused && !player.seeking && !isActivatingPlay) {
+    } else if (scoped && usingDirectRangeFallback && player.readyState >= 1 && !player.paused && !player.seeking && !isActivatingPlay) {
       const targetEnd = sections[index].time + rangeEndRel;
       if (Date.now() > rangeCooldownUntil && player.currentTime >= targetEnd - 0.04) {
         rangeCooldownUntil = Date.now() + 250;

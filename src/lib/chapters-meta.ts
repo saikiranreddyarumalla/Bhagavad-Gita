@@ -1,6 +1,7 @@
 import type { ChapterMeta, CuratedTopic, UiMode, VoiceGender } from './types';
 
-export const CACHE_NAME = 'gita-pwa-v14';
+declare const __GITA_CACHE_NAME__: string;
+export const CACHE_NAME = typeof __GITA_CACHE_NAME__ === 'string' ? __GITA_CACHE_NAME__ : 'gita-pwa-v15';
 
 export const MODES: Record<UiMode, { ui: 'en' | 'te'; script: 'te' | 'en'; pill: string }> = {
   'en-te': { ui: 'en', script: 'te', pill: 'EN + తెలుగు' },
